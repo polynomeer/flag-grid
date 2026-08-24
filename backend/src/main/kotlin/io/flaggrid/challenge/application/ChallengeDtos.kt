@@ -51,3 +51,7 @@ data class UnlockHintResponse(
     val totalScore: Int,
     val bodyMarkdown: String,
 )
+
+data class TransitionChallengeRequest(
+    @field:NotBlank val targetStatus: String,
+)

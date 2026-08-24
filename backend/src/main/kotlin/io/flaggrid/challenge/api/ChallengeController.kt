@@ -3,6 +3,7 @@ package io.flaggrid.challenge.api
 import io.flaggrid.challenge.application.ChallengeResponse
 import io.flaggrid.challenge.application.ChallengeService
 import io.flaggrid.challenge.application.CreateChallengeRequest
+import io.flaggrid.challenge.application.TransitionChallengeRequest
 import io.flaggrid.challenge.application.UnlockHintRequest
 import io.flaggrid.challenge.application.UnlockHintResponse
 import io.flaggrid.identity.application.AuthService
@@ -41,6 +42,15 @@ class ChallengeController(
         @PathVariable competitionId: Long,
         @PathVariable challengeId: Long,
     ): ChallengeResponse = challengeService.get(competitionId, challengeId)
+
+    @PostMapping("/{challengeId}/transitions")
+    fun transitionChallenge(
+        @PathVariable competitionId: Long,
+        @PathVariable challengeId: Long,
+        @Valid @RequestBody request: TransitionChallengeRequest,
+        session: HttpSession,
+    ): ChallengeResponse =
+        challengeService.transition(competitionId, challengeId, request, authService.requireUser(session).username)
 
     @PostMapping("/{challengeId}/hints/{hintId}/unlock")
     fun unlockHint(

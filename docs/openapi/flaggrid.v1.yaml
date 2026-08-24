@@ -244,6 +244,34 @@ paths:
           $ref: "#/components/responses/ProblemResponse"
         "403":
           $ref: "#/components/responses/ProblemResponse"
+  /competitions/{competitionId}/challenges/{challengeId}/transitions:
+    post:
+      tags: [challenges]
+      operationId: transitionChallenge
+      parameters:
+        - $ref: "#/components/parameters/CompetitionId"
+        - $ref: "#/components/parameters/ChallengeId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransitionChallengeRequest"
+      responses:
+        "200":
+          description: Challenge transitioned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChallengeDetail"
+        "401":
+          $ref: "#/components/responses/ProblemResponse"
+        "403":
+          $ref: "#/components/responses/ProblemResponse"
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
+        "409":
+          $ref: "#/components/responses/ProblemResponse"
   /competitions/{competitionId}/teams:
     get:
       tags: [teams]
@@ -766,6 +794,13 @@ components:
               items:
                 $ref: "#/components/schemas/HintSummary"
           required: [bodyMarkdown, status, hints]
+    TransitionChallengeRequest:
+      type: object
+      properties:
+        targetStatus:
+          type: string
+          enum: [DRAFT, OPEN, CLOSED]
+      required: [targetStatus]
     CreateChallengeRequest:
       type: object
       properties:

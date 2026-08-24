@@ -32,6 +32,15 @@ class FlagGridApplicationTests {
             .request
             .session as MockHttpSession
 
+    private fun openChallenge(competitionId: String, challengeId: String, adminSession: MockHttpSession) {
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$challengeId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"OPEN"}""")
+        ).andExpect(status().isOk)
+    }
+
     @Test
     fun `health endpoint returns service status`() {
         mockMvc.perform(get("/api/v1/health"))
@@ -116,6 +125,7 @@ class FlagGridApplicationTests {
             .contentAsString
 
         val challengeId = Regex("\"id\":(\\d+)").find(challengeResponse)!!.groupValues[1]
+        openChallenge(competitionId, challengeId, adminSession)
 
         mockMvc.perform(
             post("/api/v1/competitions/$competitionId/challenges/$challengeId/submissions")
@@ -181,6 +191,7 @@ class FlagGridApplicationTests {
                     .content("""{"slug":"warmup","title":"Warmup","category":"misc","bodyMarkdown":"body","score":50,"flag":"FLAG{warmup}"}""")
             ).andExpect(status().isCreated).andReturn().response.contentAsString
         )!!.groupValues[1]
+        openChallenge(competitionId, challengeId, adminSession)
 
         mockMvc.perform(
             post("/api/v1/competitions/$competitionId/challenges/$challengeId/submissions")
@@ -258,6 +269,7 @@ class FlagGridApplicationTests {
                     .content("""{"slug":"easy","title":"Easy","category":"misc","bodyMarkdown":"body","score":50,"flag":"FLAG{easy}"}""")
             ).andExpect(status().isCreated).andReturn().response.contentAsString
         )!!.groupValues[1]
+        openChallenge(competitionId, easyId, adminSession)
 
         val hardId = Regex("\"id\":(\\d+)").find(
             mockMvc.perform(
@@ -267,6 +279,7 @@ class FlagGridApplicationTests {
                     .content("""{"slug":"hard","title":"Hard","category":"misc","bodyMarkdown":"body","score":150,"flag":"FLAG{hard}"}""")
             ).andExpect(status().isCreated).andReturn().response.contentAsString
         )!!.groupValues[1]
+        openChallenge(competitionId, hardId, adminSession)
 
         mockMvc.perform(
             post("/api/v1/competitions/$competitionId/challenges/$easyId/submissions")
@@ -463,6 +476,8 @@ class FlagGridApplicationTests {
 
         val hintedChallengeId = Regex("\"id\":(\\d+)").find(hintedChallengeResponse)!!.groupValues[1]
         val hintId = Regex("\"hints\":\\[\\{\"id\":(\\d+)").find(hintedChallengeResponse)!!.groupValues[1]
+        openChallenge(competitionId, scoringChallengeId, adminSession)
+        openChallenge(competitionId, hintedChallengeId, adminSession)
 
         mockMvc.perform(
             post("/api/v1/competitions/$competitionId/challenges/$scoringChallengeId/submissions")
@@ -559,6 +574,7 @@ class FlagGridApplicationTests {
 
         val challengeId = Regex("\"id\":(\\d+)").find(challengeResponse)!!.groupValues[1]
         val hintId = Regex("\"hints\":\\[\\{\"id\":(\\d+)").find(challengeResponse)!!.groupValues[1]
+        openChallenge(competitionId, challengeId, adminSession)
 
         mockMvc.perform(
             post("/api/v1/competitions/$competitionId/challenges/$challengeId/hints/$hintId/unlock")
@@ -601,6 +617,7 @@ class FlagGridApplicationTests {
                     .content("""{"slug":"draft-flag","title":"Draft Flag","category":"misc","bodyMarkdown":"body","score":30,"flag":"FLAG{draft}"}""")
             ).andExpect(status().isCreated).andReturn().response.contentAsString
         )!!.groupValues[1]
+        openChallenge(competitionId, challengeId, adminSession)
 
         mockMvc.perform(
             post("/api/v1/competitions/$competitionId/challenges/$challengeId/submissions")
@@ -652,6 +669,79 @@ class FlagGridApplicationTests {
         )
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.status", equalTo("FROZEN")))
+    }
+
+    @Test
+    fun `admin can transition challenge from draft to open to closed`() {
+        val adminSession = login("admin", "admin123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"challenge-state","title":"Challenge State","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val challengeId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"stateful","title":"Stateful","category":"misc","bodyMarkdown":"body","score":10,"flag":"FLAG{stateful}"}""")
+            ).andExpect(status().isCreated).andExpect(jsonPath("$.status", equalTo("DRAFT"))).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$challengeId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"OPEN"}""")
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.status", equalTo("OPEN")))
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$challengeId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"CLOSED"}""")
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.status", equalTo("CLOSED")))
+    }
+
+    @Test
+    fun `invalid challenge transition is rejected`() {
+        val adminSession = login("admin", "admin123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"bad-challenge-state","title":"Bad Challenge State","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val challengeId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"bad-stateful","title":"Bad Stateful","category":"misc","bodyMarkdown":"body","score":10,"flag":"FLAG{bad}"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$challengeId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"CLOSED"}""")
+        )
+            .andExpect(status().isConflict)
+            .andExpect(jsonPath("$.code", equalTo("CHALLENGE-001")))
     }
 
     @Test
@@ -768,6 +858,7 @@ class FlagGridApplicationTests {
                 .content("""{"slug":"audit-challenge","title":"Audit Challenge","category":"misc","bodyMarkdown":"body","score":20,"flag":"FLAG{audit}"}""")
         )
             .andExpect(status().isCreated)
+            .andExpect(jsonPath("$.status", equalTo("DRAFT")))
 
         mockMvc.perform(get("/api/v1/admin/audit-logs").session(adminSession))
             .andExpect(status().isOk)
@@ -901,6 +992,7 @@ class FlagGridApplicationTests {
                     .content("""{"slug":"freeze-flag","title":"Freeze Flag","category":"misc","bodyMarkdown":"body","score":100,"flag":"FLAG{freeze}"}""")
             ).andExpect(status().isCreated).andReturn().response.contentAsString
         )!!.groupValues[1]
+        openChallenge(competitionId, challengeId, adminSession)
 
         mockMvc.perform(
             post("/api/v1/competitions/$competitionId/challenges/$challengeId/submissions")

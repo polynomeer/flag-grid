@@ -46,7 +46,7 @@ class ChallengeService(
                 title = request.title,
                 category = request.category,
                 bodyMarkdown = request.bodyMarkdown,
-                status = ChallengeStatus.OPEN,
+                status = ChallengeStatus.DRAFT,
                 score = request.score,
                 flagSecret = request.flag,
             )
@@ -70,6 +70,46 @@ class ChallengeService(
             detail = "competitionId=$competitionId, slug=${savedChallenge.slug}, hints=${request.hints.size}",
         )
         return savedChallenge.toResponse()
+    }
+
+    @Transactional
+    fun transition(
+        competitionId: Long,
+        challengeId: Long,
+        request: TransitionChallengeRequest,
+        actorUsername: String,
+    ): ChallengeResponse {
+        val challenge = findEntity(competitionId, challengeId)
+        val previousStatus = challenge.status
+        val targetStatus = runCatching { ChallengeStatus.valueOf(request.targetStatus) }
+            .getOrElse {
+                throw ConflictException(
+                    code = "CHALLENGE-002",
+                    title = "Invalid target status",
+                    message = "Challenge status '${request.targetStatus}' is not supported",
+                )
+            }
+
+        if (previousStatus == targetStatus) {
+            return challenge.toResponse()
+        }
+        if (!isAllowedTransition(previousStatus, targetStatus)) {
+            throw ConflictException(
+                code = "CHALLENGE-001",
+                title = "Invalid challenge transition",
+                message = "Challenge $challengeId cannot transition from $previousStatus to $targetStatus",
+            )
+        }
+
+        challenge.status = targetStatus
+        auditService.record(
+            actorUsername = actorUsername,
+            action = "challenge.transition",
+            targetType = "challenge",
+            targetId = (challenge.id ?: error("challenge id is required")).toString(),
+            detail = "competitionId=$competitionId, from=${previousStatus.name}, to=${targetStatus.name}",
+        )
+        return challenge.toResponse()
     }
 
     fun get(competitionId: Long, challengeId: Long): ChallengeResponse = findEntity(competitionId, challengeId).toResponse()
@@ -169,6 +209,13 @@ class ChallengeService(
                 )
             },
         )
+
+    private fun isAllowedTransition(current: ChallengeStatus, target: ChallengeStatus): Boolean =
+        when (current) {
+            ChallengeStatus.DRAFT -> target == ChallengeStatus.OPEN
+            ChallengeStatus.OPEN -> target == ChallengeStatus.CLOSED
+            ChallengeStatus.CLOSED -> false
+        }
 
     private fun HintEntity.toUnlockResponse(team: io.flaggrid.team.infrastructure.TeamEntity): UnlockHintResponse =
         UnlockHintResponse(
