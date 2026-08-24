@@ -7,6 +7,7 @@ info:
 servers:
   - url: /api/v1
 tags:
+  - name: auth
   - name: health
   - name: competitions
   - name: teams
@@ -14,6 +15,38 @@ tags:
   - name: submissions
   - name: leaderboard
 paths:
+  /auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Session login success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          $ref: "#/components/responses/ProblemResponse"
+  /auth/me:
+    get:
+      tags: [auth]
+      operationId: getMe
+      responses:
+        "200":
+          description: Current session user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          $ref: "#/components/responses/ProblemResponse"
   /health:
     get:
       tags: [health]
@@ -66,6 +99,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CompetitionDetail"
+        "401":
+          $ref: "#/components/responses/ProblemResponse"
+        "403":
+          $ref: "#/components/responses/ProblemResponse"
   /competitions/{competitionId}:
     get:
       tags: [competitions]
@@ -120,6 +157,10 @@ paths:
                 $ref: "#/components/schemas/ChallengeDetail"
         "404":
           $ref: "#/components/responses/ProblemResponse"
+        "401":
+          $ref: "#/components/responses/ProblemResponse"
+        "403":
+          $ref: "#/components/responses/ProblemResponse"
   /competitions/{competitionId}/teams:
     get:
       tags: [teams]
@@ -160,6 +201,8 @@ paths:
         "404":
           $ref: "#/components/responses/ProblemResponse"
         "409":
+          $ref: "#/components/responses/ProblemResponse"
+        "401":
           $ref: "#/components/responses/ProblemResponse"
   /competitions/{competitionId}/challenges/{challengeId}:
     get:
@@ -206,6 +249,8 @@ paths:
         "404":
           $ref: "#/components/responses/ProblemResponse"
         "409":
+          $ref: "#/components/responses/ProblemResponse"
+        "401":
           $ref: "#/components/responses/ProblemResponse"
   /competitions/{competitionId}/leaderboard:
     get:
@@ -305,6 +350,22 @@ components:
           format: date-time
           nullable: true
       required: [slug, title, mode]
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required: [username, password]
+    AuthUser:
+      type: object
+      properties:
+        username:
+          type: string
+        role:
+          type: string
+      required: [username, role]
     ChallengeSummary:
       type: object
       properties:

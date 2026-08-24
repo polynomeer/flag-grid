@@ -2,6 +2,8 @@ package io.flaggrid.shared.api
 
 import io.flaggrid.shared.domain.NotFoundException
 import io.flaggrid.shared.domain.ConflictException
+import io.flaggrid.shared.domain.ForbiddenException
+import io.flaggrid.shared.domain.UnauthorizedException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.MethodArgumentNotValidException
@@ -20,6 +22,16 @@ class ApiExceptionHandler {
     fun handleConflict(ex: ConflictException): ResponseEntity<ApiProblem> =
         ResponseEntity.status(HttpStatus.CONFLICT)
             .body(ApiProblem(title = ex.title, status = 409, detail = ex.message, code = ex.code))
+
+    @ExceptionHandler(UnauthorizedException::class)
+    fun handleUnauthorized(ex: UnauthorizedException): ResponseEntity<ApiProblem> =
+        ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+            .body(ApiProblem(title = ex.title, status = 401, detail = ex.message, code = ex.code))
+
+    @ExceptionHandler(ForbiddenException::class)
+    fun handleForbidden(ex: ForbiddenException): ResponseEntity<ApiProblem> =
+        ResponseEntity.status(HttpStatus.FORBIDDEN)
+            .body(ApiProblem(title = ex.title, status = 403, detail = ex.message, code = ex.code))
 
     @ExceptionHandler(MethodArgumentNotValidException::class)
     fun handleValidation(ex: MethodArgumentNotValidException): ResponseEntity<ApiProblem> =

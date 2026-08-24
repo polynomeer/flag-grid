@@ -11,3 +11,15 @@ open class ConflictException(
     val title: String,
     message: String,
 ) : RuntimeException(message)
+
+open class UnauthorizedException(
+    val code: String,
+    val title: String,
+    message: String,
+) : RuntimeException(message)
+
+open class ForbiddenException(
+    val code: String,
+    val title: String,
+    message: String,
+) : RuntimeException(message)
