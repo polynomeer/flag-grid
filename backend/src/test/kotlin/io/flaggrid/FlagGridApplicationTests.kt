@@ -207,6 +207,7 @@ class FlagGridApplicationTests {
     fun `leaderboard is sorted by total score descending`() {
         val adminSession = login("admin", "admin123!")
         val playerSession = login("player", "player123!")
+        val player2Session = login("player2", "player2123!")
 
         val competitionId = Regex("\"id\":(\\d+)").find(
             mockMvc.perform(
@@ -243,7 +244,7 @@ class FlagGridApplicationTests {
         val betaId = Regex("\"id\":(\\d+)").find(
             mockMvc.perform(
                 post("/api/v1/competitions/$competitionId/teams")
-                    .session(playerSession)
+                    .session(player2Session)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"name":"beta"}""")
             ).andExpect(status().isCreated).andReturn().response.contentAsString
@@ -289,6 +290,98 @@ class FlagGridApplicationTests {
             .andExpect(jsonPath("$.items[0].totalScore", equalTo(150)))
             .andExpect(jsonPath("$.items[1].teamName", equalTo("alpha")))
             .andExpect(jsonPath("$.items[1].totalScore", equalTo(50)))
+    }
+
+    @Test
+    fun `team creator becomes owner and another player can join`() {
+        val adminSession = login("admin", "admin123!")
+        val playerSession = login("player", "player123!")
+        val player2Session = login("player2", "player2123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"members-ctf","title":"Members CTF","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val teamId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/teams")
+                    .session(playerSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"squad"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/teams/$teamId/members"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.items[0].username", equalTo("player")))
+            .andExpect(jsonPath("$.items[0].role", equalTo("OWNER")))
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/teams/$teamId/members")
+                .session(player2Session)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{}""")
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.username", equalTo("player2")))
+            .andExpect(jsonPath("$.role", equalTo("MEMBER")))
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/teams/$teamId/members"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.items[1].username", equalTo("player2")))
+            .andExpect(jsonPath("$.items[1].role", equalTo("MEMBER")))
+    }
+
+    @Test
+    fun `user cannot join two teams in one competition`() {
+        val adminSession = login("admin", "admin123!")
+        val playerSession = login("player", "player123!")
+        val player2Session = login("player2", "player2123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"roster-ctf","title":"Roster CTF","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val alphaId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/teams")
+                    .session(playerSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"alpha-roster"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val betaId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/teams")
+                    .session(player2Session)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"beta-roster"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/teams/$alphaId/members")
+                .session(player2Session)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{}""")
+        )
+            .andExpect(status().isConflict)
+            .andExpect(jsonPath("$.code", equalTo("TEAM-002")))
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/teams/$betaId/members"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.items[0].username", equalTo("player2")))
     }
 
     @Test

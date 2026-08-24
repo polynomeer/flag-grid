@@ -10,6 +10,7 @@ class AuthService {
     private val users = mapOf(
         "admin" to AuthUser("admin", "admin123!", Role.ADMIN),
         "player" to AuthUser("player", "player123!", Role.USER),
+        "player2" to AuthUser("player2", "player2123!", Role.USER),
     )
 
     fun login(request: LoginRequest, session: HttpSession): AuthUserResponse {

@@ -6,6 +6,10 @@ data class CreateTeamRequest(
     @field:NotBlank val name: String,
 )
 
+data class JoinTeamRequest(
+    val note: String? = null,
+)
+
 data class TeamResponse(
     val id: Long,
     val competitionId: Long,
@@ -13,4 +17,11 @@ data class TeamResponse(
     val status: String,
     val scoreVisibility: String,
     val totalScore: Int,
+)
+
+data class TeamMemberResponse(
+    val id: Long,
+    val teamId: Long,
+    val username: String,
+    val role: String,
 )

@@ -1,8 +1,12 @@
 package io.flaggrid.team.api
 
 import io.flaggrid.team.application.CreateTeamRequest
+import io.flaggrid.team.application.JoinTeamRequest
+import io.flaggrid.team.application.TeamMemberResponse
 import io.flaggrid.team.application.TeamResponse
 import io.flaggrid.team.application.TeamService
+import io.flaggrid.identity.application.AuthService
+import jakarta.servlet.http.HttpSession
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
@@ -17,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/v1/competitions/{competitionId}/teams")
 class TeamController(
     private val teamService: TeamService,
+    private val authService: AuthService,
 ) {
     @GetMapping
     fun listTeams(@PathVariable competitionId: Long): Map<String, List<TeamResponse>> =
@@ -27,5 +32,21 @@ class TeamController(
     fun createTeam(
         @PathVariable competitionId: Long,
         @Valid @RequestBody request: CreateTeamRequest,
-    ): TeamResponse = teamService.create(competitionId, request)
+        session: HttpSession,
+    ): TeamResponse = teamService.create(competitionId, request, authService.requireUser(session).username)
+
+    @GetMapping("/{teamId}/members")
+    fun listMembers(
+        @PathVariable competitionId: Long,
+        @PathVariable teamId: Long,
+    ): Map<String, List<TeamMemberResponse>> =
+        mapOf("items" to teamService.listMembers(competitionId, teamId))
+
+    @PostMapping("/{teamId}/members")
+    fun joinTeam(
+        @PathVariable competitionId: Long,
+        @PathVariable teamId: Long,
+        @Valid @RequestBody request: JoinTeamRequest,
+        session: HttpSession,
+    ): TeamMemberResponse = teamService.join(competitionId, teamId, authService.requireUser(session).username)
 }

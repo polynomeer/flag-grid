@@ -3,8 +3,11 @@ package io.flaggrid.team.application
 import io.flaggrid.competition.application.CompetitionService
 import io.flaggrid.shared.domain.ConflictException
 import io.flaggrid.shared.domain.NotFoundException
+import io.flaggrid.team.domain.TeamMemberRole
 import io.flaggrid.team.domain.ScoreVisibility
 import io.flaggrid.team.domain.TeamStatus
+import io.flaggrid.team.infrastructure.TeamMemberEntity
+import io.flaggrid.team.infrastructure.TeamMemberRepository
 import io.flaggrid.team.infrastructure.TeamEntity
 import io.flaggrid.team.infrastructure.TeamRepository
 import org.springframework.stereotype.Service
@@ -15,6 +18,7 @@ import java.time.Instant
 class TeamService(
     private val competitionService: CompetitionService,
     private val teamRepository: TeamRepository,
+    private val teamMemberRepository: TeamMemberRepository,
 ) {
     fun list(competitionId: Long): List<TeamResponse> {
         competitionService.getEntity(competitionId)
@@ -22,7 +26,7 @@ class TeamService(
     }
 
     @Transactional
-    fun create(competitionId: Long, request: CreateTeamRequest): TeamResponse {
+    fun create(competitionId: Long, request: CreateTeamRequest, username: String): TeamResponse {
         val competition = competitionService.getEntity(competitionId)
         if (teamRepository.existsByCompetitionIdAndName(competitionId, request.name)) {
             throw ConflictException(
@@ -31,8 +35,15 @@ class TeamService(
                 message = "Team name '${request.name}' already exists in competition $competitionId",
             )
         }
+        if (teamMemberRepository.existsByCompetitionIdAndUsername(competitionId, username)) {
+            throw ConflictException(
+                code = "TEAM-002",
+                title = "User already joined a team",
+                message = "User $username already belongs to a team in competition $competitionId",
+            )
+        }
 
-        return teamRepository.save(
+        val team = teamRepository.save(
             TeamEntity(
                 competition = competition,
                 name = request.name,
@@ -40,6 +51,55 @@ class TeamService(
                 scoreVisibility = ScoreVisibility.PUBLIC,
                 totalScore = 0,
                 createdAt = Instant.now(),
+            )
+        )
+        teamMemberRepository.save(
+            TeamMemberEntity(
+                competition = competition,
+                team = team,
+                username = username,
+                role = TeamMemberRole.OWNER,
+                joinedAt = Instant.now(),
+            )
+        )
+        return team.toResponse()
+    }
+
+    fun listMembers(competitionId: Long, teamId: Long): List<TeamMemberResponse> {
+        getEntity(competitionId, teamId)
+        return teamMemberRepository.findAllByTeamIdOrderByIdAsc(teamId).map { member ->
+            TeamMemberResponse(
+                id = member.id ?: error("team member id is required"),
+                teamId = member.team?.id ?: error("team id is required"),
+                username = member.username,
+                role = member.role.name,
+            )
+        }
+    }
+
+    @Transactional
+    fun join(competitionId: Long, teamId: Long, username: String): TeamMemberResponse {
+        val team = getEntity(competitionId, teamId)
+        if (teamMemberRepository.existsByTeamIdAndUsername(teamId, username)) {
+            return teamMemberRepository.findAllByTeamIdOrderByIdAsc(teamId)
+                .first { it.username == username }
+                .toResponse()
+        }
+        if (teamMemberRepository.existsByCompetitionIdAndUsername(competitionId, username)) {
+            throw ConflictException(
+                code = "TEAM-002",
+                title = "User already joined a team",
+                message = "User $username already belongs to a team in competition $competitionId",
+            )
+        }
+
+        return teamMemberRepository.save(
+            TeamMemberEntity(
+                competition = team.competition,
+                team = team,
+                username = username,
+                role = TeamMemberRole.MEMBER,
+                joinedAt = Instant.now(),
             )
         ).toResponse()
     }
@@ -63,5 +123,13 @@ class TeamService(
             status = status.name,
             scoreVisibility = scoreVisibility.name,
             totalScore = totalScore,
+        )
+
+    private fun TeamMemberEntity.toResponse(): TeamMemberResponse =
+        TeamMemberResponse(
+            id = id ?: error("team member id is required"),
+            teamId = team?.id ?: error("team id is required"),
+            username = username,
+            role = role.name,
         )
 }

@@ -26,6 +26,16 @@
 - `created_at TIMESTAMPTZ NOT NULL`
 - UNIQUE: `(competition_id, name)`
 
+### team_members
+- `id BIGSERIAL PRIMARY KEY`
+- `competition_id BIGINT NOT NULL REFERENCES competitions(id)`
+- `team_id BIGINT NOT NULL REFERENCES teams(id)`
+- `username VARCHAR(100) NOT NULL`
+- `role VARCHAR(32) NOT NULL`
+- `joined_at TIMESTAMPTZ NOT NULL`
+- UNIQUE: `(competition_id, username)`
+- UNIQUE: `(team_id, username)`
+
 ### challenges
 - `id BIGSERIAL PRIMARY KEY`
 - `competition_id BIGINT NOT NULL REFERENCES competitions(id)`
@@ -128,6 +138,7 @@
 - `challenge_solves (competition_id, team_id, challenge_id)` unique
 - `submissions (competition_id, request_id)` unique
 - `submissions (competition_id, team_id, submitted_at desc)`
+- `team_members (competition_id, username)` unique
 - `score_events (competition_id, team_id, occurred_at)`
 - `audit_logs (occurred_at desc)`
 - `hint_unlocks (competition_id, team_id, hint_id)` unique
