@@ -1,0 +1,30 @@
+# ADR-004: Use Server-Sent Events With a Transactional Outbox
+
+## Status
+Accepted
+
+## Date
+2026-08-24
+
+## Context
+- 제출 결과와 공지, 대회 상태 변경은 빠르게 반영되어야 하지만 핵심 데이터 저장보다 우선될 수는 없습니다.
+- 트랜잭션 안에서 직접 외부 전송을 수행하면 실패 처리와 재시도가 복잡해집니다.
+
+## Decision
+- 실시간 전달은 SSE를 기본으로 사용합니다.
+- 이벤트 발행은 Transactional Outbox 패턴으로 구현합니다.
+- 커밋 시 `outbox_events`에 기록하고, 별도 worker가 `PENDING -> PROCESSING -> PUBLISHED`를 처리합니다.
+- 소비자는 `event_id` 기준 멱등 소비를 전제로 합니다.
+
+## Consequences
+### Positive
+- 핵심 트랜잭션과 실시간 전파를 느슨하게 결합할 수 있습니다.
+- 실패 재시도와 운영자 재처리 경로를 명확히 둘 수 있습니다.
+
+### Negative
+- 시스템 복잡도가 상승하고 worker 운영이 필요합니다.
+- 실시간 반영은 eventually consistent가 됩니다.
+
+## Follow-up
+- Redis 장애 시 DB 중심 fallback 동작을 정의합니다.
+- SSE 재연결과 `Last-Event-ID` 전략을 클라이언트 규약으로 고정합니다.

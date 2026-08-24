@@ -1,0 +1,330 @@
+openapi: 3.1.0
+info:
+  title: FlagGrid API
+  version: 0.1.0
+  description: |
+    FlagGrid MVP API draft derived from the 2026-08-24 design document.
+servers:
+  - url: /api/v1
+tags:
+  - name: health
+  - name: competitions
+  - name: challenges
+  - name: submissions
+paths:
+  /health:
+    get:
+      tags: [health]
+      operationId: getHealth
+      responses:
+        "200":
+          description: Service health
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    const: UP
+                  service:
+                    type: string
+                    const: flaggrid-api
+                required: [status, service]
+  /competitions:
+    get:
+      tags: [competitions]
+      operationId: listCompetitions
+      responses:
+        "200":
+          description: Competition summaries
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/CompetitionSummary"
+                required: [items]
+    post:
+      tags: [competitions]
+      operationId: createCompetition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCompetitionRequest"
+      responses:
+        "201":
+          description: Competition created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompetitionDetail"
+  /competitions/{competitionId}:
+    get:
+      tags: [competitions]
+      operationId: getCompetition
+      parameters:
+        - $ref: "#/components/parameters/CompetitionId"
+      responses:
+        "200":
+          description: Competition detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompetitionDetail"
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
+  /competitions/{competitionId}/challenges:
+    get:
+      tags: [challenges]
+      operationId: listChallenges
+      parameters:
+        - $ref: "#/components/parameters/CompetitionId"
+      responses:
+        "200":
+          description: Public challenges
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ChallengeSummary"
+                required: [items]
+    post:
+      tags: [challenges]
+      operationId: createChallenge
+      parameters:
+        - $ref: "#/components/parameters/CompetitionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateChallengeRequest"
+      responses:
+        "201":
+          description: Challenge created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChallengeDetail"
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
+  /competitions/{competitionId}/challenges/{challengeId}:
+    get:
+      tags: [challenges]
+      operationId: getChallenge
+      parameters:
+        - $ref: "#/components/parameters/CompetitionId"
+        - $ref: "#/components/parameters/ChallengeId"
+      responses:
+        "200":
+          description: Challenge detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChallengeDetail"
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
+  /competitions/{competitionId}/challenges/{challengeId}/submissions:
+    post:
+      tags: [submissions]
+      operationId: submitFlag
+      parameters:
+        - $ref: "#/components/parameters/CompetitionId"
+        - $ref: "#/components/parameters/ChallengeId"
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitFlagRequest"
+      responses:
+        "200":
+          description: Submission accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmissionResponse"
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
+        "409":
+          $ref: "#/components/responses/ProblemResponse"
+components:
+  parameters:
+    CompetitionId:
+      name: competitionId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    ChallengeId:
+      name: challengeId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+  responses:
+    ProblemResponse:
+      description: Problem details
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+  schemas:
+    CompetitionSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        slug:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+          nullable: true
+        endsAt:
+          type: string
+          format: date-time
+          nullable: true
+      required: [id, slug, title, status]
+    CompetitionDetail:
+      allOf:
+        - $ref: "#/components/schemas/CompetitionSummary"
+        - type: object
+          properties:
+            freezesAt:
+              type: string
+              format: date-time
+              nullable: true
+            mode:
+              type: string
+          required: [mode]
+    CreateCompetitionRequest:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        mode:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+          nullable: true
+        freezesAt:
+          type: string
+          format: date-time
+          nullable: true
+        endsAt:
+          type: string
+          format: date-time
+          nullable: true
+      required: [slug, title, mode]
+    ChallengeSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        competitionId:
+          type: integer
+          format: int64
+        slug:
+          type: string
+        title:
+          type: string
+        category:
+          type: string
+        score:
+          type: integer
+      required: [id, competitionId, slug, title, category, score]
+    ChallengeDetail:
+      allOf:
+        - $ref: "#/components/schemas/ChallengeSummary"
+        - type: object
+          properties:
+            bodyMarkdown:
+              type: string
+            status:
+              type: string
+          required: [bodyMarkdown, status]
+    CreateChallengeRequest:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        category:
+          type: string
+        bodyMarkdown:
+          type: string
+        score:
+          type: integer
+        flag:
+          type: string
+      required: [slug, title, category, bodyMarkdown, score, flag]
+    SubmitFlagRequest:
+      type: object
+      properties:
+        teamId:
+          type: integer
+          format: int64
+        flag:
+          type: string
+      required: [teamId, flag]
+    SubmissionResponse:
+      type: object
+      properties:
+        submissionId:
+          type: integer
+          format: int64
+        result:
+          type: string
+          enum: [CORRECT, INCORRECT]
+        awardedScore:
+          type: integer
+      required: [submissionId, result, awardedScore]
+    Problem:
+      type: object
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        code:
+          type: string
+        traceId:
+          type: string
+      required: [title, status, code, traceId]
