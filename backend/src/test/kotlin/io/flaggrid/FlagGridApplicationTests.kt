@@ -422,6 +422,70 @@ class FlagGridApplicationTests {
     }
 
     @Test
+    fun `admin can transition competition through allowed states`() {
+        val adminSession = login("admin", "admin123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"state-ctf","title":"State CTF","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"READY"}""")
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.status", equalTo("READY")))
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"RUNNING"}""")
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.status", equalTo("RUNNING")))
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"FROZEN"}""")
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.status", equalTo("FROZEN")))
+    }
+
+    @Test
+    fun `invalid competition transition is rejected`() {
+        val adminSession = login("admin", "admin123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"invalid-state-ctf","title":"Invalid State CTF","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"RUNNING"}""")
+        )
+            .andExpect(status().isConflict)
+            .andExpect(jsonPath("$.code", equalTo("COMPETITION-001")))
+    }
+
+    @Test
     fun `unauthenticated write request is rejected`() {
         mockMvc.perform(
             post("/api/v1/competitions")
@@ -451,6 +515,30 @@ class FlagGridApplicationTests {
                 .session(playerSession)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""{"slug":"forbidden","title":"Forbidden","category":"misc","bodyMarkdown":"body","score":10,"flag":"FLAG{nope}"}""")
+        )
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code", equalTo("AUTH-003")))
+    }
+
+    @Test
+    fun `player cannot transition competitions`() {
+        val adminSession = login("admin", "admin123!")
+        val playerSession = login("player", "player123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"admin-only-state","title":"Admin Only State","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(playerSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"READY"}""")
         )
             .andExpect(status().isForbidden)
             .andExpect(jsonPath("$.code", equalTo("AUTH-003")))

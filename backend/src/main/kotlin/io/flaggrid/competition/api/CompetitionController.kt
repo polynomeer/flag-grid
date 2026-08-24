@@ -3,6 +3,7 @@ package io.flaggrid.competition.api
 import io.flaggrid.competition.application.CompetitionResponse
 import io.flaggrid.competition.application.CompetitionService
 import io.flaggrid.competition.application.CreateCompetitionRequest
+import io.flaggrid.competition.application.TransitionCompetitionRequest
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
@@ -31,4 +32,10 @@ class CompetitionController(
     @GetMapping("/{competitionId}")
     fun getCompetition(@PathVariable competitionId: Long): CompetitionResponse =
         competitionService.get(competitionId)
+
+    @PostMapping("/{competitionId}/transitions")
+    fun transitionCompetition(
+        @PathVariable competitionId: Long,
+        @Valid @RequestBody request: TransitionCompetitionRequest,
+    ): CompetitionResponse = competitionService.transition(competitionId, request)
 }

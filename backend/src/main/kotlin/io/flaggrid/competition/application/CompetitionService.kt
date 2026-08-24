@@ -3,8 +3,10 @@ package io.flaggrid.competition.application
 import io.flaggrid.competition.domain.CompetitionStatus
 import io.flaggrid.competition.infrastructure.CompetitionEntity
 import io.flaggrid.competition.infrastructure.CompetitionRepository
+import io.flaggrid.shared.domain.ConflictException
 import io.flaggrid.shared.domain.NotFoundException
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 
 @Service
 class CompetitionService(
@@ -38,6 +40,42 @@ class CompetitionService(
         }
 
     fun get(id: Long): CompetitionResponse = getEntity(id).toResponse()
+
+    @Transactional
+    fun transition(id: Long, request: TransitionCompetitionRequest): CompetitionResponse {
+        val competition = getEntity(id)
+        val targetStatus = runCatching { CompetitionStatus.valueOf(request.targetStatus) }
+            .getOrElse {
+                throw ConflictException(
+                    code = "COMPETITION-002",
+                    title = "Invalid target status",
+                    message = "Competition status '${request.targetStatus}' is not supported",
+                )
+            }
+
+        if (competition.status == targetStatus) {
+            return competition.toResponse()
+        }
+        if (!isAllowedTransition(competition.status, targetStatus)) {
+            throw ConflictException(
+                code = "COMPETITION-001",
+                title = "Invalid competition transition",
+                message = "Competition ${competition.id} cannot transition from ${competition.status} to $targetStatus",
+            )
+        }
+
+        competition.status = targetStatus
+        return competition.toResponse()
+    }
+
+    private fun isAllowedTransition(current: CompetitionStatus, target: CompetitionStatus): Boolean =
+        when (current) {
+            CompetitionStatus.DRAFT -> target == CompetitionStatus.READY
+            CompetitionStatus.READY -> target == CompetitionStatus.RUNNING
+            CompetitionStatus.RUNNING -> target == CompetitionStatus.FROZEN || target == CompetitionStatus.FINISHED
+            CompetitionStatus.FROZEN -> target == CompetitionStatus.FINISHED
+            CompetitionStatus.FINISHED -> false
+        }
 
     private fun CompetitionEntity.toResponse(): CompetitionResponse =
         CompetitionResponse(

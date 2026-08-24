@@ -22,3 +22,7 @@ data class CompetitionResponse(
     val freezesAt: Instant?,
     val endsAt: Instant?,
 )
+
+data class TransitionCompetitionRequest(
+    @field:NotBlank val targetStatus: String,
+)

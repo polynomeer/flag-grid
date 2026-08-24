@@ -119,6 +119,33 @@ paths:
                 $ref: "#/components/schemas/CompetitionDetail"
         "404":
           $ref: "#/components/responses/ProblemResponse"
+  /competitions/{competitionId}/transitions:
+    post:
+      tags: [competitions]
+      operationId: transitionCompetition
+      parameters:
+        - $ref: "#/components/parameters/CompetitionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransitionCompetitionRequest"
+      responses:
+        "200":
+          description: Competition transitioned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompetitionDetail"
+        "401":
+          $ref: "#/components/responses/ProblemResponse"
+        "403":
+          $ref: "#/components/responses/ProblemResponse"
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
+        "409":
+          $ref: "#/components/responses/ProblemResponse"
   /competitions/{competitionId}/challenges:
     get:
       tags: [challenges]
@@ -385,6 +412,13 @@ components:
           format: date-time
           nullable: true
       required: [slug, title, mode]
+    TransitionCompetitionRequest:
+      type: object
+      properties:
+        targetStatus:
+          type: string
+          enum: [DRAFT, READY, RUNNING, FROZEN, FINISHED]
+      required: [targetStatus]
     LoginRequest:
       type: object
       properties:
