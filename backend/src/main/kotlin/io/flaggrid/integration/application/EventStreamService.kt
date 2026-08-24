@@ -6,6 +6,7 @@ import io.flaggrid.integration.infrastructure.OutboxEventRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 @Service
@@ -29,7 +30,7 @@ class EventStreamService(
                 aggregateId = aggregateId,
                 eventType = eventType,
                 payload = objectMapper.writeValueAsString(payload),
-                status = "PUBLISHED",
+                status = "PENDING",
                 attempts = 0,
                 availableAt = Instant.now(),
                 createdAt = Instant.now(),
@@ -37,12 +38,38 @@ class EventStreamService(
         )
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
+    fun publishAvailableEvents(competitionId: Long) {
+        val now = Instant.now()
+        val pendingEvents = outboxEventRepository.findTop100ByCompetitionIdAndStatusAndAvailableAtLessThanEqualOrderByIdAsc(
+            competitionId = competitionId,
+            status = "PENDING",
+            availableAt = now,
+        )
+        pendingEvents.forEach { event ->
+            try {
+                objectMapper.readTree(event.payload)
+                event.status = "PUBLISHED"
+                event.attempts += 1
+            } catch (_: Exception) {
+                event.attempts += 1
+                event.availableAt = now.plus(event.attempts.toLong(), ChronoUnit.SECONDS)
+            }
+        }
+        outboxEventRepository.saveAll(pendingEvents)
+    }
+
+    @Transactional
     fun stream(competitionId: Long, lastEventId: Long?): String {
+        publishAvailableEvents(competitionId)
         val events = if (lastEventId != null) {
-            outboxEventRepository.findAllByCompetitionIdAndIdGreaterThanOrderByIdAsc(competitionId, lastEventId)
+            outboxEventRepository.findAllByCompetitionIdAndStatusAndIdGreaterThanOrderByIdAsc(
+                competitionId,
+                "PUBLISHED",
+                lastEventId,
+            )
         } else {
-            outboxEventRepository.findTop50ByCompetitionIdOrderByIdAsc(competitionId)
+            outboxEventRepository.findTop50ByCompetitionIdAndStatusOrderByIdAsc(competitionId, "PUBLISHED")
         }
         return events.joinToString(separator = "\n") { event -> event.toSseChunk() } + if (events.isNotEmpty()) "\n" else ""
     }

@@ -1,5 +1,7 @@
 package io.flaggrid
 
+import io.flaggrid.integration.infrastructure.OutboxEventEntity
+import io.flaggrid.integration.infrastructure.OutboxEventRepository
 import org.hamcrest.Matchers.equalTo
 import org.junit.jupiter.api.Test
 import org.springframework.mock.web.MockHttpSession
@@ -14,6 +16,8 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import java.time.Instant
+import java.util.UUID
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -21,6 +25,9 @@ class FlagGridApplicationTests {
 
     @Autowired
     private lateinit var mockMvc: MockMvc
+
+    @Autowired
+    private lateinit var outboxEventRepository: OutboxEventRepository
 
     private fun login(username: String, password: String): MockHttpSession =
         mockMvc.perform(
@@ -1378,6 +1385,47 @@ class FlagGridApplicationTests {
                 check(!body.contains("event: competition.created"))
                 check(body.contains("event: score.adjusted"))
             }
+    }
+
+    @Test
+    fun `malformed pending outbox event is retried and excluded from stream`() {
+        val adminSession = login("admin", "admin123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"retry-ctf","title":"Retry CTF","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1].toLong()
+
+        val badEvent = outboxEventRepository.save(
+            OutboxEventEntity(
+                eventId = UUID.randomUUID(),
+                competitionId = competitionId,
+                aggregateType = "announcement",
+                aggregateId = "bad-1",
+                eventType = "announcement.created",
+                payload = "{bad json",
+                status = "PENDING",
+                attempts = 0,
+                availableAt = Instant.now(),
+                createdAt = Instant.now(),
+            )
+        )
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/events"))
+            .andExpect(status().isOk)
+            .andExpect { result ->
+                val body = result.response.contentAsString
+                check(!body.contains("id: ${badEvent.id}"))
+            }
+
+        val reloaded = outboxEventRepository.findById(badEvent.id ?: error("bad event id is required")).orElseThrow()
+        check(reloaded.status == "PENDING")
+        check(reloaded.attempts == 1)
+        check(reloaded.availableAt.isAfter(badEvent.availableAt))
     }
 
     @Test

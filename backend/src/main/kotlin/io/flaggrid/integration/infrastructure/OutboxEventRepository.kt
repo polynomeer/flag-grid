@@ -1,8 +1,23 @@
 package io.flaggrid.integration.infrastructure
 
 import org.springframework.data.jpa.repository.JpaRepository
+import java.time.Instant
 
 interface OutboxEventRepository : JpaRepository<OutboxEventEntity, Long> {
-    fun findAllByCompetitionIdAndIdGreaterThanOrderByIdAsc(competitionId: Long, id: Long): List<OutboxEventEntity>
-    fun findTop50ByCompetitionIdOrderByIdAsc(competitionId: Long): List<OutboxEventEntity>
+    fun findAllByCompetitionIdAndStatusAndIdGreaterThanOrderByIdAsc(
+        competitionId: Long,
+        status: String,
+        id: Long,
+    ): List<OutboxEventEntity>
+
+    fun findTop50ByCompetitionIdAndStatusOrderByIdAsc(
+        competitionId: Long,
+        status: String,
+    ): List<OutboxEventEntity>
+
+    fun findTop100ByCompetitionIdAndStatusAndAvailableAtLessThanEqualOrderByIdAsc(
+        competitionId: Long,
+        status: String,
+        availableAt: Instant,
+    ): List<OutboxEventEntity>
 }
