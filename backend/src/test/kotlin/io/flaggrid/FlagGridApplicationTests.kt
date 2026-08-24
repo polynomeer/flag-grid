@@ -1314,6 +1314,73 @@ class FlagGridApplicationTests {
     }
 
     @Test
+    fun `competition event stream exposes outbox events in sse format`() {
+        val adminSession = login("admin", "admin123!")
+        val playerSession = login("player", "player123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"event-ctf","title":"Event CTF","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val teamId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/teams")
+                    .session(playerSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"events"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"READY"}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(
+            post("/api/v1/admin/score-adjustments")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Idempotency-Key", "a09c5f61-05d2-4d1c-8f77-2c8396cbca11")
+                .content("""{"competitionId":$competitionId,"teamId":$teamId,"points":15,"reason":"event bonus"}""")
+        ).andExpect(status().isOk)
+
+        val eventStreamBody = mockMvc.perform(get("/api/v1/competitions/$competitionId/events"))
+            .andExpect(status().isOk)
+            .andExpect { result ->
+                val contentType = result.response.contentType ?: ""
+                check(contentType.startsWith(MediaType.TEXT_EVENT_STREAM_VALUE)) {
+                    "expected text/event-stream content type but was $contentType"
+                }
+            }
+            .andExpect { result ->
+                val body = result.response.contentAsString
+                check(body.contains("event: competition.created"))
+                check(body.contains("event: competition.transitioned"))
+                check(body.contains("event: score.adjusted"))
+            }
+            .andReturn()
+            .response
+            .contentAsString
+
+        val firstEventId = Regex("id: (\\d+)").find(eventStreamBody)!!.groupValues[1]
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/events").header("Last-Event-ID", firstEventId))
+            .andExpect(status().isOk)
+            .andExpect { result ->
+                val body = result.response.contentAsString
+                check(!body.contains("event: competition.created"))
+                check(body.contains("event: score.adjusted"))
+            }
+    }
+
+    @Test
     fun `admin can export competition bundle and apply import job`() {
         val adminSession = login("admin", "admin123!")
 

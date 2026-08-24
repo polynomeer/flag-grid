@@ -4,6 +4,7 @@ import io.flaggrid.challenge.application.ChallengeService
 import io.flaggrid.challenge.domain.ChallengeStatus
 import io.flaggrid.competition.application.CompetitionService
 import io.flaggrid.competition.domain.CompetitionStatus
+import io.flaggrid.integration.application.EventStreamService
 import io.flaggrid.shared.domain.ConflictException
 import io.flaggrid.submission.domain.SubmissionResult
 import io.flaggrid.submission.infrastructure.ChallengeSolveEntity
@@ -27,6 +28,7 @@ class SubmissionService(
     private val submissionRepository: SubmissionRepository,
     private val challengeSolveRepository: ChallengeSolveRepository,
     private val scoreEventRepository: ScoreEventRepository,
+    private val eventStreamService: EventStreamService,
 ) {
     @Transactional
     fun submit(
@@ -108,6 +110,19 @@ class SubmissionService(
                 )
             )
             team.totalScore += challenge.score
+            eventStreamService.appendCompetitionEvent(
+                competitionId = competitionId,
+                aggregateType = "submission",
+                aggregateId = (submission.id ?: error("submission id is required")).toString(),
+                eventType = "submission.correct",
+                payload = mapOf(
+                    "competitionId" to competitionId,
+                    "submissionId" to submission.id,
+                    "teamId" to teamId,
+                    "challengeId" to challengeId,
+                    "awardedScore" to challenge.score,
+                ),
+            )
         }
 
         return submission.toResponse()

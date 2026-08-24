@@ -4,6 +4,7 @@ import io.flaggrid.audit.application.AuditService
 import io.flaggrid.announcement.infrastructure.AnnouncementEntity
 import io.flaggrid.announcement.infrastructure.AnnouncementRepository
 import io.flaggrid.competition.application.CompetitionService
+import io.flaggrid.integration.application.EventStreamService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
@@ -13,6 +14,7 @@ class AnnouncementService(
     private val competitionService: CompetitionService,
     private val announcementRepository: AnnouncementRepository,
     private val auditService: AuditService,
+    private val eventStreamService: EventStreamService,
 ) {
     fun list(competitionId: Long): List<AnnouncementResponse> {
         competitionService.getEntity(competitionId)
@@ -42,6 +44,17 @@ class AnnouncementService(
             targetType = "announcement",
             targetId = (announcement.id ?: error("announcement id is required")).toString(),
             detail = "competitionId=$competitionId, title=${announcement.title}",
+        )
+        eventStreamService.appendCompetitionEvent(
+            competitionId = competitionId,
+            aggregateType = "announcement",
+            aggregateId = (announcement.id ?: error("announcement id is required")).toString(),
+            eventType = "announcement.created",
+            payload = mapOf(
+                "announcementId" to announcement.id,
+                "competitionId" to competitionId,
+                "title" to announcement.title,
+            ),
         )
         return announcement.toResponse()
     }

@@ -4,6 +4,7 @@ import io.flaggrid.competition.domain.CompetitionStatus
 import io.flaggrid.competition.infrastructure.CompetitionEntity
 import io.flaggrid.competition.infrastructure.CompetitionRepository
 import io.flaggrid.audit.application.AuditService
+import io.flaggrid.integration.application.EventStreamService
 import io.flaggrid.shared.domain.ConflictException
 import io.flaggrid.shared.domain.NotFoundException
 import org.springframework.stereotype.Service
@@ -14,6 +15,7 @@ import java.time.Instant
 class CompetitionService(
     private val competitionRepository: CompetitionRepository,
     private val auditService: AuditService,
+    private val eventStreamService: EventStreamService,
 ) {
     fun list(): List<CompetitionResponse> =
         competitionRepository.findAll()
@@ -38,6 +40,17 @@ class CompetitionService(
             targetType = "competition",
             targetId = (savedCompetition.id ?: error("competition id is required")).toString(),
             detail = "slug=${savedCompetition.slug}, status=${savedCompetition.status.name}",
+        )
+        eventStreamService.appendCompetitionEvent(
+            competitionId = savedCompetition.id ?: error("competition id is required"),
+            aggregateType = "competition",
+            aggregateId = (savedCompetition.id ?: error("competition id is required")).toString(),
+            eventType = "competition.created",
+            payload = mapOf(
+                "competitionId" to savedCompetition.id,
+                "slug" to savedCompetition.slug,
+                "status" to savedCompetition.status.name,
+            ),
         )
         return savedCompetition.toResponse()
     }
@@ -87,6 +100,17 @@ class CompetitionService(
             targetType = "competition",
             targetId = (competition.id ?: error("competition id is required")).toString(),
             detail = "from=${previousStatus.name}, to=${targetStatus.name}",
+        )
+        eventStreamService.appendCompetitionEvent(
+            competitionId = competition.id ?: error("competition id is required"),
+            aggregateType = "competition",
+            aggregateId = (competition.id ?: error("competition id is required")).toString(),
+            eventType = "competition.transitioned",
+            payload = mapOf(
+                "competitionId" to competition.id,
+                "from" to previousStatus.name,
+                "to" to targetStatus.name,
+            ),
         )
         return competition.toResponse()
     }

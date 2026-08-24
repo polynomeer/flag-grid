@@ -2,6 +2,7 @@ package io.flaggrid.scoring.application
 
 import io.flaggrid.audit.application.AuditService
 import io.flaggrid.competition.application.CompetitionService
+import io.flaggrid.integration.application.EventStreamService
 import io.flaggrid.scoring.domain.ScoreEventType
 import io.flaggrid.scoring.infrastructure.ScoreEventEntity
 import io.flaggrid.scoring.infrastructure.ScoreEventRepository
@@ -17,6 +18,7 @@ class ScoreAdjustmentService(
     private val teamService: TeamService,
     private val scoreEventRepository: ScoreEventRepository,
     private val auditService: AuditService,
+    private val eventStreamService: EventStreamService,
 ) {
     @Transactional
     fun adjust(
@@ -77,6 +79,19 @@ class ScoreAdjustmentService(
             targetType = "team",
             targetId = teamId.toString(),
             detail = "competitionId=$competitionId, points=$points, reason=${request.reason}",
+        )
+        eventStreamService.appendCompetitionEvent(
+            competitionId = competitionId,
+            aggregateType = "team",
+            aggregateId = teamId.toString(),
+            eventType = "score.adjusted",
+            payload = mapOf(
+                "competitionId" to competitionId,
+                "teamId" to teamId,
+                "points" to points,
+                "reason" to request.reason,
+                "totalScore" to team.totalScore,
+            ),
         )
         return savedEvent.toResponse(team.totalScore, request.reason)
     }
