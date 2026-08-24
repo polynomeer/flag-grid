@@ -2,6 +2,7 @@ package io.flaggrid.challenge.application
 
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
+import java.time.Instant
 
 data class CreateChallengeRequest(
     @field:NotBlank val slug: String,
@@ -39,6 +40,7 @@ data class ChallengeResponse(
     val status: String,
     val score: Int,
     val hints: List<HintResponse>,
+    val attachments: List<AttachmentResponse>,
 )
 
 data class HintResponse(
@@ -47,6 +49,15 @@ data class HintResponse(
     val cost: Int,
     val unlocked: Boolean,
     val bodyMarkdown: String?,
+)
+
+data class AttachmentResponse(
+    val id: Long,
+    val fileName: String,
+    val storageKey: String,
+    val contentType: String,
+    val sizeBytes: Long,
+    val createdAt: Instant,
 )
 
 data class UnlockHintRequest(
@@ -64,4 +75,11 @@ data class UnlockHintResponse(
 
 data class TransitionChallengeRequest(
     @field:NotBlank val targetStatus: String,
+)
+
+data class CreateAttachmentRequest(
+    @field:NotBlank val fileName: String,
+    @field:NotBlank val storageKey: String,
+    @field:NotBlank val contentType: String,
+    @field:Min(1) val sizeBytes: Long,
 )

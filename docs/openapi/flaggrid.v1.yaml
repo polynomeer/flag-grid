@@ -290,6 +290,35 @@ paths:
                 $ref: "#/components/schemas/ChallengeDetail"
         "404":
           $ref: "#/components/responses/ProblemResponse"
+  /competitions/{competitionId}/challenges/{challengeId}/attachments:
+    post:
+      tags: [challenges]
+      operationId: addChallengeAttachment
+      description: Attachment metadata can be registered only while the challenge is still `DRAFT`.
+      parameters:
+        - $ref: "#/components/parameters/CompetitionId"
+        - $ref: "#/components/parameters/ChallengeId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAttachmentRequest"
+      responses:
+        "200":
+          description: Attachment metadata added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChallengeDetail"
+        "401":
+          $ref: "#/components/responses/ProblemResponse"
+        "403":
+          $ref: "#/components/responses/ProblemResponse"
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
+        "409":
+          $ref: "#/components/responses/ProblemResponse"
   /competitions/{competitionId}/challenges/{challengeId}/transitions:
     post:
       tags: [challenges]
@@ -823,7 +852,30 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/HintSummary"
-          required: [bodyMarkdown, status, hints]
+            attachments:
+              type: array
+              items:
+                $ref: "#/components/schemas/AttachmentSummary"
+          required: [bodyMarkdown, status, hints, attachments]
+    AttachmentSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        fileName:
+          type: string
+        storageKey:
+          type: string
+        contentType:
+          type: string
+        sizeBytes:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, fileName, storageKey, contentType, sizeBytes, createdAt]
     TransitionChallengeRequest:
       type: object
       properties:
@@ -872,6 +924,20 @@ components:
           items:
             $ref: "#/components/schemas/CreateHintRequest"
       required: [slug, title, category, bodyMarkdown, score, flag]
+    CreateAttachmentRequest:
+      type: object
+      properties:
+        fileName:
+          type: string
+        storageKey:
+          type: string
+        contentType:
+          type: string
+        sizeBytes:
+          type: integer
+          format: int64
+          minimum: 1
+      required: [fileName, storageKey, contentType, sizeBytes]
     CreateHintRequest:
       type: object
       properties:

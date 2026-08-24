@@ -64,6 +64,15 @@
 - `cost INT NOT NULL`
 - `display_order INT NOT NULL DEFAULT 0`
 
+### attachments
+- `id BIGSERIAL PRIMARY KEY`
+- `challenge_id BIGINT NOT NULL REFERENCES challenges(id)`
+- `file_name VARCHAR(255) NOT NULL`
+- `storage_key VARCHAR(500) NOT NULL`
+- `content_type VARCHAR(150) NOT NULL`
+- `size_bytes BIGINT NOT NULL`
+- `created_at TIMESTAMPTZ NOT NULL`
+
 ### hint_unlocks
 - `id BIGSERIAL PRIMARY KEY`
 - `competition_id BIGINT NOT NULL REFERENCES competitions(id)`
@@ -151,6 +160,7 @@
 - `announcements (competition_id, created_at desc, id desc)`
 - `audit_logs (occurred_at desc)`
 - `hint_unlocks (competition_id, team_id, hint_id)` unique
+- `attachments (challenge_id, id)`
 - `outbox_events (status, available_at, created_at)` partial on pending states
 
 ## 삭제 정책

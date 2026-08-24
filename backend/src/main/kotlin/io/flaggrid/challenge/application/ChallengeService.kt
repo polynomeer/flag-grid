@@ -1,6 +1,8 @@
 package io.flaggrid.challenge.application
 
 import io.flaggrid.challenge.domain.ChallengeStatus
+import io.flaggrid.challenge.infrastructure.AttachmentEntity
+import io.flaggrid.challenge.infrastructure.AttachmentRepository
 import io.flaggrid.challenge.infrastructure.ChallengeEntity
 import io.flaggrid.challenge.infrastructure.ChallengeRepository
 import io.flaggrid.challenge.infrastructure.HintEntity
@@ -24,6 +26,7 @@ import java.time.Instant
 class ChallengeService(
     private val competitionService: CompetitionService,
     private val challengeRepository: ChallengeRepository,
+    private val attachmentRepository: AttachmentRepository,
     private val hintRepository: HintRepository,
     private val hintUnlockRepository: HintUnlockRepository,
     private val teamService: TeamService,
@@ -117,6 +120,41 @@ class ChallengeService(
             targetType = "challenge",
             targetId = challengeId.toString(),
             detail = "competitionId=$competitionId, status=${challenge.status.name}, hints=${request.hints.size}",
+        )
+        return challenge.toResponse(emptySet())
+    }
+
+    @Transactional
+    fun addAttachment(
+        competitionId: Long,
+        challengeId: Long,
+        request: CreateAttachmentRequest,
+        actorUsername: String,
+    ): ChallengeResponse {
+        val challenge = findEntity(competitionId, challengeId)
+        if (challenge.status != ChallengeStatus.DRAFT) {
+            throw ConflictException(
+                code = "CHALLENGE-004",
+                title = "Attachments locked after publish",
+                message = "Challenge $challengeId attachments can only be added while draft",
+            )
+        }
+        attachmentRepository.save(
+            AttachmentEntity(
+                challenge = challenge,
+                fileName = request.fileName,
+                storageKey = request.storageKey,
+                contentType = request.contentType,
+                sizeBytes = request.sizeBytes,
+                createdAt = Instant.now(),
+            )
+        )
+        auditService.record(
+            actorUsername = actorUsername,
+            action = "challenge.attachment.create",
+            targetType = "challenge",
+            targetId = challengeId.toString(),
+            detail = "competitionId=$competitionId, fileName=${request.fileName}, storageKey=${request.storageKey}",
         )
         return challenge.toResponse(emptySet())
     }
@@ -281,6 +319,18 @@ class ChallengeService(
                     cost = hint.cost,
                     unlocked = unlocked,
                     bodyMarkdown = if (unlocked) hint.bodyMarkdown else null,
+                )
+            },
+            attachments = attachmentRepository.findAllByChallengeIdOrderByIdAsc(
+                id ?: error("challenge id is required")
+            ).map { attachment ->
+                AttachmentResponse(
+                    id = attachment.id ?: error("attachment id is required"),
+                    fileName = attachment.fileName,
+                    storageKey = attachment.storageKey,
+                    contentType = attachment.contentType,
+                    sizeBytes = attachment.sizeBytes,
+                    createdAt = attachment.createdAt,
                 )
             },
         )

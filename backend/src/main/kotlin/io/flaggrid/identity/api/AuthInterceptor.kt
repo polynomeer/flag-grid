@@ -26,6 +26,7 @@ class AuthInterceptor : HandlerInterceptor {
             (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/announcements"))) ||
             (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/transitions"))) ||
             (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/challenges"))) ||
+            (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/challenges/\\d+/attachments"))) ||
             (method == "PATCH" && path.matches(Regex("/api/v1/competitions/\\d+/challenges/\\d+"))) ||
             (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/challenges/\\d+/transitions")))
 

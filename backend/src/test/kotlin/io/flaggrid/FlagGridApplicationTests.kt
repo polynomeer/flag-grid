@@ -840,6 +840,74 @@ class FlagGridApplicationTests {
     }
 
     @Test
+    fun `admin can add attachment metadata to draft challenge`() {
+        val adminSession = login("admin", "admin123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"attachments","title":"Attachments","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val challengeId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"artifact","title":"Artifact","category":"misc","bodyMarkdown":"body","score":10,"flag":"FLAG{artifact}"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$challengeId/attachments")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"fileName":"artifact.zip","storageKey":"competitions/$competitionId/challenges/$challengeId/artifact.zip","contentType":"application/zip","sizeBytes":2048}""")
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.attachments.length()", equalTo(1)))
+            .andExpect(jsonPath("$.attachments[0].fileName", equalTo("artifact.zip")))
+            .andExpect(jsonPath("$.attachments[0].contentType", equalTo("application/zip")))
+            .andExpect(jsonPath("$.attachments[0].sizeBytes", equalTo(2048)))
+    }
+
+    @Test
+    fun `published challenge rejects attachment metadata changes`() {
+        val adminSession = login("admin", "admin123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"published-attachments","title":"Published Attachments","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val challengeId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"published-artifact","title":"Published Artifact","category":"misc","bodyMarkdown":"body","score":10,"flag":"FLAG{published}"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+        openChallenge(competitionId, challengeId, adminSession)
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$challengeId/attachments")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"fileName":"artifact.zip","storageKey":"competitions/$competitionId/challenges/$challengeId/artifact.zip","contentType":"application/zip","sizeBytes":2048}""")
+        )
+            .andExpect(status().isConflict)
+            .andExpect(jsonPath("$.code", equalTo("CHALLENGE-004")))
+    }
+
+    @Test
     fun `draft challenge is hidden from public but visible to admin`() {
         val adminSession = login("admin", "admin123!")
 

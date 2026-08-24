@@ -2,6 +2,7 @@ package io.flaggrid.challenge.api
 
 import io.flaggrid.challenge.application.ChallengeResponse
 import io.flaggrid.challenge.application.ChallengeService
+import io.flaggrid.challenge.application.CreateAttachmentRequest
 import io.flaggrid.challenge.application.CreateChallengeRequest
 import io.flaggrid.challenge.application.TransitionChallengeRequest
 import io.flaggrid.challenge.application.UpdateChallengeRequest
@@ -58,6 +59,19 @@ class ChallengeController(
         @Valid @RequestBody request: UpdateChallengeRequest,
         session: HttpSession,
     ): ChallengeResponse = challengeService.update(competitionId, challengeId, request, authService.requireUser(session).username)
+
+    @PostMapping("/{challengeId}/attachments")
+    fun addAttachment(
+        @PathVariable competitionId: Long,
+        @PathVariable challengeId: Long,
+        @Valid @RequestBody request: CreateAttachmentRequest,
+        session: HttpSession,
+    ): ChallengeResponse = challengeService.addAttachment(
+        competitionId,
+        challengeId,
+        request,
+        authService.requireUser(session).username,
+    )
 
     @GetMapping("/{challengeId}")
     fun getChallenge(
