@@ -66,6 +66,20 @@ class FlagGridApplicationTests {
 
         val competitionId = Regex("\"id\":(\\d+)").find(competitionResponse)!!.groupValues[1]
 
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"READY"}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"RUNNING"}""")
+        ).andExpect(status().isOk)
+
         val teamResponse = mockMvc.perform(
             post("/api/v1/competitions/$competitionId/teams")
                 .session(playerSession)
@@ -136,6 +150,20 @@ class FlagGridApplicationTests {
             ).andExpect(status().isCreated).andReturn().response.contentAsString
         )!!.groupValues[1]
 
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"READY"}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"RUNNING"}""")
+        ).andExpect(status().isOk)
+
         val teamId = Regex("\"id\":(\\d+)").find(
             mockMvc.perform(
                 post("/api/v1/competitions/$competitionId/teams")
@@ -188,6 +216,20 @@ class FlagGridApplicationTests {
                     .content("""{"slug":"winter-ctf","title":"Winter CTF","mode":"JEOPARDY"}""")
             ).andExpect(status().isCreated).andReturn().response.contentAsString
         )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"READY"}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"RUNNING"}""")
+        ).andExpect(status().isOk)
 
         val alphaId = Regex("\"id\":(\\d+)").find(
             mockMvc.perform(
@@ -262,6 +304,20 @@ class FlagGridApplicationTests {
                     .content("""{"slug":"hint-ctf","title":"Hint CTF","mode":"JEOPARDY"}""")
             ).andExpect(status().isCreated).andReturn().response.contentAsString
         )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"READY"}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"RUNNING"}""")
+        ).andExpect(status().isOk)
 
         val teamId = Regex("\"id\":(\\d+)").find(
             mockMvc.perform(
@@ -419,6 +475,49 @@ class FlagGridApplicationTests {
         )
             .andExpect(status().isConflict)
             .andExpect(jsonPath("$.code", equalTo("HINT-001")))
+    }
+
+    @Test
+    fun `submission is rejected when competition is not running`() {
+        val adminSession = login("admin", "admin123!")
+        val playerSession = login("player", "player123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"draft-submit","title":"Draft Submit","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val teamId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/teams")
+                    .session(playerSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"theta"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val challengeId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"draft-flag","title":"Draft Flag","category":"misc","bodyMarkdown":"body","score":30,"flag":"FLAG{draft}"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$challengeId/submissions")
+                .session(playerSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Idempotency-Key", "60d38754-5ce5-427a-b475-0045f8fcc9a5")
+                .content("""{"teamId":$teamId,"flag":"FLAG{draft}"}""")
+        )
+            .andExpect(status().isConflict)
+            .andExpect(jsonPath("$.code", equalTo("SUBMISSION-001")))
     }
 
     @Test

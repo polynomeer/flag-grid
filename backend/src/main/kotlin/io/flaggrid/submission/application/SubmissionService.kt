@@ -1,7 +1,9 @@
 package io.flaggrid.submission.application
 
 import io.flaggrid.challenge.application.ChallengeService
+import io.flaggrid.challenge.domain.ChallengeStatus
 import io.flaggrid.competition.application.CompetitionService
+import io.flaggrid.competition.domain.CompetitionStatus
 import io.flaggrid.shared.domain.ConflictException
 import io.flaggrid.submission.domain.SubmissionResult
 import io.flaggrid.submission.infrastructure.ChallengeSolveEntity
@@ -38,6 +40,21 @@ class SubmissionService(
         val teamId = request.teamId ?: error("validated team id is required")
         val team = teamService.getEntity(competitionId, teamId)
         val requestId = UUID.fromString(idempotencyKey)
+
+        if (competition.status != CompetitionStatus.RUNNING) {
+            throw ConflictException(
+                code = "SUBMISSION-001",
+                title = "Competition is not accepting submissions",
+                message = "Competition $competitionId must be RUNNING to accept submissions",
+            )
+        }
+        if (challenge.status != ChallengeStatus.OPEN) {
+            throw ConflictException(
+                code = "SUBMISSION-002",
+                title = "Challenge is not open",
+                message = "Challenge $challengeId must be OPEN to accept submissions",
+            )
+        }
 
         val existingSubmission = submissionRepository.findByCompetitionIdAndRequestId(competitionId, requestId)
         if (existingSubmission.isPresent) {
