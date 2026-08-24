@@ -49,6 +49,18 @@ class FlagGridApplicationTests {
 
         val competitionId = Regex("\"id\":(\\d+)").find(competitionResponse)!!.groupValues[1]
 
+        val teamResponse = mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/teams")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"name":"red-team"}""")
+        )
+            .andExpect(status().isCreated)
+            .andReturn()
+            .response
+            .contentAsString
+
+        val teamId = Regex("\"id\":(\\d+)").find(teamResponse)!!.groupValues[1]
+
         val challengeResponse = mockMvc.perform(
             post("/api/v1/competitions/$competitionId/challenges")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -79,7 +91,7 @@ class FlagGridApplicationTests {
                 .content(
                     """
                     {
-                      "teamId": 1,
+                      "teamId": $teamId,
                       "flag": "FLAG{hello}"
                     }
                     """.trimIndent()
@@ -88,5 +100,50 @@ class FlagGridApplicationTests {
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.result", equalTo("CORRECT")))
             .andExpect(jsonPath("$.awardedScore", equalTo(100)))
+    }
+
+    @Test
+    fun `duplicate solve with different idempotency key returns conflict`() {
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"autumn-ctf","title":"Autumn CTF","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val teamId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/teams")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"blue-team"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val challengeId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"warmup","title":"Warmup","category":"misc","bodyMarkdown":"body","score":50,"flag":"FLAG{warmup}"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$challengeId/submissions")
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Idempotency-Key", "3b4a741f-0ba1-4020-a36d-c87fdb676ef1")
+                .content("""{"teamId":$teamId,"flag":"FLAG{warmup}"}""")
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.result", equalTo("CORRECT")))
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$challengeId/submissions")
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Idempotency-Key", "7c0e1bf0-b9b0-4d31-a065-248f3abf4d2b")
+                .content("""{"teamId":$teamId,"flag":"FLAG{warmup}"}""")
+        )
+            .andExpect(status().isConflict)
+            .andExpect(jsonPath("$.code", equalTo("SUBMISSION-003")))
     }
 }

@@ -9,6 +9,7 @@ servers:
 tags:
   - name: health
   - name: competitions
+  - name: teams
   - name: challenges
   - name: submissions
 paths:
@@ -117,6 +118,47 @@ paths:
               schema:
                 $ref: "#/components/schemas/ChallengeDetail"
         "404":
+          $ref: "#/components/responses/ProblemResponse"
+  /competitions/{competitionId}/teams:
+    get:
+      tags: [teams]
+      operationId: listTeams
+      parameters:
+        - $ref: "#/components/parameters/CompetitionId"
+      responses:
+        "200":
+          description: Team summaries
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/TeamSummary"
+                required: [items]
+    post:
+      tags: [teams]
+      operationId: createTeam
+      parameters:
+        - $ref: "#/components/parameters/CompetitionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTeamRequest"
+      responses:
+        "201":
+          description: Team created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamSummary"
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
+        "409":
           $ref: "#/components/responses/ProblemResponse"
   /competitions/{competitionId}/challenges/{challengeId}:
     get:
@@ -261,6 +303,30 @@ components:
         score:
           type: integer
       required: [id, competitionId, slug, title, category, score]
+    TeamSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        competitionId:
+          type: integer
+          format: int64
+        name:
+          type: string
+        status:
+          type: string
+        scoreVisibility:
+          type: string
+        totalScore:
+          type: integer
+      required: [id, competitionId, name, status, scoreVisibility, totalScore]
+    CreateTeamRequest:
+      type: object
+      properties:
+        name:
+          type: string
+      required: [name]
     ChallengeDetail:
       allOf:
         - $ref: "#/components/schemas/ChallengeSummary"

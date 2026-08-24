@@ -3,52 +3,86 @@ package io.flaggrid.submission.application
 import io.flaggrid.challenge.application.ChallengeService
 import io.flaggrid.competition.application.CompetitionService
 import io.flaggrid.shared.domain.ConflictException
+import io.flaggrid.submission.domain.SubmissionResult
+import io.flaggrid.submission.infrastructure.ChallengeSolveEntity
+import io.flaggrid.submission.infrastructure.ChallengeSolveRepository
+import io.flaggrid.submission.infrastructure.SubmissionEntity
+import io.flaggrid.submission.infrastructure.SubmissionRepository
+import io.flaggrid.team.application.TeamService
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.time.Instant
 import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicLong
 
 @Service
 class SubmissionService(
     private val competitionService: CompetitionService,
     private val challengeService: ChallengeService,
+    private val teamService: TeamService,
+    private val submissionRepository: SubmissionRepository,
+    private val challengeSolveRepository: ChallengeSolveRepository,
 ) {
-    private val sequence = AtomicLong(0)
-    private val submissionsByIdempotencyKey = ConcurrentHashMap<String, SubmissionResponse>()
-    private val solvedKeys = ConcurrentHashMap<String, Boolean>()
-
+    @Transactional
     fun submit(
         competitionId: Long,
         challengeId: Long,
         idempotencyKey: String,
         request: SubmitFlagRequest,
     ): SubmissionResponse {
-        competitionService.get(competitionId)
-        val challenge = challengeService.findRaw(competitionId, challengeId)
-        UUID.fromString(idempotencyKey)
+        val competition = competitionService.getEntity(competitionId)
+        val challenge = challengeService.findEntity(competitionId, challengeId)
+        val teamId = request.teamId ?: error("validated team id is required")
+        val team = teamService.getEntity(competitionId, teamId)
+        val requestId = UUID.fromString(idempotencyKey)
 
-        submissionsByIdempotencyKey[idempotencyKey]?.let { return it }
+        val existingSubmission = submissionRepository.findByCompetitionIdAndRequestId(competitionId, requestId)
+        if (existingSubmission.isPresent) {
+            return existingSubmission.get().toResponse()
+        }
 
-        val solveKey = "${competitionId}:${request.teamId}:${challengeId}"
-        if (solvedKeys.putIfAbsent(solveKey, true) != null) {
+        if (challengeSolveRepository.existsByCompetitionIdAndTeamIdAndChallengeId(competitionId, teamId, challengeId)) {
             throw ConflictException(
                 code = "SUBMISSION-003",
                 title = "Already solved",
-                message = "Team ${request.teamId} already solved challenge $challengeId",
+                message = "Team $teamId already solved challenge $challengeId",
             )
         }
 
-        val response = SubmissionResponse(
-            submissionId = sequence.incrementAndGet(),
-            result = if (request.flag == challenge.flag) "CORRECT" else "INCORRECT",
-            awardedScore = if (request.flag == challenge.flag) challenge.score else 0,
+        val result = if (request.flag == challenge.flagSecret) SubmissionResult.CORRECT else SubmissionResult.INCORRECT
+        val awardedScore = if (result == SubmissionResult.CORRECT) challenge.score else 0
+
+        val submission = submissionRepository.save(
+            SubmissionEntity(
+                competition = competition,
+                requestId = requestId,
+                team = team,
+                challenge = challenge,
+                result = result,
+                awardedScore = awardedScore,
+                submittedAt = Instant.now(),
+            )
         )
 
-        if (response.result == "INCORRECT") {
-            solvedKeys.remove(solveKey)
+        if (result == SubmissionResult.CORRECT) {
+            challengeSolveRepository.save(
+                ChallengeSolveEntity(
+                    competition = competition,
+                    team = team,
+                    challenge = challenge,
+                    score = challenge.score,
+                    solvedAt = submission.submittedAt,
+                )
+            )
+            team.totalScore += challenge.score
         }
 
-        submissionsByIdempotencyKey[idempotencyKey] = response
-        return response
+        return submission.toResponse()
     }
+
+    private fun SubmissionEntity.toResponse(): SubmissionResponse =
+        SubmissionResponse(
+            submissionId = id ?: error("submission id is required"),
+            result = result.name,
+            awardedScore = awardedScore,
+        )
 }

@@ -1,0 +1,16 @@
+package io.flaggrid.team.application
+
+import jakarta.validation.constraints.NotBlank
+
+data class CreateTeamRequest(
+    @field:NotBlank val name: String,
+)
+
+data class TeamResponse(
+    val id: Long,
+    val competitionId: Long,
+    val name: String,
+    val status: String,
+    val scoreVisibility: String,
+    val totalScore: Int,
+)
