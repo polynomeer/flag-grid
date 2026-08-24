@@ -8,6 +8,7 @@ import io.flaggrid.shared.domain.ConflictException
 import io.flaggrid.shared.domain.NotFoundException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.Instant
 
 @Service
 class CompetitionService(
@@ -77,6 +78,9 @@ class CompetitionService(
         }
 
         competition.status = targetStatus
+        if (targetStatus == CompetitionStatus.FROZEN && competition.freezesAt == null) {
+            competition.freezesAt = Instant.now()
+        }
         auditService.record(
             actorUsername = actorUsername,
             action = "competition.transition",

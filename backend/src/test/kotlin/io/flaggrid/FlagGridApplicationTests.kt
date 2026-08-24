@@ -855,4 +855,91 @@ class FlagGridApplicationTests {
             .andExpect(status().isForbidden)
             .andExpect(jsonPath("$.code", equalTo("AUTH-003")))
     }
+
+    @Test
+    fun `frozen leaderboard hides post-freeze score changes from participants`() {
+        val adminSession = login("admin", "admin123!")
+        val playerSession = login("player", "player123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"freeze-ctf","title":"Freeze CTF","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val teamId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/teams")
+                    .session(playerSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"freeze-team"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"READY"}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"RUNNING"}""")
+        ).andExpect(status().isOk)
+
+        val challengeId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"freeze-flag","title":"Freeze Flag","category":"misc","bodyMarkdown":"body","score":100,"flag":"FLAG{freeze}"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$challengeId/submissions")
+                .session(playerSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Idempotency-Key", "d3146653-6aef-4765-8f55-f22498abfdc8")
+                .content("""{"teamId":$teamId,"flag":"FLAG{freeze}"}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"FROZEN"}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(
+            post("/api/v1/admin/score-adjustments")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Idempotency-Key", "d7725ebe-fd8a-4575-9b3d-51e5e698cb57")
+                .content("""{"competitionId":$competitionId,"teamId":$teamId,"points":25,"reason":"post-freeze bonus"}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/leaderboard"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.items[0].totalScore", equalTo(100)))
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/leaderboard?adminView=true").session(adminSession))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.items[0].totalScore", equalTo(125)))
+    }
+
+    @Test
+    fun `player cannot request admin leaderboard view`() {
+        val playerSession = login("player", "player123!")
+
+        mockMvc.perform(get("/api/v1/competitions/1/leaderboard?adminView=true").session(playerSession))
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code", equalTo("AUTH-003")))
+    }
 }

@@ -414,6 +414,12 @@ paths:
       operationId: getLeaderboard
       parameters:
         - $ref: "#/components/parameters/CompetitionId"
+        - name: adminView
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
       responses:
         "200":
           description: Ranked team scores
@@ -427,6 +433,8 @@ paths:
                     items:
                       $ref: "#/components/schemas/LeaderboardEntry"
                 required: [items]
+        "403":
+          $ref: "#/components/responses/ProblemResponse"
 components:
   parameters:
     CompetitionId:
