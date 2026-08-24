@@ -692,4 +692,74 @@ class FlagGridApplicationTests {
             .andExpect(status().isForbidden)
             .andExpect(jsonPath("$.code", equalTo("AUTH-003")))
     }
+
+    @Test
+    fun `admin can apply score adjustment idempotently`() {
+        val adminSession = login("admin", "admin123!")
+        val playerSession = login("player", "player123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"adjust-ctf","title":"Adjust CTF","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val teamId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/teams")
+                    .session(playerSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"omega"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/admin/score-adjustments")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Idempotency-Key", "1b6dd0da-3f40-47cb-bc42-f7f16bc5ab43")
+                .content("""{"competitionId":$competitionId,"teamId":$teamId,"points":25,"reason":"manual bonus"}""")
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.points", equalTo(25)))
+            .andExpect(jsonPath("$.totalScore", equalTo(25)))
+            .andExpect(jsonPath("$.reason", equalTo("manual bonus")))
+
+        mockMvc.perform(
+            post("/api/v1/admin/score-adjustments")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Idempotency-Key", "1b6dd0da-3f40-47cb-bc42-f7f16bc5ab43")
+                .content("""{"competitionId":$competitionId,"teamId":$teamId,"points":25,"reason":"manual bonus"}""")
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.totalScore", equalTo(25)))
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/leaderboard"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.items[0].teamName", equalTo("omega")))
+            .andExpect(jsonPath("$.items[0].totalScore", equalTo(25)))
+
+        mockMvc.perform(get("/api/v1/admin/audit-logs").session(adminSession))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.items[0].action", equalTo("score.adjust")))
+    }
+
+    @Test
+    fun `player cannot apply score adjustment`() {
+        val playerSession = login("player", "player123!")
+
+        mockMvc.perform(
+            post("/api/v1/admin/score-adjustments")
+                .session(playerSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Idempotency-Key", "ffba3700-2ec9-4de3-97ac-39dc233cb132")
+                .content("""{"competitionId":1,"teamId":1,"points":10,"reason":"blocked"}""")
+        )
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code", equalTo("AUTH-003")))
+    }
 }

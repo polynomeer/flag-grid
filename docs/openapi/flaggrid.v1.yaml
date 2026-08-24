@@ -11,6 +11,7 @@ tags:
   - name: health
   - name: competitions
   - name: audit
+  - name: scoring
   - name: teams
   - name: challenges
   - name: hints
@@ -69,6 +70,37 @@ paths:
         "401":
           $ref: "#/components/responses/ProblemResponse"
         "403":
+          $ref: "#/components/responses/ProblemResponse"
+  /admin/score-adjustments:
+    post:
+      tags: [scoring]
+      operationId: createScoreAdjustment
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateScoreAdjustmentRequest"
+      responses:
+        "200":
+          description: Score adjustment recorded or replayed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScoreAdjustmentResponse"
+        "400":
+          $ref: "#/components/responses/ProblemResponse"
+        "401":
+          $ref: "#/components/responses/ProblemResponse"
+        "403":
+          $ref: "#/components/responses/ProblemResponse"
+        "404":
           $ref: "#/components/responses/ProblemResponse"
   /health:
     get:
@@ -477,6 +509,39 @@ components:
           type: string
           format: date-time
       required: [id, actorUsername, action, targetType, targetId, detail, occurredAt]
+    CreateScoreAdjustmentRequest:
+      type: object
+      properties:
+        competitionId:
+          type: integer
+          format: int64
+        teamId:
+          type: integer
+          format: int64
+        points:
+          type: integer
+        reason:
+          type: string
+      required: [competitionId, teamId, points, reason]
+    ScoreAdjustmentResponse:
+      type: object
+      properties:
+        scoreEventId:
+          type: integer
+          format: int64
+        competitionId:
+          type: integer
+          format: int64
+        teamId:
+          type: integer
+          format: int64
+        points:
+          type: integer
+        totalScore:
+          type: integer
+        reason:
+          type: string
+      required: [scoreEventId, competitionId, teamId, points, totalScore, reason]
     ChallengeSummary:
       type: object
       properties:
