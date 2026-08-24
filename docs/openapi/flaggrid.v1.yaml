@@ -12,6 +12,7 @@ tags:
   - name: competitions
   - name: teams
   - name: challenges
+  - name: hints
   - name: submissions
   - name: leaderboard
 paths:
@@ -220,6 +221,33 @@ paths:
                 $ref: "#/components/schemas/ChallengeDetail"
         "404":
           $ref: "#/components/responses/ProblemResponse"
+  /competitions/{competitionId}/challenges/{challengeId}/hints/{hintId}/unlock:
+    post:
+      tags: [hints]
+      operationId: unlockHint
+      parameters:
+        - $ref: "#/components/parameters/CompetitionId"
+        - $ref: "#/components/parameters/ChallengeId"
+        - $ref: "#/components/parameters/HintId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UnlockHintRequest"
+      responses:
+        "200":
+          description: Hint unlocked or already unlocked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnlockHintResponse"
+        "401":
+          $ref: "#/components/responses/ProblemResponse"
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
+        "409":
+          $ref: "#/components/responses/ProblemResponse"
   /competitions/{competitionId}/challenges/{challengeId}/submissions:
     post:
       tags: [submissions]
@@ -282,6 +310,13 @@ components:
         format: int64
     ChallengeId:
       name: challengeId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    HintId:
+      name: hintId
       in: path
       required: true
       schema:
@@ -430,7 +465,11 @@ components:
               type: string
             status:
               type: string
-          required: [bodyMarkdown, status]
+            hints:
+              type: array
+              items:
+                $ref: "#/components/schemas/HintSummary"
+          required: [bodyMarkdown, status, hints]
     CreateChallengeRequest:
       type: object
       properties:
@@ -446,7 +485,62 @@ components:
           type: integer
         flag:
           type: string
+        hints:
+          type: array
+          items:
+            $ref: "#/components/schemas/CreateHintRequest"
       required: [slug, title, category, bodyMarkdown, score, flag]
+    CreateHintRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        bodyMarkdown:
+          type: string
+        cost:
+          type: integer
+      required: [title, bodyMarkdown, cost]
+    HintSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        cost:
+          type: integer
+        unlocked:
+          type: boolean
+        bodyMarkdown:
+          type: string
+          nullable: true
+      required: [id, title, cost, unlocked]
+    UnlockHintRequest:
+      type: object
+      properties:
+        teamId:
+          type: integer
+          format: int64
+      required: [teamId]
+    UnlockHintResponse:
+      type: object
+      properties:
+        hintId:
+          type: integer
+          format: int64
+        teamId:
+          type: integer
+          format: int64
+        cost:
+          type: integer
+        unlocked:
+          type: boolean
+        totalScore:
+          type: integer
+        bodyMarkdown:
+          type: string
+      required: [hintId, teamId, cost, unlocked, totalScore, bodyMarkdown]
     SubmitFlagRequest:
       type: object
       properties:

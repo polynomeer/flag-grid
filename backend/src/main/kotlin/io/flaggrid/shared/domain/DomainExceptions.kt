@@ -23,3 +23,9 @@ open class ForbiddenException(
     val title: String,
     message: String,
 ) : RuntimeException(message)
+
+open class BadRequestException(
+    val code: String,
+    val title: String,
+    message: String,
+) : RuntimeException(message)

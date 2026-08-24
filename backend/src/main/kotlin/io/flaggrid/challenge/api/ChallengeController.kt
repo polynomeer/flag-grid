@@ -3,6 +3,8 @@ package io.flaggrid.challenge.api
 import io.flaggrid.challenge.application.ChallengeResponse
 import io.flaggrid.challenge.application.ChallengeService
 import io.flaggrid.challenge.application.CreateChallengeRequest
+import io.flaggrid.challenge.application.UnlockHintRequest
+import io.flaggrid.challenge.application.UnlockHintResponse
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
@@ -35,4 +37,12 @@ class ChallengeController(
         @PathVariable competitionId: Long,
         @PathVariable challengeId: Long,
     ): ChallengeResponse = challengeService.get(competitionId, challengeId)
+
+    @PostMapping("/{challengeId}/hints/{hintId}/unlock")
+    fun unlockHint(
+        @PathVariable competitionId: Long,
+        @PathVariable challengeId: Long,
+        @PathVariable hintId: Long,
+        @Valid @RequestBody request: UnlockHintRequest,
+    ): UnlockHintResponse = challengeService.unlockHint(competitionId, challengeId, hintId, request)
 }

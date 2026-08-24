@@ -12,6 +12,7 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
+import jakarta.persistence.OneToMany
 import jakarta.persistence.Table
 
 @Entity
@@ -38,4 +39,6 @@ class ChallengeEntity(
     var score: Int = 0,
     @Column(nullable = false, length = 255)
     var flagSecret: String = "",
+    @OneToMany(mappedBy = "challenge")
+    var hints: MutableList<HintEntity> = mutableListOf(),
 )

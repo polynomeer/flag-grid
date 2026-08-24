@@ -46,6 +46,23 @@
 - `secret_hash VARCHAR(255) NOT NULL`
 - `matcher_config JSONB NOT NULL DEFAULT '{}'::jsonb`
 
+### hints
+- `id BIGSERIAL PRIMARY KEY`
+- `challenge_id BIGINT NOT NULL REFERENCES challenges(id)`
+- `title VARCHAR(200) NOT NULL`
+- `body_markdown TEXT NOT NULL`
+- `cost INT NOT NULL`
+- `display_order INT NOT NULL DEFAULT 0`
+
+### hint_unlocks
+- `id BIGSERIAL PRIMARY KEY`
+- `competition_id BIGINT NOT NULL REFERENCES competitions(id)`
+- `team_id BIGINT NOT NULL REFERENCES teams(id)`
+- `hint_id BIGINT NOT NULL REFERENCES hints(id)`
+- `cost INT NOT NULL`
+- `unlocked_at TIMESTAMPTZ NOT NULL`
+- UNIQUE: `(competition_id, team_id, hint_id)`
+
 ### submissions
 - `id BIGSERIAL PRIMARY KEY`
 - `competition_id BIGINT NOT NULL REFERENCES competitions(id)`
@@ -103,6 +120,7 @@
 - `submissions (competition_id, request_id)` unique
 - `submissions (competition_id, team_id, submitted_at desc)`
 - `score_events (competition_id, team_id, occurred_at)`
+- `hint_unlocks (competition_id, team_id, hint_id)` unique
 - `outbox_events (status, available_at, created_at)` partial on pending states
 
 ## 삭제 정책

@@ -10,6 +10,13 @@ data class CreateChallengeRequest(
     @field:NotBlank val bodyMarkdown: String,
     @field:Min(1) val score: Int,
     @field:NotBlank val flag: String,
+    val hints: List<CreateHintRequest> = emptyList(),
+)
+
+data class CreateHintRequest(
+    @field:NotBlank val title: String,
+    @field:NotBlank val bodyMarkdown: String,
+    @field:Min(1) val cost: Int,
 )
 
 data class ChallengeResponse(
@@ -21,4 +28,26 @@ data class ChallengeResponse(
     val bodyMarkdown: String,
     val status: String,
     val score: Int,
+    val hints: List<HintResponse>,
+)
+
+data class HintResponse(
+    val id: Long,
+    val title: String,
+    val cost: Int,
+    val unlocked: Boolean,
+    val bodyMarkdown: String?,
+)
+
+data class UnlockHintRequest(
+    @field:Min(1) val teamId: Long?,
+)
+
+data class UnlockHintResponse(
+    val hintId: Long,
+    val teamId: Long,
+    val cost: Int,
+    val unlocked: Boolean,
+    val totalScore: Int,
+    val bodyMarkdown: String,
 )

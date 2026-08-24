@@ -3,14 +3,30 @@ package io.flaggrid.challenge.application
 import io.flaggrid.challenge.domain.ChallengeStatus
 import io.flaggrid.challenge.infrastructure.ChallengeEntity
 import io.flaggrid.challenge.infrastructure.ChallengeRepository
+import io.flaggrid.challenge.infrastructure.HintEntity
+import io.flaggrid.challenge.infrastructure.HintRepository
+import io.flaggrid.challenge.infrastructure.HintUnlockEntity
+import io.flaggrid.challenge.infrastructure.HintUnlockRepository
 import io.flaggrid.competition.application.CompetitionService
+import io.flaggrid.scoring.domain.ScoreEventType
+import io.flaggrid.scoring.infrastructure.ScoreEventEntity
+import io.flaggrid.scoring.infrastructure.ScoreEventRepository
+import io.flaggrid.shared.domain.BadRequestException
+import io.flaggrid.shared.domain.ConflictException
 import io.flaggrid.shared.domain.NotFoundException
+import io.flaggrid.team.application.TeamService
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.time.Instant
 
 @Service
 class ChallengeService(
     private val competitionService: CompetitionService,
     private val challengeRepository: ChallengeRepository,
+    private val hintRepository: HintRepository,
+    private val hintUnlockRepository: HintUnlockRepository,
+    private val teamService: TeamService,
+    private val scoreEventRepository: ScoreEventRepository,
 ) {
     fun list(competitionId: Long): List<ChallengeResponse> {
         competitionService.getEntity(competitionId)
@@ -18,9 +34,10 @@ class ChallengeService(
             .map { it.toResponse() }
     }
 
+    @Transactional
     fun create(competitionId: Long, request: CreateChallengeRequest): ChallengeResponse {
         val competition = competitionService.getEntity(competitionId)
-        return challengeRepository.save(
+        val savedChallenge = challengeRepository.save(
             ChallengeEntity(
                 competition = competition,
                 slug = request.slug,
@@ -31,11 +48,84 @@ class ChallengeService(
                 score = request.score,
                 flagSecret = request.flag,
             )
-        ).toResponse()
+        )
+        request.hints.forEachIndexed { index, hint ->
+            hintRepository.save(
+                HintEntity(
+                    challenge = savedChallenge,
+                    title = hint.title,
+                    bodyMarkdown = hint.bodyMarkdown,
+                    cost = hint.cost,
+                    displayOrder = index,
+                )
+            )
+        }
+        return savedChallenge.toResponse()
     }
 
-    fun get(competitionId: Long, challengeId: Long): ChallengeResponse =
-        findEntity(competitionId, challengeId).toResponse()
+    fun get(competitionId: Long, challengeId: Long): ChallengeResponse = findEntity(competitionId, challengeId).toResponse()
+
+    @Transactional
+    fun unlockHint(
+        competitionId: Long,
+        challengeId: Long,
+        hintId: Long,
+        request: UnlockHintRequest,
+    ): UnlockHintResponse {
+        val challenge = findEntity(competitionId, challengeId)
+        val hint = hintRepository.findById(hintId)
+            .filter { it.challenge?.id == challenge.id }
+            .orElseThrow {
+                NotFoundException(
+                    code = "HINT-404",
+                    title = "Hint not found",
+                    message = "Hint $hintId does not exist in challenge $challengeId",
+                )
+            }
+
+        val teamId = request.teamId ?: throw BadRequestException(
+            code = "HINT-400",
+            title = "Team id is required",
+            message = "Hint unlock requires a team id",
+        )
+        val team = teamService.getEntity(competitionId, teamId)
+        val existingUnlock = hintUnlockRepository.findByCompetitionIdAndTeamIdAndHintId(competitionId, teamId, hintId)
+        if (existingUnlock != null) {
+            return hint.toUnlockResponse(team)
+        }
+        if (team.totalScore < hint.cost) {
+            throw ConflictException(
+                code = "HINT-001",
+                title = "Insufficient score",
+                message = "Team $teamId needs at least ${hint.cost} points to unlock hint $hintId",
+            )
+        }
+
+        hintUnlockRepository.save(
+            HintUnlockEntity(
+                competition = challenge.competition,
+                team = team,
+                hint = hint,
+                cost = hint.cost,
+                unlockedAt = Instant.now(),
+            )
+        )
+        scoreEventRepository.save(
+            ScoreEventEntity(
+                competition = challenge.competition,
+                team = team,
+                type = ScoreEventType.HINT_UNLOCKED,
+                points = -hint.cost,
+                referenceType = "HINT_UNLOCK",
+                referenceId = (hint.id ?: error("hint id is required")).toString(),
+                actorType = "TEAM",
+                actorId = (team.id ?: error("team id is required")).toString(),
+                occurredAt = Instant.now(),
+            )
+        )
+        team.totalScore -= hint.cost
+        return hint.toUnlockResponse(team)
+    }
 
     fun findEntity(competitionId: Long, challengeId: Long): ChallengeEntity =
         challengeRepository.findById(challengeId)
@@ -58,5 +148,26 @@ class ChallengeService(
             bodyMarkdown = bodyMarkdown,
             status = status.name,
             score = score,
+            hints = hintRepository.findAllByChallengeIdOrderByDisplayOrderAscIdAsc(
+                id ?: error("challenge id is required")
+            ).map { hint ->
+                HintResponse(
+                    id = hint.id ?: error("hint id is required"),
+                    title = hint.title,
+                    cost = hint.cost,
+                    unlocked = false,
+                    bodyMarkdown = null,
+                )
+            },
+        )
+
+    private fun HintEntity.toUnlockResponse(team: io.flaggrid.team.infrastructure.TeamEntity): UnlockHintResponse =
+        UnlockHintResponse(
+            hintId = id ?: error("hint id is required"),
+            teamId = team.id ?: error("team id is required"),
+            cost = cost,
+            unlocked = true,
+            totalScore = team.totalScore,
+            bodyMarkdown = bodyMarkdown,
         )
 }

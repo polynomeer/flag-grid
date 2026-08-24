@@ -250,6 +250,178 @@ class FlagGridApplicationTests {
     }
 
     @Test
+    fun `hint unlock deducts score and stays idempotent`() {
+        val adminSession = login("admin", "admin123!")
+        val playerSession = login("player", "player123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"hint-ctf","title":"Hint CTF","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val teamId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/teams")
+                    .session(playerSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"delta"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val scoringChallengeId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"score-source","title":"Score Source","category":"misc","bodyMarkdown":"body","score":100,"flag":"FLAG{score}"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val hintedChallengeResponse = mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+                    {
+                      "slug":"hinted",
+                      "title":"Hinted",
+                      "category":"misc",
+                      "bodyMarkdown":"body",
+                      "score":50,
+                      "flag":"FLAG{hinted}",
+                      "hints":[
+                        {
+                          "title":"Needle",
+                          "bodyMarkdown":"Look near the entrypoint",
+                          "cost":30
+                        }
+                      ]
+                    }
+                    """.trimIndent()
+                )
+        )
+            .andExpect(status().isCreated)
+            .andExpect(jsonPath("$.hints[0].unlocked", equalTo(false)))
+            .andExpect(jsonPath("$.hints[0].bodyMarkdown").doesNotExist())
+            .andReturn()
+            .response
+            .contentAsString
+
+        val hintedChallengeId = Regex("\"id\":(\\d+)").find(hintedChallengeResponse)!!.groupValues[1]
+        val hintId = Regex("\"hints\":\\[\\{\"id\":(\\d+)").find(hintedChallengeResponse)!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$scoringChallengeId/submissions")
+                .session(playerSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Idempotency-Key", "4f31ca43-1fc4-4e39-977f-93df62307f72")
+                .content("""{"teamId":$teamId,"flag":"FLAG{score}"}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/challenges/$hintedChallengeId"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.hints[0].unlocked", equalTo(false)))
+            .andExpect(jsonPath("$.hints[0].bodyMarkdown").doesNotExist())
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$hintedChallengeId/hints/$hintId/unlock")
+                .session(playerSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"teamId":$teamId}""")
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.hintId", equalTo(hintId.toInt())))
+            .andExpect(jsonPath("$.cost", equalTo(30)))
+            .andExpect(jsonPath("$.unlocked", equalTo(true)))
+            .andExpect(jsonPath("$.totalScore", equalTo(70)))
+            .andExpect(jsonPath("$.bodyMarkdown", equalTo("Look near the entrypoint")))
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$hintedChallengeId/hints/$hintId/unlock")
+                .session(playerSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"teamId":$teamId}""")
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.totalScore", equalTo(70)))
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/leaderboard"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.items[0].teamName", equalTo("delta")))
+            .andExpect(jsonPath("$.items[0].totalScore", equalTo(70)))
+    }
+
+    @Test
+    fun `hint unlock is rejected when team score is insufficient`() {
+        val adminSession = login("admin", "admin123!")
+        val playerSession = login("player", "player123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"poor-ctf","title":"Poor CTF","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val teamId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/teams")
+                    .session(playerSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"epsilon"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val challengeResponse = mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+                    {
+                      "slug":"expensive-hint",
+                      "title":"Expensive Hint",
+                      "category":"misc",
+                      "bodyMarkdown":"body",
+                      "score":10,
+                      "flag":"FLAG{expensive}",
+                      "hints":[
+                        {
+                          "title":"Costly",
+                          "bodyMarkdown":"too expensive",
+                          "cost":20
+                        }
+                      ]
+                    }
+                    """.trimIndent()
+                )
+        )
+            .andExpect(status().isCreated)
+            .andReturn()
+            .response
+            .contentAsString
+
+        val challengeId = Regex("\"id\":(\\d+)").find(challengeResponse)!!.groupValues[1]
+        val hintId = Regex("\"hints\":\\[\\{\"id\":(\\d+)").find(challengeResponse)!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$challengeId/hints/$hintId/unlock")
+                .session(playerSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"teamId":$teamId}""")
+        )
+            .andExpect(status().isConflict)
+            .andExpect(jsonPath("$.code", equalTo("HINT-001")))
+    }
+
+    @Test
     fun `unauthenticated write request is rejected`() {
         mockMvc.perform(
             post("/api/v1/competitions")
