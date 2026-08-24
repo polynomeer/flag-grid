@@ -6,6 +6,7 @@ import io.flaggrid.challenge.application.CreateChallengeRequest
 import io.flaggrid.challenge.application.TransitionChallengeRequest
 import io.flaggrid.challenge.application.UnlockHintRequest
 import io.flaggrid.challenge.application.UnlockHintResponse
+import io.flaggrid.identity.application.AuthUser
 import io.flaggrid.identity.application.AuthService
 import io.flaggrid.identity.domain.Role
 import jakarta.servlet.http.HttpServletRequest
@@ -32,7 +33,13 @@ class ChallengeController(
         @PathVariable competitionId: Long,
         request: HttpServletRequest,
     ): Map<String, List<ChallengeResponse>> =
-        mapOf("items" to challengeService.list(competitionId, includeDrafts = request.isAdminRequest()))
+        mapOf(
+            "items" to challengeService.list(
+                competitionId,
+                includeDrafts = request.isAdminRequest(),
+                viewerUsername = request.currentUsername(),
+            )
+        )
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -47,7 +54,12 @@ class ChallengeController(
         @PathVariable competitionId: Long,
         @PathVariable challengeId: Long,
         request: HttpServletRequest,
-    ): ChallengeResponse = challengeService.get(competitionId, challengeId, includeDrafts = request.isAdminRequest())
+    ): ChallengeResponse = challengeService.get(
+        competitionId,
+        challengeId,
+        includeDrafts = request.isAdminRequest(),
+        viewerUsername = request.currentUsername(),
+    )
 
     @PostMapping("/{challengeId}/transitions")
     fun transitionChallenge(
@@ -67,6 +79,10 @@ class ChallengeController(
     ): UnlockHintResponse = challengeService.unlockHint(competitionId, challengeId, hintId, request)
 
     private fun HttpServletRequest.isAdminRequest(): Boolean =
-        (getSession(false)?.getAttribute(AuthService.SESSION_KEY) as? io.flaggrid.identity.application.AuthUser)
-            ?.role == Role.ADMIN
+        currentUser()?.role == Role.ADMIN
+
+    private fun HttpServletRequest.currentUsername(): String? = currentUser()?.username
+
+    private fun HttpServletRequest.currentUser(): AuthUser? =
+        getSession(false)?.getAttribute(AuthService.SESSION_KEY) as? AuthUser
 }

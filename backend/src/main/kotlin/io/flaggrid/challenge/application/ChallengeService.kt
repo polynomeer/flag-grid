@@ -30,11 +30,16 @@ class ChallengeService(
     private val scoreEventRepository: ScoreEventRepository,
     private val auditService: AuditService,
 ) {
-    fun list(competitionId: Long, includeDrafts: Boolean = false): List<ChallengeResponse> {
+    fun list(
+        competitionId: Long,
+        includeDrafts: Boolean = false,
+        viewerUsername: String? = null,
+    ): List<ChallengeResponse> {
         competitionService.getEntity(competitionId)
+        val unlockedHintIds = resolveUnlockedHintIds(competitionId, viewerUsername)
         return challengeRepository.findAllByCompetitionIdOrderByIdAsc(competitionId)
             .filter { includeDrafts || it.status != ChallengeStatus.DRAFT }
-            .map { it.toResponse() }
+            .map { it.toResponse(unlockedHintIds) }
     }
 
     @Transactional
@@ -70,7 +75,7 @@ class ChallengeService(
             targetId = (savedChallenge.id ?: error("challenge id is required")).toString(),
             detail = "competitionId=$competitionId, slug=${savedChallenge.slug}, hints=${request.hints.size}",
         )
-        return savedChallenge.toResponse()
+        return savedChallenge.toResponse(emptySet())
     }
 
     @Transactional
@@ -92,7 +97,7 @@ class ChallengeService(
             }
 
         if (previousStatus == targetStatus) {
-            return challenge.toResponse()
+            return challenge.toResponse(emptySet())
         }
         if (!isAllowedTransition(previousStatus, targetStatus)) {
             throw ConflictException(
@@ -110,10 +115,15 @@ class ChallengeService(
             targetId = (challenge.id ?: error("challenge id is required")).toString(),
             detail = "competitionId=$competitionId, from=${previousStatus.name}, to=${targetStatus.name}",
         )
-        return challenge.toResponse()
+        return challenge.toResponse(emptySet())
     }
 
-    fun get(competitionId: Long, challengeId: Long, includeDrafts: Boolean = false): ChallengeResponse {
+    fun get(
+        competitionId: Long,
+        challengeId: Long,
+        includeDrafts: Boolean = false,
+        viewerUsername: String? = null,
+    ): ChallengeResponse {
         val challenge = findEntity(competitionId, challengeId)
         if (!includeDrafts && challenge.status == ChallengeStatus.DRAFT) {
             throw NotFoundException(
@@ -122,7 +132,7 @@ class ChallengeService(
                 message = "Challenge $challengeId does not exist in competition $competitionId",
             )
         }
-        return challenge.toResponse()
+        return challenge.toResponse(resolveUnlockedHintIds(competitionId, viewerUsername))
     }
 
     @Transactional
@@ -198,7 +208,17 @@ class ChallengeService(
                 )
             }
 
-    private fun ChallengeEntity.toResponse(): ChallengeResponse =
+    private fun resolveUnlockedHintIds(competitionId: Long, viewerUsername: String?): Set<Long> {
+        if (viewerUsername == null) {
+            return emptySet()
+        }
+        val viewerTeamId = teamService.findTeamIdByUsername(competitionId, viewerUsername) ?: return emptySet()
+        return hintUnlockRepository.findAllByCompetitionIdAndTeamId(competitionId, viewerTeamId)
+            .mapNotNull { it.hint?.id }
+            .toSet()
+    }
+
+    private fun ChallengeEntity.toResponse(unlockedHintIds: Set<Long>): ChallengeResponse =
         ChallengeResponse(
             id = id ?: error("challenge id is required"),
             competitionId = competition?.id ?: error("competition id is required"),
@@ -211,12 +231,13 @@ class ChallengeService(
             hints = hintRepository.findAllByChallengeIdOrderByDisplayOrderAscIdAsc(
                 id ?: error("challenge id is required")
             ).map { hint ->
+                val unlocked = unlockedHintIds.contains(hint.id)
                 HintResponse(
                     id = hint.id ?: error("hint id is required"),
                     title = hint.title,
                     cost = hint.cost,
-                    unlocked = false,
-                    bodyMarkdown = null,
+                    unlocked = unlocked,
+                    bodyMarkdown = if (unlocked) hint.bodyMarkdown else null,
                 )
             },
         )

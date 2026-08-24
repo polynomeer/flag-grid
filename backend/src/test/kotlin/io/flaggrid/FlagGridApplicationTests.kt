@@ -492,6 +492,11 @@ class FlagGridApplicationTests {
             .andExpect(jsonPath("$.hints[0].unlocked", equalTo(false)))
             .andExpect(jsonPath("$.hints[0].bodyMarkdown").doesNotExist())
 
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/challenges/$hintedChallengeId").session(playerSession))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.hints[0].unlocked", equalTo(false)))
+            .andExpect(jsonPath("$.hints[0].bodyMarkdown").doesNotExist())
+
         mockMvc.perform(
             post("/api/v1/competitions/$competitionId/challenges/$hintedChallengeId/hints/$hintId/unlock")
                 .session(playerSession)
@@ -504,6 +509,11 @@ class FlagGridApplicationTests {
             .andExpect(jsonPath("$.unlocked", equalTo(true)))
             .andExpect(jsonPath("$.totalScore", equalTo(70)))
             .andExpect(jsonPath("$.bodyMarkdown", equalTo("Look near the entrypoint")))
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/challenges/$hintedChallengeId").session(playerSession))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.hints[0].unlocked", equalTo(true)))
+            .andExpect(jsonPath("$.hints[0].bodyMarkdown", equalTo("Look near the entrypoint")))
 
         mockMvc.perform(
             post("/api/v1/competitions/$competitionId/challenges/$hintedChallengeId/hints/$hintId/unlock")

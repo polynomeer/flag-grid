@@ -104,6 +104,9 @@ class TeamService(
         ).toResponse()
     }
 
+    fun findTeamIdByUsername(competitionId: Long, username: String): Long? =
+        teamMemberRepository.findByCompetitionIdAndUsername(competitionId, username)?.team?.id
+
     fun getEntity(competitionId: Long, teamId: Long): TeamEntity =
         teamRepository.findById(teamId)
             .filter { it.competition?.id == competitionId }
