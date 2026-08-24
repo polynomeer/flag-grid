@@ -1,3 +1,8 @@
 .DS_Store
 docs/analysis/
 docs/archive/*.docx
+backend/target/
+frontend/node_modules/
+frontend/dist/
+.m2/
+frontend/*.tsbuildinfo

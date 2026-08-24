@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: flaggrid-api
+
+server:
+  shutdown: graceful

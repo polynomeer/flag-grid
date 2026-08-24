@@ -1,0 +1,13 @@
+package io.flaggrid.shared.domain
+
+open class NotFoundException(
+    val code: String,
+    val title: String,
+    message: String,
+) : RuntimeException(message)
+
+open class ConflictException(
+    val code: String,
+    val title: String,
+    message: String,
+) : RuntimeException(message)
