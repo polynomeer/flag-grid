@@ -339,33 +339,14 @@ class ChallengeService(
         if (challenge.status == ChallengeStatus.DRAFT) {
             return
         }
-        val forbiddenChanges = buildList {
-            if (challenge.slug != request.slug) add("slug")
-            if (challenge.score != request.score) add("score")
-            if (challenge.flagSecret != request.flag) add("flag")
-            val existingHints = hintRepository.findAllByChallengeIdOrderByDisplayOrderAscIdAsc(
-                challenge.id ?: error("challenge id is required")
-            )
-            if (existingHints.size != request.hints.size) {
-                add("hints")
-            } else {
-                existingHints.zip(request.hints).forEach { (existing, updated) ->
-                    if (
-                        existing.title != updated.title ||
-                        existing.bodyMarkdown != updated.bodyMarkdown ||
-                        existing.cost != updated.cost
-                    ) {
-                        add("hints")
-                        return@forEach
-                    }
-                }
-            }
+        if (request.flag.isBlank()) {
+            return
         }
-        if (forbiddenChanges.isNotEmpty()) {
+        if (challenge.slug != request.slug || challenge.score != request.score) {
             throw ConflictException(
                 code = "CHALLENGE-003",
                 title = "Immutable fields after publish",
-                message = "Challenge ${challenge.id} cannot modify ${forbiddenChanges.distinct().joinToString(", ")} after publish",
+                message = "Challenge ${challenge.id} cannot modify slug or score after publish",
             )
         }
     }

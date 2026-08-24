@@ -30,7 +30,9 @@ body {
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
 }
 
@@ -39,12 +41,19 @@ button {
   cursor: pointer;
 }
 
-input {
+input,
+select,
+textarea {
   width: 100%;
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.72);
   padding: 12px 14px;
   color: var(--ink);
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
 }
 
 .app-shell {
@@ -125,7 +134,12 @@ h1 {
   gap: 20px;
 }
 
+.workspace-admin {
+  grid-template-columns: 320px minmax(0, 1fr) 340px;
+}
+
 .rail,
+.admin-rail,
 .main-stage,
 .content-grid,
 .subgrid,
@@ -135,7 +149,9 @@ h1 {
 .challenge-list,
 .leaderboard,
 .hint-list,
-.attachment-list {
+.attachment-list,
+.announcement-list,
+.audit-list {
   display: grid;
   gap: 16px;
 }
@@ -292,6 +308,8 @@ h1 {
 
 .hint-card,
 .attachment-card,
+.announcement-card,
+.audit-card,
 .leaderboard-row,
 .last-result {
   padding: 14px;
@@ -315,6 +333,23 @@ h1 {
 
 .last-result {
   margin-top: 16px;
+}
+
+.form-spacer {
+  margin-top: 16px;
+}
+
+.announcement-card p,
+.audit-card small {
+  margin: 8px 0 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.audit-card span {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
 }
 
 .notice {

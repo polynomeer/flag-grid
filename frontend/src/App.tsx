@@ -1,17 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 
-type AuthUser = {
-  username: string;
-  role: string;
-};
-
-type Problem = {
-  title: string;
-  status: number;
-  detail: string;
-  code: string;
-};
-
+type AuthUser = { username: string; role: string };
+type Problem = { title: string; status: number; detail: string; code: string };
 type Competition = {
   id: number;
   slug: string;
@@ -22,7 +12,6 @@ type Competition = {
   freezesAt: string | null;
   endsAt: string | null;
 };
-
 type Team = {
   id: number;
   competitionId: number;
@@ -31,15 +20,7 @@ type Team = {
   scoreVisibility: string;
   totalScore: number;
 };
-
-type Hint = {
-  id: number;
-  title: string;
-  cost: number;
-  unlocked: boolean;
-  bodyMarkdown?: string | null;
-};
-
+type Hint = { id: number; title: string; cost: number; unlocked: boolean; bodyMarkdown?: string | null };
 type Attachment = {
   id: number;
   fileName: string;
@@ -48,7 +29,6 @@ type Attachment = {
   sizeBytes: number;
   createdAt: string;
 };
-
 type Challenge = {
   id: number;
   competitionId: number;
@@ -61,18 +41,24 @@ type Challenge = {
   hints: Hint[];
   attachments: Attachment[];
 };
-
-type LeaderboardEntry = {
-  rank: number;
-  teamId: number;
-  teamName: string;
-  totalScore: number;
+type LeaderboardEntry = { rank: number; teamId: number; teamName: string; totalScore: number };
+type SubmissionResult = { submissionId: number; result: string; awardedScore: number };
+type Announcement = {
+  id: number;
+  competitionId: number;
+  title: string;
+  bodyMarkdown: string;
+  authorUsername: string;
+  createdAt: string;
 };
-
-type SubmissionResult = {
-  submissionId: number;
-  result: string;
-  awardedScore: number;
+type AuditLog = {
+  id: number;
+  actorUsername: string;
+  action: string;
+  targetType: string;
+  targetId: string;
+  detail: string;
+  occurredAt: string;
 };
 
 const teamStorageKey = (competitionId: number) => `flaggrid.team.${competitionId}`;
@@ -80,92 +66,108 @@ const teamStorageKey = (competitionId: number) => `flaggrid.team.${competitionId
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api/v1${path}`, {
     credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...(init?.headers ?? {}),
-    },
+    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
     ...init,
   });
-
   if (!response.ok) {
     const problem = (await response.json().catch(() => null)) as Problem | null;
     throw new Error(problem?.detail ?? `${response.status} ${response.statusText}`);
   }
-
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
+  if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
 }
 
+const emptyChallengeForm = {
+  slug: "",
+  title: "",
+  category: "misc",
+  bodyMarkdown: "",
+  score: "100",
+  flag: "",
+};
+
 export function App() {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [loginUsername, setLoginUsername] = useState("player");
-  const [loginPassword, setLoginPassword] = useState("player123!");
-  const [authError, setAuthError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-
-  const [competitions, setCompetitions] = useState<Competition[]>([]);
-  const [selectedCompetitionId, setSelectedCompetitionId] = useState<number | null>(null);
-  const [selectedChallengeId, setSelectedChallengeId] = useState<number | null>(null);
-
-  const [competition, setCompetition] = useState<Competition | null>(null);
-  const [teams, setTeams] = useState<Team[]>([]);
-  const [challenges, setChallenges] = useState<Challenge[]>([]);
-  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
-
-  const [teamName, setTeamName] = useState("");
-  const [selectedTeamId, setSelectedTeamId] = useState<number | null>(null);
-
-  const [flagInput, setFlagInput] = useState("");
-  const [submissionState, setSubmissionState] = useState<string | null>(null);
-  const [lastSubmission, setLastSubmission] = useState<SubmissionResult | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [pageError, setPageError] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [submissionState, setSubmissionState] = useState<string | null>(null);
 
-  const selectedChallenge =
-    challenges.find((challenge) => challenge.id === selectedChallengeId) ?? challenges[0] ?? null;
+  const [loginUsername, setLoginUsername] = useState("player");
+  const [loginPassword, setLoginPassword] = useState("player123!");
+
+  const [competitions, setCompetitions] = useState<Competition[]>([]);
+  const [competition, setCompetition] = useState<Competition | null>(null);
+  const [selectedCompetitionId, setSelectedCompetitionId] = useState<number | null>(null);
+
+  const [teams, setTeams] = useState<Team[]>([]);
+  const [selectedTeamId, setSelectedTeamId] = useState<number | null>(null);
+  const [teamName, setTeamName] = useState("");
+
+  const [challenges, setChallenges] = useState<Challenge[]>([]);
+  const [selectedChallengeId, setSelectedChallengeId] = useState<number | null>(null);
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+
+  const [flagInput, setFlagInput] = useState("");
+  const [lastSubmission, setLastSubmission] = useState<SubmissionResult | null>(null);
+
+  const [competitionTargetStatus, setCompetitionTargetStatus] = useState("READY");
+  const [challengeTransitionStatus, setChallengeTransitionStatus] = useState("OPEN");
+  const [challengeForm, setChallengeForm] = useState(emptyChallengeForm);
+  const [announcementTitle, setAnnouncementTitle] = useState("");
+  const [announcementBody, setAnnouncementBody] = useState("");
+  const [adjustPoints, setAdjustPoints] = useState("10");
+  const [adjustReason, setAdjustReason] = useState("");
+
+  const isAdmin = user?.role === "ADMIN";
+  const selectedChallenge = challenges.find((item) => item.id === selectedChallengeId) ?? challenges[0] ?? null;
+  const selectedTeam = teams.find((team) => team.id === selectedTeamId) ?? null;
 
   useEffect(() => {
     void bootstrap();
   }, []);
 
   useEffect(() => {
-    if (selectedCompetitionId == null) {
-      return;
-    }
+    if (selectedCompetitionId == null) return;
     const savedTeamId = window.localStorage.getItem(teamStorageKey(selectedCompetitionId));
     setSelectedTeamId(savedTeamId ? Number(savedTeamId) : null);
     void loadCompetitionWorkspace(selectedCompetitionId);
   }, [selectedCompetitionId]);
 
   useEffect(() => {
-    if (selectedChallengeId != null) {
-      return;
-    }
-    if (challenges.length > 0) {
-      setSelectedChallengeId(challenges[0].id);
-    }
+    if (selectedChallengeId != null) return;
+    if (challenges.length > 0) setSelectedChallengeId(challenges[0].id);
   }, [challenges, selectedChallengeId]);
 
   useEffect(() => {
-    if (selectedCompetitionId == null || selectedTeamId == null) {
-      return;
-    }
+    if (selectedCompetitionId == null || selectedTeamId == null) return;
     window.localStorage.setItem(teamStorageKey(selectedCompetitionId), String(selectedTeamId));
   }, [selectedCompetitionId, selectedTeamId]);
+
+  useEffect(() => {
+    if (!selectedChallenge) return;
+    setChallengeForm({
+      slug: selectedChallenge.slug,
+      title: selectedChallenge.title,
+      category: selectedChallenge.category,
+      bodyMarkdown: selectedChallenge.bodyMarkdown,
+      score: String(selectedChallenge.score),
+      flag: "",
+    });
+  }, [selectedChallengeId, selectedChallenge]);
 
   async function bootstrap() {
     setLoading(true);
     try {
       const currentUser = await api<AuthUser>("/auth/me");
       setUser(currentUser);
-      await loadCompetitions();
     } catch {
       setUser(null);
-      await loadCompetitions();
     } finally {
+      await loadCompetitions();
       setLoading(false);
     }
   }
@@ -183,36 +185,35 @@ export function App() {
   async function loadCompetitionWorkspace(competitionId: number) {
     setPageError(null);
     try {
-      const [competitionData, teamData, challengeData, leaderboardData] = await Promise.all([
+      const requests = [
         api<Competition>(`/competitions/${competitionId}`),
         api<{ items: Team[] }>(`/competitions/${competitionId}/teams`),
         api<{ items: Challenge[] }>(`/competitions/${competitionId}/challenges`),
         api<{ items: LeaderboardEntry[] }>(`/competitions/${competitionId}/leaderboard`),
-      ]);
+        api<{ items: Announcement[] }>(`/competitions/${competitionId}/announcements`),
+      ] as const;
+      const [competitionData, teamData, challengeData, leaderboardData, announcementData] = await Promise.all(requests);
       setCompetition(competitionData);
       setTeams(teamData.items);
       setChallenges(challengeData.items);
       setLeaderboard(leaderboardData.items);
+      setAnnouncements(announcementData.items);
       setSelectedChallengeId((current) =>
         challengeData.items.some((challenge) => challenge.id === current) ? current : challengeData.items[0]?.id ?? null,
       );
+      if (isAdmin) {
+        const auditData = await api<{ items: AuditLog[] }>("/admin/audit-logs");
+        setAuditLogs(auditData.items.slice(0, 10));
+      } else {
+        setAuditLogs([]);
+      }
     } catch (error) {
       setPageError(error instanceof Error ? error.message : "대회 작업공간을 불러오지 못했습니다.");
     }
   }
 
-  async function refreshSelectedChallenge() {
-    if (selectedCompetitionId == null || selectedChallengeId == null) {
-      return;
-    }
-    const challenge = await api<Challenge>(`/competitions/${selectedCompetitionId}/challenges/${selectedChallengeId}`);
-    setChallenges((current) => current.map((item) => (item.id === challenge.id ? challenge : item)));
-  }
-
   async function refreshCompetitionData() {
-    if (selectedCompetitionId == null) {
-      return;
-    }
+    if (selectedCompetitionId == null) return;
     await loadCompetitionWorkspace(selectedCompetitionId);
   }
 
@@ -236,9 +237,7 @@ export function App() {
 
   async function handleCreateTeam(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (selectedCompetitionId == null) {
-      return;
-    }
+    if (selectedCompetitionId == null) return;
     setBusyAction("create-team");
     setPageError(null);
     try {
@@ -258,9 +257,7 @@ export function App() {
 
   async function handleSubmitFlag(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (selectedCompetitionId == null || selectedChallenge == null || selectedTeamId == null) {
-      return;
-    }
+    if (selectedCompetitionId == null || selectedChallenge == null || selectedTeamId == null) return;
     setBusyAction("submit-flag");
     setSubmissionState(null);
     try {
@@ -268,18 +265,12 @@ export function App() {
         `/competitions/${selectedCompetitionId}/challenges/${selectedChallenge.id}/submissions`,
         {
           method: "POST",
-          headers: {
-            "Idempotency-Key": crypto.randomUUID(),
-          },
+          headers: { "Idempotency-Key": crypto.randomUUID() },
           body: JSON.stringify({ teamId: selectedTeamId, flag: flagInput }),
         },
       );
       setLastSubmission(result);
-      setSubmissionState(
-        result.result === "CORRECT"
-          ? `정답 처리 완료, ${result.awardedScore}점 획득`
-          : `결과: ${result.result}`,
-      );
+      setSubmissionState(result.result === "CORRECT" ? `정답 처리 완료, ${result.awardedScore}점 획득` : result.result);
       setFlagInput("");
       await refreshCompetitionData();
     } catch (error) {
@@ -290,23 +281,138 @@ export function App() {
   }
 
   async function handleUnlockHint(hintId: number) {
-    if (selectedCompetitionId == null || selectedChallenge == null || selectedTeamId == null) {
-      return;
-    }
+    if (selectedCompetitionId == null || selectedChallenge == null || selectedTeamId == null) return;
     setBusyAction(`hint-${hintId}`);
-    setPageError(null);
     try {
-      await api(
-        `/competitions/${selectedCompetitionId}/challenges/${selectedChallenge.id}/hints/${hintId}/unlock`,
-        {
-          method: "POST",
-          body: JSON.stringify({ teamId: selectedTeamId }),
-        },
-      );
+      await api(`/competitions/${selectedCompetitionId}/challenges/${selectedChallenge.id}/hints/${hintId}/unlock`, {
+        method: "POST",
+        body: JSON.stringify({ teamId: selectedTeamId }),
+      });
       await refreshCompetitionData();
-      await refreshSelectedChallenge();
     } catch (error) {
       setPageError(error instanceof Error ? error.message : "힌트 열람에 실패했습니다.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleCompetitionTransition(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (selectedCompetitionId == null) return;
+    setBusyAction("competition-transition");
+    try {
+      await api(`/competitions/${selectedCompetitionId}/transitions`, {
+        method: "POST",
+        body: JSON.stringify({ targetStatus: competitionTargetStatus }),
+      });
+      await refreshCompetitionData();
+    } catch (error) {
+      setPageError(error instanceof Error ? error.message : "대회 상태 변경에 실패했습니다.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleChallengeCreate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (selectedCompetitionId == null) return;
+    setBusyAction("challenge-create");
+    try {
+      await api<Challenge>(`/competitions/${selectedCompetitionId}/challenges`, {
+        method: "POST",
+        body: JSON.stringify({
+          ...challengeForm,
+          score: Number(challengeForm.score),
+          hints: [],
+        }),
+      });
+      setChallengeForm(emptyChallengeForm);
+      await refreshCompetitionData();
+    } catch (error) {
+      setPageError(error instanceof Error ? error.message : "문제 생성에 실패했습니다.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleChallengeUpdate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (selectedCompetitionId == null || selectedChallenge == null) return;
+    setBusyAction("challenge-update");
+    try {
+      await api<Challenge>(`/competitions/${selectedCompetitionId}/challenges/${selectedChallenge.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          ...challengeForm,
+          score: Number(challengeForm.score),
+          flag: selectedChallenge.status === "DRAFT" ? challengeForm.flag : "",
+          hints: [],
+        }),
+      });
+      await refreshCompetitionData();
+    } catch (error) {
+      setPageError(error instanceof Error ? error.message : "문제 수정에 실패했습니다.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleChallengeTransition(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (selectedCompetitionId == null || selectedChallenge == null) return;
+    setBusyAction("challenge-transition");
+    try {
+      await api(`/competitions/${selectedCompetitionId}/challenges/${selectedChallenge.id}/transitions`, {
+        method: "POST",
+        body: JSON.stringify({ targetStatus: challengeTransitionStatus }),
+      });
+      await refreshCompetitionData();
+    } catch (error) {
+      setPageError(error instanceof Error ? error.message : "문제 상태 변경에 실패했습니다.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleAnnouncementCreate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (selectedCompetitionId == null) return;
+    setBusyAction("announcement-create");
+    try {
+      await api(`/competitions/${selectedCompetitionId}/announcements`, {
+        method: "POST",
+        body: JSON.stringify({ title: announcementTitle, bodyMarkdown: announcementBody }),
+      });
+      setAnnouncementTitle("");
+      setAnnouncementBody("");
+      await refreshCompetitionData();
+    } catch (error) {
+      setPageError(error instanceof Error ? error.message : "공지 작성에 실패했습니다.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleScoreAdjustment(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (selectedCompetitionId == null || selectedTeamId == null) return;
+    setBusyAction("score-adjustment");
+    try {
+      await api("/admin/score-adjustments", {
+        method: "POST",
+        headers: { "Idempotency-Key": crypto.randomUUID() },
+        body: JSON.stringify({
+          competitionId: selectedCompetitionId,
+          teamId: selectedTeamId,
+          points: Number(adjustPoints),
+          reason: adjustReason,
+        }),
+      });
+      setAdjustReason("");
+      setAdjustPoints("10");
+      await refreshCompetitionData();
+    } catch (error) {
+      setPageError(error instanceof Error ? error.message : "점수 조정에 실패했습니다.");
     } finally {
       setBusyAction(null);
     }
@@ -316,6 +422,7 @@ export function App() {
     switch (status) {
       case "RUNNING":
       case "OPEN":
+      case "READY":
         return "is-live";
       case "FROZEN":
         return "is-warning";
@@ -331,11 +438,11 @@ export function App() {
     <main className="app-shell">
       <section className="masthead">
         <div>
-          <p className="eyebrow">FLAGGRID PLAYER SURFACE</p>
-          <h1>대회 참가 흐름을 바로 검증할 수 있는 프런트엔드 MVP</h1>
+          <p className="eyebrow">FLAGGRID CONTROL SURFACE</p>
+          <h1>참가와 운영을 한 화면에서 검증하는 웹 작업면</h1>
           <p className="lede">
-            로그인, 대회 선택, 팀 생성, 문제 확인, 힌트 열람, Flag 제출, 리더보드 확인까지
-            현재 백엔드 API에 직접 연결됩니다.
+            참가자 흐름과 관리자 흐름을 모두 현재 백엔드 API에 연결했습니다. 관리자 계정은
+            `admin / admin123!`, 참가자 기본 계정은 `player / player123!`입니다.
           </p>
         </div>
         <div className="session-card">
@@ -344,7 +451,6 @@ export function App() {
             <>
               <strong>{user.username}</strong>
               <span>{user.role}</span>
-              <small>참가자 기본 계정: `player / player123!`</small>
             </>
           ) : (
             <>
@@ -355,45 +461,23 @@ export function App() {
         </div>
       </section>
 
-      <section className="workspace">
+      <section className={`workspace ${isAdmin ? "workspace-admin" : ""}`}>
         <aside className="rail">
           <section className="panel">
-            <div className="panel-head">
-              <h2>로그인</h2>
-            </div>
+            <div className="panel-head"><h2>로그인</h2></div>
             <form className="stack-form" onSubmit={handleLogin}>
-              <label>
-                <span>아이디</span>
-                <input value={loginUsername} onChange={(event) => setLoginUsername(event.target.value)} />
-              </label>
-              <label>
-                <span>비밀번호</span>
-                <input
-                  type="password"
-                  value={loginPassword}
-                  onChange={(event) => setLoginPassword(event.target.value)}
-                />
-              </label>
-              <button type="submit" disabled={busyAction === "login"}>
-                {busyAction === "login" ? "로그인 중..." : "세션 시작"}
-              </button>
+              <label><span>아이디</span><input value={loginUsername} onChange={(e) => setLoginUsername(e.target.value)} /></label>
+              <label><span>비밀번호</span><input type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} /></label>
+              <button type="submit" disabled={busyAction === "login"}>{busyAction === "login" ? "로그인 중..." : "세션 시작"}</button>
               {authError ? <p className="notice error">{authError}</p> : null}
             </form>
           </section>
 
           <section className="panel">
-            <div className="panel-head">
-              <h2>대회</h2>
-              <span>{competitions.length}개</span>
-            </div>
+            <div className="panel-head"><h2>대회</h2><span>{competitions.length}개</span></div>
             <div className="competition-list">
               {competitions.map((item) => (
-                <button
-                  key={item.id}
-                  className={`competition-chip ${item.id === selectedCompetitionId ? "active" : ""}`}
-                  onClick={() => setSelectedCompetitionId(item.id)}
-                  type="button"
-                >
+                <button key={item.id} className={`competition-chip ${item.id === selectedCompetitionId ? "active" : ""}`} onClick={() => setSelectedCompetitionId(item.id)} type="button">
                   <strong>{item.title}</strong>
                   <span>{item.mode}</span>
                   <em className={statusTone(item.status)}>{item.status}</em>
@@ -403,33 +487,17 @@ export function App() {
           </section>
 
           <section className="panel">
-            <div className="panel-head">
-              <h2>팀</h2>
-              <span>{selectedTeamId ? `선택 #${selectedTeamId}` : "미선택"}</span>
-            </div>
+            <div className="panel-head"><h2>팀</h2><span>{selectedTeamId ? `선택 #${selectedTeamId}` : "미선택"}</span></div>
             <form className="stack-form compact" onSubmit={handleCreateTeam}>
-              <label>
-                <span>새 팀 이름</span>
-                <input
-                  placeholder="red-team"
-                  value={teamName}
-                  onChange={(event) => setTeamName(event.target.value)}
-                />
-              </label>
+              <label><span>새 팀 이름</span><input placeholder="red-team" value={teamName} onChange={(e) => setTeamName(e.target.value)} /></label>
               <button type="submit" disabled={!user || !selectedCompetitionId || busyAction === "create-team"}>
                 {busyAction === "create-team" ? "생성 중..." : "내 팀 만들기"}
               </button>
             </form>
             <div className="team-list">
               {teams.map((team) => (
-                <button
-                  key={team.id}
-                  className={`team-row ${team.id === selectedTeamId ? "active" : ""}`}
-                  type="button"
-                  onClick={() => setSelectedTeamId(team.id)}
-                >
-                  <strong>{team.name}</strong>
-                  <span>{team.totalScore} pts</span>
+                <button key={team.id} className={`team-row ${team.id === selectedTeamId ? "active" : ""}`} type="button" onClick={() => setSelectedTeamId(team.id)}>
+                  <strong>{team.name}</strong><span>{team.totalScore} pts</span>
                 </button>
               ))}
             </div>
@@ -443,22 +511,10 @@ export function App() {
               {competition ? <span className={statusTone(competition.status)}>{competition.status}</span> : null}
             </div>
             <div className="hero-metrics">
-              <article>
-                <span>모드</span>
-                <strong>{competition?.mode ?? "-"}</strong>
-              </article>
-              <article>
-                <span>문제</span>
-                <strong>{challenges.length}</strong>
-              </article>
-              <article>
-                <span>팀</span>
-                <strong>{teams.length}</strong>
-              </article>
-              <article>
-                <span>선택 팀 점수</span>
-                <strong>{teams.find((team) => team.id === selectedTeamId)?.totalScore ?? "-"}</strong>
-              </article>
+              <article><span>모드</span><strong>{competition?.mode ?? "-"}</strong></article>
+              <article><span>문제</span><strong>{challenges.length}</strong></article>
+              <article><span>팀</span><strong>{teams.length}</strong></article>
+              <article><span>선택 팀 점수</span><strong>{selectedTeam?.totalScore ?? "-"}</strong></article>
             </div>
             {pageError ? <p className="notice error">{pageError}</p> : null}
             {submissionState ? <p className="notice success">{submissionState}</p> : null}
@@ -466,57 +522,28 @@ export function App() {
 
           <section className="content-grid">
             <div className="panel">
-              <div className="panel-head">
-                <h2>문제 목록</h2>
-                <span>{selectedChallenge ? `선택 #${selectedChallenge.id}` : "선택 없음"}</span>
-              </div>
+              <div className="panel-head"><h2>문제 목록</h2><span>{selectedChallenge ? `선택 #${selectedChallenge.id}` : "선택 없음"}</span></div>
               <div className="challenge-list">
                 {challenges.map((challenge) => (
-                  <button
-                    key={challenge.id}
-                    className={`challenge-card ${challenge.id === selectedChallenge?.id ? "active" : ""}`}
-                    type="button"
-                    onClick={() => setSelectedChallengeId(challenge.id)}
-                  >
-                    <div>
-                      <strong>{challenge.title}</strong>
-                      <p>{challenge.category}</p>
-                    </div>
-                    <div className="challenge-meta">
-                      <span>{challenge.score} pts</span>
-                      <em className={statusTone(challenge.status)}>{challenge.status}</em>
-                    </div>
+                  <button key={challenge.id} className={`challenge-card ${challenge.id === selectedChallenge?.id ? "active" : ""}`} type="button" onClick={() => setSelectedChallengeId(challenge.id)}>
+                    <div><strong>{challenge.title}</strong><p>{challenge.category}</p></div>
+                    <div className="challenge-meta"><span>{challenge.score} pts</span><em className={statusTone(challenge.status)}>{challenge.status}</em></div>
                   </button>
                 ))}
               </div>
             </div>
 
             <div className="panel detail-panel">
-              <div className="panel-head">
-                <h2>{selectedChallenge?.title ?? "문제를 선택하세요"}</h2>
-                {selectedChallenge ? <span>{selectedChallenge.score} pts</span> : null}
-              </div>
+              <div className="panel-head"><h2>{selectedChallenge?.title ?? "문제를 선택하세요"}</h2>{selectedChallenge ? <span>{selectedChallenge.score} pts</span> : null}</div>
               {selectedChallenge ? (
                 <>
                   <p className="markdown-block">{selectedChallenge.bodyMarkdown}</p>
-
                   <form className="stack-form" onSubmit={handleSubmitFlag}>
-                    <label>
-                      <span>Flag 제출</span>
-                      <input
-                        placeholder="FLAG{...}"
-                        value={flagInput}
-                        onChange={(event) => setFlagInput(event.target.value)}
-                      />
-                    </label>
-                    <button
-                      type="submit"
-                      disabled={!user || !selectedTeamId || busyAction === "submit-flag" || !flagInput}
-                    >
+                    <label><span>Flag 제출</span><input placeholder="FLAG{...}" value={flagInput} onChange={(e) => setFlagInput(e.target.value)} /></label>
+                    <button type="submit" disabled={!user || !selectedTeamId || busyAction === "submit-flag" || !flagInput}>
                       {busyAction === "submit-flag" ? "제출 중..." : "정답 제출"}
                     </button>
                   </form>
-
                   <div className="subgrid">
                     <section>
                       <h3>힌트</h3>
@@ -524,26 +551,12 @@ export function App() {
                         {selectedChallenge.hints.length === 0 ? <p className="empty">등록된 힌트 없음</p> : null}
                         {selectedChallenge.hints.map((hint) => (
                           <article key={hint.id} className="hint-card">
-                            <div className="hint-head">
-                              <strong>{hint.title}</strong>
-                              <span>{hint.cost} pts</span>
-                            </div>
-                            {hint.unlocked ? (
-                              <p>{hint.bodyMarkdown}</p>
-                            ) : (
-                              <button
-                                type="button"
-                                disabled={!selectedTeamId || busyAction === `hint-${hint.id}`}
-                                onClick={() => void handleUnlockHint(hint.id)}
-                              >
-                                {busyAction === `hint-${hint.id}` ? "열람 중..." : "힌트 열기"}
-                              </button>
-                            )}
+                            <div className="hint-head"><strong>{hint.title}</strong><span>{hint.cost} pts</span></div>
+                            {hint.unlocked ? <p>{hint.bodyMarkdown}</p> : <button type="button" disabled={!selectedTeamId || busyAction === `hint-${hint.id}`} onClick={() => void handleUnlockHint(hint.id)}>{busyAction === `hint-${hint.id}` ? "열람 중..." : "힌트 열기"}</button>}
                           </article>
                         ))}
                       </div>
                     </section>
-
                     <section>
                       <h3>첨부 메타데이터</h3>
                       <div className="attachment-list">
@@ -559,34 +572,126 @@ export function App() {
                     </section>
                   </div>
                 </>
-              ) : (
-                <p className="empty">이 대회에 공개된 문제가 아직 없습니다.</p>
-              )}
+              ) : <p className="empty">이 대회에 공개된 문제가 아직 없습니다.</p>}
             </div>
 
             <div className="panel">
-              <div className="panel-head">
-                <h2>리더보드</h2>
-                <span>{leaderboard.length}팀</span>
-              </div>
+              <div className="panel-head"><h2>리더보드</h2><span>{leaderboard.length}팀</span></div>
               <div className="leaderboard">
                 {leaderboard.map((entry) => (
                   <article key={entry.teamId} className="leaderboard-row">
-                    <strong>#{entry.rank}</strong>
-                    <span>{entry.teamName}</span>
-                    <em>{entry.totalScore} pts</em>
+                    <strong>#{entry.rank}</strong><span>{entry.teamName}</span><em>{entry.totalScore} pts</em>
                   </article>
                 ))}
               </div>
-              {lastSubmission ? (
-                <div className="last-result">
-                  <span>최근 제출 #{lastSubmission.submissionId}</span>
-                  <strong>{lastSubmission.result}</strong>
-                </div>
-              ) : null}
+              {lastSubmission ? <div className="last-result"><span>최근 제출 #{lastSubmission.submissionId}</span><strong>{lastSubmission.result}</strong></div> : null}
+            </div>
+          </section>
+
+          <section className="panel">
+            <div className="panel-head"><h2>공지</h2><span>{announcements.length}개</span></div>
+            <div className="announcement-list">
+              {announcements.map((announcement) => (
+                <article key={announcement.id} className="announcement-card">
+                  <strong>{announcement.title}</strong>
+                  <p>{announcement.bodyMarkdown}</p>
+                  <small>{announcement.authorUsername} · {new Date(announcement.createdAt).toLocaleString()}</small>
+                </article>
+              ))}
             </div>
           </section>
         </section>
+
+        {isAdmin ? (
+          <aside className="admin-rail">
+            <section className="panel">
+              <div className="panel-head"><h2>대회 제어</h2></div>
+              <form className="stack-form compact" onSubmit={handleCompetitionTransition}>
+                <label>
+                  <span>다음 상태</span>
+                  <select value={competitionTargetStatus} onChange={(e) => setCompetitionTargetStatus(e.target.value)}>
+                    <option value="READY">READY</option>
+                    <option value="RUNNING">RUNNING</option>
+                    <option value="FROZEN">FROZEN</option>
+                    <option value="FINISHED">FINISHED</option>
+                  </select>
+                </label>
+                <button type="submit" disabled={!selectedCompetitionId || busyAction === "competition-transition"}>대회 상태 변경</button>
+              </form>
+            </section>
+
+            <section className="panel">
+              <div className="panel-head"><h2>문제 생성</h2></div>
+              <form className="stack-form compact" onSubmit={handleChallengeCreate}>
+                <label><span>Slug</span><input value={challengeForm.slug} onChange={(e) => setChallengeForm((c) => ({ ...c, slug: e.target.value }))} /></label>
+                <label><span>제목</span><input value={challengeForm.title} onChange={(e) => setChallengeForm((c) => ({ ...c, title: e.target.value }))} /></label>
+                <label><span>카테고리</span><input value={challengeForm.category} onChange={(e) => setChallengeForm((c) => ({ ...c, category: e.target.value }))} /></label>
+                <label><span>본문</span><textarea value={challengeForm.bodyMarkdown} onChange={(e) => setChallengeForm((c) => ({ ...c, bodyMarkdown: e.target.value }))} /></label>
+                <label><span>점수</span><input value={challengeForm.score} onChange={(e) => setChallengeForm((c) => ({ ...c, score: e.target.value }))} /></label>
+                <label><span>Flag</span><input value={challengeForm.flag} onChange={(e) => setChallengeForm((c) => ({ ...c, flag: e.target.value }))} /></label>
+                <button type="submit" disabled={!selectedCompetitionId || busyAction === "challenge-create"}>문제 추가</button>
+              </form>
+            </section>
+
+            <section className="panel">
+              <div className="panel-head"><h2>문제 운영</h2></div>
+              <form className="stack-form compact" onSubmit={handleChallengeUpdate}>
+                <label><span>Slug</span><input value={challengeForm.slug} onChange={(e) => setChallengeForm((c) => ({ ...c, slug: e.target.value }))} /></label>
+                <label><span>제목</span><input value={challengeForm.title} onChange={(e) => setChallengeForm((c) => ({ ...c, title: e.target.value }))} /></label>
+                <label><span>카테고리</span><input value={challengeForm.category} onChange={(e) => setChallengeForm((c) => ({ ...c, category: e.target.value }))} /></label>
+                <label><span>본문</span><textarea value={challengeForm.bodyMarkdown} onChange={(e) => setChallengeForm((c) => ({ ...c, bodyMarkdown: e.target.value }))} /></label>
+                <label><span>점수</span><input value={challengeForm.score} onChange={(e) => setChallengeForm((c) => ({ ...c, score: e.target.value }))} /></label>
+                <label><span>Flag</span><input placeholder={selectedChallenge?.status === "DRAFT" ? "FLAG{...}" : "공개 후 변경 불가"} value={challengeForm.flag} onChange={(e) => setChallengeForm((c) => ({ ...c, flag: e.target.value }))} /></label>
+                <button type="submit" disabled={!selectedChallenge || busyAction === "challenge-update"}>문제 수정</button>
+              </form>
+              <form className="stack-form compact form-spacer" onSubmit={handleChallengeTransition}>
+                <label>
+                  <span>문제 상태</span>
+                  <select value={challengeTransitionStatus} onChange={(e) => setChallengeTransitionStatus(e.target.value)}>
+                    <option value="OPEN">OPEN</option>
+                    <option value="CLOSED">CLOSED</option>
+                  </select>
+                </label>
+                <button type="submit" disabled={!selectedChallenge || busyAction === "challenge-transition"}>문제 상태 변경</button>
+              </form>
+            </section>
+
+            <section className="panel">
+              <div className="panel-head"><h2>공지 작성</h2></div>
+              <form className="stack-form compact" onSubmit={handleAnnouncementCreate}>
+                <label><span>제목</span><input value={announcementTitle} onChange={(e) => setAnnouncementTitle(e.target.value)} /></label>
+                <label><span>본문</span><textarea value={announcementBody} onChange={(e) => setAnnouncementBody(e.target.value)} /></label>
+                <button type="submit" disabled={!selectedCompetitionId || busyAction === "announcement-create"}>공지 게시</button>
+              </form>
+            </section>
+
+            <section className="panel">
+              <div className="panel-head"><h2>점수 조정</h2></div>
+              <form className="stack-form compact" onSubmit={handleScoreAdjustment}>
+                <label><span>대상 팀</span><select value={selectedTeamId ?? ""} onChange={(e) => setSelectedTeamId(Number(e.target.value))}>
+                  <option value="" disabled>팀 선택</option>
+                  {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
+                </select></label>
+                <label><span>점수</span><input value={adjustPoints} onChange={(e) => setAdjustPoints(e.target.value)} /></label>
+                <label><span>사유</span><input value={adjustReason} onChange={(e) => setAdjustReason(e.target.value)} /></label>
+                <button type="submit" disabled={!selectedCompetitionId || !selectedTeamId || busyAction === "score-adjustment"}>점수 반영</button>
+              </form>
+            </section>
+
+            <section className="panel">
+              <div className="panel-head"><h2>감사 로그</h2></div>
+              <div className="audit-list">
+                {auditLogs.map((log) => (
+                  <article key={log.id} className="audit-card">
+                    <strong>{log.action}</strong>
+                    <span>{log.actorUsername} · {log.targetType} #{log.targetId}</span>
+                    <small>{log.detail}</small>
+                  </article>
+                ))}
+              </div>
+            </section>
+          </aside>
+        ) : null}
       </section>
 
       {loading ? <div className="loading-curtain">세션과 대회 정보를 불러오는 중...</div> : null}
