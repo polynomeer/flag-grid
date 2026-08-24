@@ -10,6 +10,7 @@ import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.MvcResult
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
@@ -720,6 +721,122 @@ class FlagGridApplicationTests {
         )
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.status", equalTo("CLOSED")))
+    }
+
+    @Test
+    fun `admin can fully update draft challenge`() {
+        val adminSession = login("admin", "admin123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"draft-edit","title":"Draft Edit","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val challengeId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"old-slug","title":"Old Title","category":"misc","bodyMarkdown":"old body","score":10,"flag":"FLAG{old}","hints":[{"title":"old hint","bodyMarkdown":"old hint body","cost":5}]}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            patch("/api/v1/competitions/$competitionId/challenges/$challengeId")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"slug":"new-slug","title":"New Title","category":"crypto","bodyMarkdown":"new body","score":200,"flag":"FLAG{new}","hints":[{"title":"new hint","bodyMarkdown":"new hint body","cost":15}]}""")
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.slug", equalTo("new-slug")))
+            .andExpect(jsonPath("$.title", equalTo("New Title")))
+            .andExpect(jsonPath("$.category", equalTo("crypto")))
+            .andExpect(jsonPath("$.bodyMarkdown", equalTo("new body")))
+            .andExpect(jsonPath("$.score", equalTo(200)))
+            .andExpect(jsonPath("$.hints[0].title", equalTo("new hint")))
+            .andExpect(jsonPath("$.hints[0].cost", equalTo(15)))
+    }
+
+    @Test
+    fun `published challenge only allows content updates`() {
+        val adminSession = login("admin", "admin123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"published-edit","title":"Published Edit","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val challengeId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"stable","title":"Stable","category":"misc","bodyMarkdown":"old body","score":30,"flag":"FLAG{stable}","hints":[{"title":"hint","bodyMarkdown":"hint body","cost":10}]}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+        openChallenge(competitionId, challengeId, adminSession)
+
+        mockMvc.perform(
+            patch("/api/v1/competitions/$competitionId/challenges/$challengeId")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"slug":"stable","title":"Stable 2","category":"reversing","bodyMarkdown":"new body","score":30,"flag":"FLAG{stable}","hints":[{"title":"hint","bodyMarkdown":"hint body","cost":10}]}""")
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.title", equalTo("Stable 2")))
+            .andExpect(jsonPath("$.category", equalTo("reversing")))
+            .andExpect(jsonPath("$.bodyMarkdown", equalTo("new body")))
+            .andExpect(jsonPath("$.score", equalTo(30)))
+
+        mockMvc.perform(
+            patch("/api/v1/competitions/$competitionId/challenges/$challengeId")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"slug":"changed-slug","title":"Stable 2","category":"reversing","bodyMarkdown":"new body","score":30,"flag":"FLAG{stable}","hints":[{"title":"hint","bodyMarkdown":"hint body","cost":10}]}""")
+        )
+            .andExpect(status().isConflict)
+            .andExpect(jsonPath("$.code", equalTo("CHALLENGE-003")))
+    }
+
+    @Test
+    fun `participant cannot update challenge`() {
+        val adminSession = login("admin", "admin123!")
+        val playerSession = login("player", "player123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"forbidden-edit","title":"Forbidden Edit","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val challengeId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"sealed","title":"Sealed","category":"misc","bodyMarkdown":"body","score":10,"flag":"FLAG{sealed}"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            patch("/api/v1/competitions/$competitionId/challenges/$challengeId")
+                .session(playerSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"slug":"sealed","title":"Nope","category":"misc","bodyMarkdown":"body","score":10,"flag":"FLAG{sealed}","hints":[]}""")
+        )
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code", equalTo("AUTH-003")))
     }
 
     @Test

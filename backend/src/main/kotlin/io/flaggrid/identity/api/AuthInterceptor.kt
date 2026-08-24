@@ -26,6 +26,7 @@ class AuthInterceptor : HandlerInterceptor {
             (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/announcements"))) ||
             (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/transitions"))) ||
             (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/challenges"))) ||
+            (method == "PATCH" && path.matches(Regex("/api/v1/competitions/\\d+/challenges/\\d+"))) ||
             (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/challenges/\\d+/transitions")))
 
         if (method == "GET" && path != "/api/v1/auth/me" && !adminOnly) {

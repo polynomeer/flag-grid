@@ -4,6 +4,7 @@ import io.flaggrid.challenge.application.ChallengeResponse
 import io.flaggrid.challenge.application.ChallengeService
 import io.flaggrid.challenge.application.CreateChallengeRequest
 import io.flaggrid.challenge.application.TransitionChallengeRequest
+import io.flaggrid.challenge.application.UpdateChallengeRequest
 import io.flaggrid.challenge.application.UnlockHintRequest
 import io.flaggrid.challenge.application.UnlockHintResponse
 import io.flaggrid.identity.application.AuthUser
@@ -14,6 +15,7 @@ import jakarta.servlet.http.HttpSession
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -48,6 +50,14 @@ class ChallengeController(
         @Valid @RequestBody request: CreateChallengeRequest,
         session: HttpSession,
     ): ChallengeResponse = challengeService.create(competitionId, request, authService.requireUser(session).username)
+
+    @PatchMapping("/{challengeId}")
+    fun updateChallenge(
+        @PathVariable competitionId: Long,
+        @PathVariable challengeId: Long,
+        @Valid @RequestBody request: UpdateChallengeRequest,
+        session: HttpSession,
+    ): ChallengeResponse = challengeService.update(competitionId, challengeId, request, authService.requireUser(session).username)
 
     @GetMapping("/{challengeId}")
     fun getChallenge(

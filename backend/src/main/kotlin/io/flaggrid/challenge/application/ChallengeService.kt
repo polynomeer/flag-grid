@@ -79,6 +79,49 @@ class ChallengeService(
     }
 
     @Transactional
+    fun update(
+        competitionId: Long,
+        challengeId: Long,
+        request: UpdateChallengeRequest,
+        actorUsername: String,
+    ): ChallengeResponse {
+        val challenge = findEntity(competitionId, challengeId)
+        enforceUpdatePolicy(challenge, request)
+
+        challenge.title = request.title
+        challenge.category = request.category
+        challenge.bodyMarkdown = request.bodyMarkdown
+
+        if (challenge.status == ChallengeStatus.DRAFT) {
+            challenge.slug = request.slug
+            challenge.score = request.score
+            challenge.flagSecret = request.flag
+
+            hintRepository.deleteAll(hintRepository.findAllByChallengeIdOrderByDisplayOrderAscIdAsc(challengeId))
+            request.hints.forEachIndexed { index, hint ->
+                hintRepository.save(
+                    HintEntity(
+                        challenge = challenge,
+                        title = hint.title,
+                        bodyMarkdown = hint.bodyMarkdown,
+                        cost = hint.cost,
+                        displayOrder = index,
+                    )
+                )
+            }
+        }
+
+        auditService.record(
+            actorUsername = actorUsername,
+            action = "challenge.update",
+            targetType = "challenge",
+            targetId = challengeId.toString(),
+            detail = "competitionId=$competitionId, status=${challenge.status.name}, hints=${request.hints.size}",
+        )
+        return challenge.toResponse(emptySet())
+    }
+
+    @Transactional
     fun transition(
         competitionId: Long,
         challengeId: Long,
@@ -241,6 +284,41 @@ class ChallengeService(
                 )
             },
         )
+
+    private fun enforceUpdatePolicy(challenge: ChallengeEntity, request: UpdateChallengeRequest) {
+        if (challenge.status == ChallengeStatus.DRAFT) {
+            return
+        }
+        val forbiddenChanges = buildList {
+            if (challenge.slug != request.slug) add("slug")
+            if (challenge.score != request.score) add("score")
+            if (challenge.flagSecret != request.flag) add("flag")
+            val existingHints = hintRepository.findAllByChallengeIdOrderByDisplayOrderAscIdAsc(
+                challenge.id ?: error("challenge id is required")
+            )
+            if (existingHints.size != request.hints.size) {
+                add("hints")
+            } else {
+                existingHints.zip(request.hints).forEach { (existing, updated) ->
+                    if (
+                        existing.title != updated.title ||
+                        existing.bodyMarkdown != updated.bodyMarkdown ||
+                        existing.cost != updated.cost
+                    ) {
+                        add("hints")
+                        return@forEach
+                    }
+                }
+            }
+        }
+        if (forbiddenChanges.isNotEmpty()) {
+            throw ConflictException(
+                code = "CHALLENGE-003",
+                title = "Immutable fields after publish",
+                message = "Challenge ${challenge.id} cannot modify ${forbiddenChanges.distinct().joinToString(", ")} after publish",
+            )
+        }
+    }
 
     private fun isAllowedTransition(current: ChallengeStatus, target: ChallengeStatus): Boolean =
         when (current) {

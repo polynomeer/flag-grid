@@ -19,6 +19,16 @@ data class CreateHintRequest(
     @field:Min(1) val cost: Int,
 )
 
+data class UpdateChallengeRequest(
+    @field:NotBlank val slug: String,
+    @field:NotBlank val title: String,
+    @field:NotBlank val category: String,
+    @field:NotBlank val bodyMarkdown: String,
+    @field:Min(1) val score: Int,
+    @field:NotBlank val flag: String,
+    val hints: List<CreateHintRequest> = emptyList(),
+)
+
 data class ChallengeResponse(
     val id: Long,
     val competitionId: Long,

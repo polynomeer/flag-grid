@@ -245,6 +245,51 @@ paths:
           $ref: "#/components/responses/ProblemResponse"
         "403":
           $ref: "#/components/responses/ProblemResponse"
+  /competitions/{competitionId}/challenges/{challengeId}:
+    patch:
+      tags: [challenges]
+      operationId: updateChallenge
+      description: `DRAFT` challenges may update all fields. Published challenges may update only title, category, and body content.
+      parameters:
+        - $ref: "#/components/parameters/CompetitionId"
+        - $ref: "#/components/parameters/ChallengeId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateChallengeRequest"
+      responses:
+        "200":
+          description: Challenge updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChallengeDetail"
+        "401":
+          $ref: "#/components/responses/ProblemResponse"
+        "403":
+          $ref: "#/components/responses/ProblemResponse"
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
+        "409":
+          $ref: "#/components/responses/ProblemResponse"
+    get:
+      tags: [challenges]
+      operationId: getChallenge
+      description: Public clients cannot access `DRAFT` challenges. Authenticated administrators may inspect draft challenges. Authenticated participants receive unlocked hint bodies for their own team.
+      parameters:
+        - $ref: "#/components/parameters/CompetitionId"
+        - $ref: "#/components/parameters/ChallengeId"
+      responses:
+        "200":
+          description: Challenge detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChallengeDetail"
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
   /competitions/{competitionId}/challenges/{challengeId}/transitions:
     post:
       tags: [challenges]
@@ -406,23 +451,6 @@ paths:
           $ref: "#/components/responses/ProblemResponse"
         "403":
           $ref: "#/components/responses/ProblemResponse"
-        "404":
-          $ref: "#/components/responses/ProblemResponse"
-  /competitions/{competitionId}/challenges/{challengeId}:
-    get:
-      tags: [challenges]
-      operationId: getChallenge
-      description: Public clients cannot access `DRAFT` challenges. Authenticated administrators may inspect draft challenges. Authenticated participants receive unlocked hint bodies for their own team.
-      parameters:
-        - $ref: "#/components/parameters/CompetitionId"
-        - $ref: "#/components/parameters/ChallengeId"
-      responses:
-        "200":
-          description: Challenge detail
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ChallengeDetail"
         "404":
           $ref: "#/components/responses/ProblemResponse"
   /competitions/{competitionId}/challenges/{challengeId}/hints/{hintId}/unlock:
@@ -816,6 +844,27 @@ components:
           type: string
         score:
           type: integer
+        flag:
+          type: string
+        hints:
+          type: array
+          items:
+            $ref: "#/components/schemas/CreateHintRequest"
+      required: [slug, title, category, bodyMarkdown, score, flag]
+    UpdateChallengeRequest:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        category:
+          type: string
+        bodyMarkdown:
+          type: string
+        score:
+          type: integer
+          minimum: 1
         flag:
           type: string
         hints:
