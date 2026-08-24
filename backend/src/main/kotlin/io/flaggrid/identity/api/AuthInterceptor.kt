@@ -23,6 +23,7 @@ class AuthInterceptor : HandlerInterceptor {
             (method == "GET" && path == "/api/v1/admin/audit-logs") ||
             (method == "POST" && path == "/api/v1/admin/score-adjustments") ||
             (method == "GET" && path.matches(Regex("/api/v1/competitions/\\d+/leaderboard")) && request.getParameter("adminView") == "true") ||
+            (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/announcements"))) ||
             (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/transitions"))) ||
             (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/challenges")))
 

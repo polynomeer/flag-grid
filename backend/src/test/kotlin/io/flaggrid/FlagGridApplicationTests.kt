@@ -942,4 +942,61 @@ class FlagGridApplicationTests {
             .andExpect(status().isForbidden)
             .andExpect(jsonPath("$.code", equalTo("AUTH-003")))
     }
+
+    @Test
+    fun `admin can publish announcements and players can read them`() {
+        val adminSession = login("admin", "admin123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"notice-ctf","title":"Notice CTF","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/announcements")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"title":"Welcome","bodyMarkdown":"Match starts soon"}""")
+        )
+            .andExpect(status().isCreated)
+            .andExpect(jsonPath("$.title", equalTo("Welcome")))
+            .andExpect(jsonPath("$.authorUsername", equalTo("admin")))
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/announcements"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.items[0].title", equalTo("Welcome")))
+            .andExpect(jsonPath("$.items[0].bodyMarkdown", equalTo("Match starts soon")))
+
+        mockMvc.perform(get("/api/v1/admin/audit-logs").session(adminSession))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.items[0].action", equalTo("announcement.create")))
+    }
+
+    @Test
+    fun `player cannot publish announcements`() {
+        val adminSession = login("admin", "admin123!")
+        val playerSession = login("player", "player123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"blocked-notice","title":"Blocked Notice","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/announcements")
+                .session(playerSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"title":"Nope","bodyMarkdown":"forbidden"}""")
+        )
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code", equalTo("AUTH-003")))
+    }
 }

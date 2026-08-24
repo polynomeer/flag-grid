@@ -11,6 +11,7 @@ tags:
   - name: health
   - name: competitions
   - name: audit
+  - name: announcements
   - name: scoring
   - name: teams
   - name: challenges
@@ -333,6 +334,51 @@ paths:
           $ref: "#/components/responses/ProblemResponse"
         "409":
           $ref: "#/components/responses/ProblemResponse"
+  /competitions/{competitionId}/announcements:
+    get:
+      tags: [announcements]
+      operationId: listAnnouncements
+      parameters:
+        - $ref: "#/components/parameters/CompetitionId"
+      responses:
+        "200":
+          description: Competition announcements
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Announcement"
+                required: [items]
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
+    post:
+      tags: [announcements]
+      operationId: createAnnouncement
+      parameters:
+        - $ref: "#/components/parameters/CompetitionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAnnouncementRequest"
+      responses:
+        "201":
+          description: Announcement created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Announcement"
+        "401":
+          $ref: "#/components/responses/ProblemResponse"
+        "403":
+          $ref: "#/components/responses/ProblemResponse"
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
   /competitions/{competitionId}/challenges/{challengeId}:
     get:
       tags: [challenges]
@@ -604,6 +650,33 @@ components:
         reason:
           type: string
       required: [scoreEventId, competitionId, teamId, points, totalScore, reason]
+    CreateAnnouncementRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        bodyMarkdown:
+          type: string
+      required: [title, bodyMarkdown]
+    Announcement:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        competitionId:
+          type: integer
+          format: int64
+        title:
+          type: string
+        bodyMarkdown:
+          type: string
+        authorUsername:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, competitionId, title, bodyMarkdown, authorUsername, createdAt]
     ChallengeSummary:
       type: object
       properties:

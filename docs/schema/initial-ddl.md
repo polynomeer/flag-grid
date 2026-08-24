@@ -113,6 +113,14 @@
 - `detail VARCHAR(500) NOT NULL`
 - `occurred_at TIMESTAMPTZ NOT NULL`
 
+### announcements
+- `id BIGSERIAL PRIMARY KEY`
+- `competition_id BIGINT NOT NULL REFERENCES competitions(id)`
+- `title VARCHAR(200) NOT NULL`
+- `body_markdown TEXT NOT NULL`
+- `author_username VARCHAR(100) NOT NULL`
+- `created_at TIMESTAMPTZ NOT NULL`
+
 ### team_scores
 - `id BIGSERIAL PRIMARY KEY`
 - `competition_id BIGINT NOT NULL REFERENCES competitions(id)`
@@ -140,6 +148,7 @@
 - `submissions (competition_id, team_id, submitted_at desc)`
 - `team_members (competition_id, username)` unique
 - `score_events (competition_id, team_id, occurred_at)`
+- `announcements (competition_id, created_at desc, id desc)`
 - `audit_logs (occurred_at desc)`
 - `hint_unlocks (competition_id, team_id, hint_id)` unique
 - `outbox_events (status, available_at, created_at)` partial on pending states
