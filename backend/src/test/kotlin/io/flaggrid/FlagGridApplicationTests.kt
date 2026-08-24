@@ -543,4 +543,54 @@ class FlagGridApplicationTests {
             .andExpect(status().isForbidden)
             .andExpect(jsonPath("$.code", equalTo("AUTH-003")))
     }
+
+    @Test
+    fun `admin write operations are recorded in audit logs`() {
+        val adminSession = login("admin", "admin123!")
+
+        val competitionResponse = mockMvc.perform(
+            post("/api/v1/competitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"slug":"audit-ctf","title":"Audit CTF","mode":"JEOPARDY"}""")
+        )
+            .andExpect(status().isCreated)
+            .andReturn()
+            .response
+            .contentAsString
+
+        val competitionId = Regex("\"id\":(\\d+)").find(competitionResponse)!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"READY"}""")
+        )
+            .andExpect(status().isOk)
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"slug":"audit-challenge","title":"Audit Challenge","category":"misc","bodyMarkdown":"body","score":20,"flag":"FLAG{audit}"}""")
+        )
+            .andExpect(status().isCreated)
+
+        mockMvc.perform(get("/api/v1/admin/audit-logs").session(adminSession))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.items[0].actorUsername", equalTo("admin")))
+            .andExpect(jsonPath("$.items[0].action", equalTo("challenge.create")))
+            .andExpect(jsonPath("$.items[1].action", equalTo("competition.transition")))
+            .andExpect(jsonPath("$.items[2].action", equalTo("competition.create")))
+    }
+
+    @Test
+    fun `player cannot read audit logs`() {
+        val playerSession = login("player", "player123!")
+
+        mockMvc.perform(get("/api/v1/admin/audit-logs").session(playerSession))
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code", equalTo("AUTH-003")))
+    }
 }

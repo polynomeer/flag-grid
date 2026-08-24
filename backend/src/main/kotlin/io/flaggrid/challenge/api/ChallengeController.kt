@@ -5,6 +5,8 @@ import io.flaggrid.challenge.application.ChallengeService
 import io.flaggrid.challenge.application.CreateChallengeRequest
 import io.flaggrid.challenge.application.UnlockHintRequest
 import io.flaggrid.challenge.application.UnlockHintResponse
+import io.flaggrid.identity.application.AuthService
+import jakarta.servlet.http.HttpSession
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/v1/competitions/{competitionId}/challenges")
 class ChallengeController(
     private val challengeService: ChallengeService,
+    private val authService: AuthService,
 ) {
 
     @GetMapping
@@ -30,7 +33,8 @@ class ChallengeController(
     fun createChallenge(
         @PathVariable competitionId: Long,
         @Valid @RequestBody request: CreateChallengeRequest,
-    ): ChallengeResponse = challengeService.create(competitionId, request)
+        session: HttpSession,
+    ): ChallengeResponse = challengeService.create(competitionId, request, authService.requireUser(session).username)
 
     @GetMapping("/{challengeId}")
     fun getChallenge(

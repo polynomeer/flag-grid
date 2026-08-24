@@ -19,8 +19,12 @@ class AuthInterceptor : HandlerInterceptor {
     ): Boolean {
         val path = request.requestURI
         val method = request.method
+        val adminOnly = (method == "POST" && path == "/api/v1/competitions") ||
+            (method == "GET" && path == "/api/v1/admin/audit-logs") ||
+            (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/transitions"))) ||
+            (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/challenges")))
 
-        if (method == "GET" && path != "/api/v1/auth/me") {
+        if (method == "GET" && path != "/api/v1/auth/me" && !adminOnly) {
             return true
         }
         if (path == "/api/v1/auth/login") {
@@ -33,10 +37,6 @@ class AuthInterceptor : HandlerInterceptor {
                 title = "Authentication required",
                 message = "Login is required for this operation",
             )
-
-        val adminOnly = (method == "POST" && path == "/api/v1/competitions") ||
-            (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/transitions"))) ||
-            (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/challenges")))
 
         if (adminOnly && user.role != Role.ADMIN) {
             throw ForbiddenException(

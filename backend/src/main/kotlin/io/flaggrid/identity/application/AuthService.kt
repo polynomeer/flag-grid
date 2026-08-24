@@ -25,13 +25,18 @@ class AuthService {
     }
 
     fun currentUser(session: HttpSession): AuthUserResponse {
+        val user = requireUser(session)
+        return user.toResponse()
+    }
+
+    fun requireUser(session: HttpSession): AuthUser {
         val user = session.getAttribute(SESSION_KEY) as? AuthUser
             ?: throw UnauthorizedException(
                 code = "AUTH-002",
                 title = "Authentication required",
                 message = "Login is required for this operation",
             )
-        return user.toResponse()
+        return user
     }
 
     companion object {

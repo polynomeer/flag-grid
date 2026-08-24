@@ -94,6 +94,15 @@
 - `actor_id VARCHAR(100) NOT NULL`
 - `occurred_at TIMESTAMPTZ NOT NULL`
 
+### audit_logs
+- `id BIGSERIAL PRIMARY KEY`
+- `actor_username VARCHAR(100) NOT NULL`
+- `action VARCHAR(64) NOT NULL`
+- `target_type VARCHAR(64) NOT NULL`
+- `target_id VARCHAR(100) NOT NULL`
+- `detail VARCHAR(500) NOT NULL`
+- `occurred_at TIMESTAMPTZ NOT NULL`
+
 ### team_scores
 - `id BIGSERIAL PRIMARY KEY`
 - `competition_id BIGINT NOT NULL REFERENCES competitions(id)`
@@ -120,6 +129,7 @@
 - `submissions (competition_id, request_id)` unique
 - `submissions (competition_id, team_id, submitted_at desc)`
 - `score_events (competition_id, team_id, occurred_at)`
+- `audit_logs (occurred_at desc)`
 - `hint_unlocks (competition_id, team_id, hint_id)` unique
 - `outbox_events (status, available_at, created_at)` partial on pending states
 

@@ -3,6 +3,7 @@ package io.flaggrid.competition.application
 import io.flaggrid.competition.domain.CompetitionStatus
 import io.flaggrid.competition.infrastructure.CompetitionEntity
 import io.flaggrid.competition.infrastructure.CompetitionRepository
+import io.flaggrid.audit.application.AuditService
 import io.flaggrid.shared.domain.ConflictException
 import io.flaggrid.shared.domain.NotFoundException
 import org.springframework.stereotype.Service
@@ -11,14 +12,15 @@ import org.springframework.transaction.annotation.Transactional
 @Service
 class CompetitionService(
     private val competitionRepository: CompetitionRepository,
+    private val auditService: AuditService,
 ) {
     fun list(): List<CompetitionResponse> =
         competitionRepository.findAll()
             .sortedBy { it.id }
             .map { it.toResponse() }
 
-    fun create(request: CreateCompetitionRequest): CompetitionResponse =
-        competitionRepository.save(
+    fun create(request: CreateCompetitionRequest, actorUsername: String): CompetitionResponse {
+        val savedCompetition = competitionRepository.save(
             CompetitionEntity(
                 slug = request.slug,
                 title = request.title,
@@ -28,7 +30,16 @@ class CompetitionService(
                 freezesAt = request.freezesAt,
                 endsAt = request.endsAt,
             )
-        ).toResponse()
+        )
+        auditService.record(
+            actorUsername = actorUsername,
+            action = "competition.create",
+            targetType = "competition",
+            targetId = (savedCompetition.id ?: error("competition id is required")).toString(),
+            detail = "slug=${savedCompetition.slug}, status=${savedCompetition.status.name}",
+        )
+        return savedCompetition.toResponse()
+    }
 
     fun getEntity(id: Long): CompetitionEntity =
         competitionRepository.findById(id).orElseThrow {
@@ -42,8 +53,9 @@ class CompetitionService(
     fun get(id: Long): CompetitionResponse = getEntity(id).toResponse()
 
     @Transactional
-    fun transition(id: Long, request: TransitionCompetitionRequest): CompetitionResponse {
+    fun transition(id: Long, request: TransitionCompetitionRequest, actorUsername: String): CompetitionResponse {
         val competition = getEntity(id)
+        val previousStatus = competition.status
         val targetStatus = runCatching { CompetitionStatus.valueOf(request.targetStatus) }
             .getOrElse {
                 throw ConflictException(
@@ -65,6 +77,13 @@ class CompetitionService(
         }
 
         competition.status = targetStatus
+        auditService.record(
+            actorUsername = actorUsername,
+            action = "competition.transition",
+            targetType = "competition",
+            targetId = (competition.id ?: error("competition id is required")).toString(),
+            detail = "from=${previousStatus.name}, to=${targetStatus.name}",
+        )
         return competition.toResponse()
     }
 

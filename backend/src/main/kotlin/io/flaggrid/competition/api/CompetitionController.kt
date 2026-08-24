@@ -4,6 +4,8 @@ import io.flaggrid.competition.application.CompetitionResponse
 import io.flaggrid.competition.application.CompetitionService
 import io.flaggrid.competition.application.CreateCompetitionRequest
 import io.flaggrid.competition.application.TransitionCompetitionRequest
+import io.flaggrid.identity.application.AuthService
+import jakarta.servlet.http.HttpSession
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/v1/competitions")
 class CompetitionController(
     private val competitionService: CompetitionService,
+    private val authService: AuthService,
 ) {
 
     @GetMapping
@@ -26,8 +29,11 @@ class CompetitionController(
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    fun createCompetition(@Valid @RequestBody request: CreateCompetitionRequest): CompetitionResponse =
-        competitionService.create(request)
+    fun createCompetition(
+        @Valid @RequestBody request: CreateCompetitionRequest,
+        session: HttpSession,
+    ): CompetitionResponse =
+        competitionService.create(request, authService.requireUser(session).username)
 
     @GetMapping("/{competitionId}")
     fun getCompetition(@PathVariable competitionId: Long): CompetitionResponse =
@@ -37,5 +43,6 @@ class CompetitionController(
     fun transitionCompetition(
         @PathVariable competitionId: Long,
         @Valid @RequestBody request: TransitionCompetitionRequest,
-    ): CompetitionResponse = competitionService.transition(competitionId, request)
+        session: HttpSession,
+    ): CompetitionResponse = competitionService.transition(competitionId, request, authService.requireUser(session).username)
 }

@@ -8,6 +8,7 @@ import io.flaggrid.challenge.infrastructure.HintRepository
 import io.flaggrid.challenge.infrastructure.HintUnlockEntity
 import io.flaggrid.challenge.infrastructure.HintUnlockRepository
 import io.flaggrid.competition.application.CompetitionService
+import io.flaggrid.audit.application.AuditService
 import io.flaggrid.scoring.domain.ScoreEventType
 import io.flaggrid.scoring.infrastructure.ScoreEventEntity
 import io.flaggrid.scoring.infrastructure.ScoreEventRepository
@@ -27,6 +28,7 @@ class ChallengeService(
     private val hintUnlockRepository: HintUnlockRepository,
     private val teamService: TeamService,
     private val scoreEventRepository: ScoreEventRepository,
+    private val auditService: AuditService,
 ) {
     fun list(competitionId: Long): List<ChallengeResponse> {
         competitionService.getEntity(competitionId)
@@ -35,7 +37,7 @@ class ChallengeService(
     }
 
     @Transactional
-    fun create(competitionId: Long, request: CreateChallengeRequest): ChallengeResponse {
+    fun create(competitionId: Long, request: CreateChallengeRequest, actorUsername: String): ChallengeResponse {
         val competition = competitionService.getEntity(competitionId)
         val savedChallenge = challengeRepository.save(
             ChallengeEntity(
@@ -60,6 +62,13 @@ class ChallengeService(
                 )
             )
         }
+        auditService.record(
+            actorUsername = actorUsername,
+            action = "challenge.create",
+            targetType = "challenge",
+            targetId = (savedChallenge.id ?: error("challenge id is required")).toString(),
+            detail = "competitionId=$competitionId, slug=${savedChallenge.slug}, hints=${request.hints.size}",
+        )
         return savedChallenge.toResponse()
     }
 
