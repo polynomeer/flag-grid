@@ -8,6 +8,9 @@ import io.flaggrid.submission.infrastructure.ChallengeSolveEntity
 import io.flaggrid.submission.infrastructure.ChallengeSolveRepository
 import io.flaggrid.submission.infrastructure.SubmissionEntity
 import io.flaggrid.submission.infrastructure.SubmissionRepository
+import io.flaggrid.scoring.domain.ScoreEventType
+import io.flaggrid.scoring.infrastructure.ScoreEventEntity
+import io.flaggrid.scoring.infrastructure.ScoreEventRepository
 import io.flaggrid.team.application.TeamService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -21,6 +24,7 @@ class SubmissionService(
     private val teamService: TeamService,
     private val submissionRepository: SubmissionRepository,
     private val challengeSolveRepository: ChallengeSolveRepository,
+    private val scoreEventRepository: ScoreEventRepository,
 ) {
     @Transactional
     fun submit(
@@ -71,6 +75,19 @@ class SubmissionService(
                     challenge = challenge,
                     score = challenge.score,
                     solvedAt = submission.submittedAt,
+                )
+            )
+            scoreEventRepository.save(
+                ScoreEventEntity(
+                    competition = competition,
+                    team = team,
+                    type = ScoreEventType.CHALLENGE_SOLVED,
+                    points = challenge.score,
+                    referenceType = "SUBMISSION",
+                    referenceId = (submission.id ?: error("submission id is required")).toString(),
+                    actorType = "TEAM",
+                    actorId = (team.id ?: error("team id is required")).toString(),
+                    occurredAt = submission.submittedAt,
                 )
             )
             team.totalScore += challenge.score

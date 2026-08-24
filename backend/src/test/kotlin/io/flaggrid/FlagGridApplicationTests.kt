@@ -146,4 +146,68 @@ class FlagGridApplicationTests {
             .andExpect(status().isConflict)
             .andExpect(jsonPath("$.code", equalTo("SUBMISSION-003")))
     }
+
+    @Test
+    fun `leaderboard is sorted by total score descending`() {
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"winter-ctf","title":"Winter CTF","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val alphaId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/teams")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"alpha"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val betaId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/teams")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"beta"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val easyId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"easy","title":"Easy","category":"misc","bodyMarkdown":"body","score":50,"flag":"FLAG{easy}"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val hardId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"hard","title":"Hard","category":"misc","bodyMarkdown":"body","score":150,"flag":"FLAG{hard}"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$easyId/submissions")
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Idempotency-Key", "5f433bb8-fadf-4e46-aa47-f8cfa0213349")
+                .content("""{"teamId":$alphaId,"flag":"FLAG{easy}"}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$hardId/submissions")
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Idempotency-Key", "7b289cc1-a267-4797-9fb7-d51e5103d2ff")
+                .content("""{"teamId":$betaId,"flag":"FLAG{hard}"}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/leaderboard"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.items[0].teamName", equalTo("beta")))
+            .andExpect(jsonPath("$.items[0].totalScore", equalTo(150)))
+            .andExpect(jsonPath("$.items[1].teamName", equalTo("alpha")))
+            .andExpect(jsonPath("$.items[1].totalScore", equalTo(50)))
+    }
 }

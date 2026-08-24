@@ -12,6 +12,7 @@ tags:
   - name: teams
   - name: challenges
   - name: submissions
+  - name: leaderboard
 paths:
   /health:
     get:
@@ -206,6 +207,25 @@ paths:
           $ref: "#/components/responses/ProblemResponse"
         "409":
           $ref: "#/components/responses/ProblemResponse"
+  /competitions/{competitionId}/leaderboard:
+    get:
+      tags: [leaderboard]
+      operationId: getLeaderboard
+      parameters:
+        - $ref: "#/components/parameters/CompetitionId"
+      responses:
+        "200":
+          description: Ranked team scores
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/LeaderboardEntry"
+                required: [items]
 components:
   parameters:
     CompetitionId:
@@ -321,6 +341,19 @@ components:
         totalScore:
           type: integer
       required: [id, competitionId, name, status, scoreVisibility, totalScore]
+    LeaderboardEntry:
+      type: object
+      properties:
+        rank:
+          type: integer
+        teamId:
+          type: integer
+          format: int64
+        teamName:
+          type: string
+        totalScore:
+          type: integer
+      required: [rank, teamId, teamName, totalScore]
     CreateTeamRequest:
       type: object
       properties:
