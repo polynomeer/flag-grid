@@ -30,9 +30,10 @@ class ChallengeService(
     private val scoreEventRepository: ScoreEventRepository,
     private val auditService: AuditService,
 ) {
-    fun list(competitionId: Long): List<ChallengeResponse> {
+    fun list(competitionId: Long, includeDrafts: Boolean = false): List<ChallengeResponse> {
         competitionService.getEntity(competitionId)
         return challengeRepository.findAllByCompetitionIdOrderByIdAsc(competitionId)
+            .filter { includeDrafts || it.status != ChallengeStatus.DRAFT }
             .map { it.toResponse() }
     }
 
@@ -112,7 +113,17 @@ class ChallengeService(
         return challenge.toResponse()
     }
 
-    fun get(competitionId: Long, challengeId: Long): ChallengeResponse = findEntity(competitionId, challengeId).toResponse()
+    fun get(competitionId: Long, challengeId: Long, includeDrafts: Boolean = false): ChallengeResponse {
+        val challenge = findEntity(competitionId, challengeId)
+        if (!includeDrafts && challenge.status == ChallengeStatus.DRAFT) {
+            throw NotFoundException(
+                code = "CHALLENGE-404",
+                title = "Challenge not found",
+                message = "Challenge $challengeId does not exist in competition $competitionId",
+            )
+        }
+        return challenge.toResponse()
+    }
 
     @Transactional
     fun unlockHint(

@@ -205,6 +205,7 @@ paths:
     get:
       tags: [challenges]
       operationId: listChallenges
+      description: Public clients receive only `OPEN` and `CLOSED` challenges. Authenticated administrators receive `DRAFT` challenges as well.
       parameters:
         - $ref: "#/components/parameters/CompetitionId"
       responses:
@@ -411,6 +412,7 @@ paths:
     get:
       tags: [challenges]
       operationId: getChallenge
+      description: Public clients cannot access `DRAFT` challenges. Authenticated administrators may inspect draft challenges.
       parameters:
         - $ref: "#/components/parameters/CompetitionId"
         - $ref: "#/components/parameters/ChallengeId"

@@ -7,6 +7,8 @@ import io.flaggrid.challenge.application.TransitionChallengeRequest
 import io.flaggrid.challenge.application.UnlockHintRequest
 import io.flaggrid.challenge.application.UnlockHintResponse
 import io.flaggrid.identity.application.AuthService
+import io.flaggrid.identity.domain.Role
+import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpSession
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
@@ -26,8 +28,11 @@ class ChallengeController(
 ) {
 
     @GetMapping
-    fun listChallenges(@PathVariable competitionId: Long): Map<String, List<ChallengeResponse>> =
-        mapOf("items" to challengeService.list(competitionId))
+    fun listChallenges(
+        @PathVariable competitionId: Long,
+        request: HttpServletRequest,
+    ): Map<String, List<ChallengeResponse>> =
+        mapOf("items" to challengeService.list(competitionId, includeDrafts = request.isAdminRequest()))
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -41,7 +46,8 @@ class ChallengeController(
     fun getChallenge(
         @PathVariable competitionId: Long,
         @PathVariable challengeId: Long,
-    ): ChallengeResponse = challengeService.get(competitionId, challengeId)
+        request: HttpServletRequest,
+    ): ChallengeResponse = challengeService.get(competitionId, challengeId, includeDrafts = request.isAdminRequest())
 
     @PostMapping("/{challengeId}/transitions")
     fun transitionChallenge(
@@ -59,4 +65,8 @@ class ChallengeController(
         @PathVariable hintId: Long,
         @Valid @RequestBody request: UnlockHintRequest,
     ): UnlockHintResponse = challengeService.unlockHint(competitionId, challengeId, hintId, request)
+
+    private fun HttpServletRequest.isAdminRequest(): Boolean =
+        (getSession(false)?.getAttribute(AuthService.SESSION_KEY) as? io.flaggrid.identity.application.AuthUser)
+            ?.role == Role.ADMIN
 }

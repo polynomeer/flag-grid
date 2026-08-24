@@ -713,6 +713,56 @@ class FlagGridApplicationTests {
     }
 
     @Test
+    fun `draft challenge is hidden from public but visible to admin`() {
+        val adminSession = login("admin", "admin123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"draft-visibility","title":"Draft Visibility","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val draftChallengeId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"hidden","title":"Hidden","category":"misc","bodyMarkdown":"body","score":10,"flag":"FLAG{hidden}"}""")
+            ).andExpect(status().isCreated).andExpect(jsonPath("$.status", equalTo("DRAFT"))).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val openChallengeId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"visible","title":"Visible","category":"misc","bodyMarkdown":"body","score":20,"flag":"FLAG{visible}"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+        openChallenge(competitionId, openChallengeId, adminSession)
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/challenges"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.items.length()", equalTo(1)))
+            .andExpect(jsonPath("$.items[0].id", equalTo(openChallengeId.toInt())))
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/challenges/$draftChallengeId"))
+            .andExpect(status().isNotFound)
+            .andExpect(jsonPath("$.code", equalTo("CHALLENGE-404")))
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/challenges").session(adminSession))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.items.length()", equalTo(2)))
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/challenges/$draftChallengeId").session(adminSession))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.status", equalTo("DRAFT")))
+    }
+
+    @Test
     fun `invalid challenge transition is rejected`() {
         val adminSession = login("admin", "admin123!")
 
