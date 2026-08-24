@@ -1314,6 +1314,91 @@ class FlagGridApplicationTests {
     }
 
     @Test
+    fun `admin can export competition bundle and apply import job`() {
+        val adminSession = login("admin", "admin123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"source-ctf","title":"Source CTF","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val challengeId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(
+                        """{"slug":"bundle-flag","title":"Bundle Flag","category":"misc","bodyMarkdown":"body","score":50,"flag":"FLAG{bundle}","hints":[{"title":"peek","bodyMarkdown":"peek body","cost":10}]}"""
+                    )
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$challengeId/attachments")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"fileName":"bundle.zip","storageKey":"bundles/source-ctf/bundle.zip","contentType":"application/zip","sizeBytes":1024}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/announcements")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"title":"Source Notice","bodyMarkdown":"import me"}""")
+        ).andExpect(status().isCreated)
+
+        val exportBody = mockMvc.perform(get("/api/v1/admin/competitions/$competitionId/export").session(adminSession))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.competition.slug", equalTo("source-ctf")))
+            .andExpect(jsonPath("$.challenges[0].slug", equalTo("bundle-flag")))
+            .andExpect(jsonPath("$.challenges[0].attachments[0].fileName", equalTo("bundle.zip")))
+            .andExpect(jsonPath("$.announcements[0].title", equalTo("Source Notice")))
+            .andReturn()
+            .response
+            .contentAsString
+
+        val jobId = Regex("\"jobId\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/admin/import-jobs")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"bundle":$exportBody}""")
+            )
+                .andExpect(status().isOk)
+                .andExpect(jsonPath("$.status", equalTo("STAGED")))
+                .andExpect(jsonPath("$.challengeCount", equalTo(1)))
+                .andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val importedCompetitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/admin/import-jobs/$jobId/apply")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"targetSlug":"imported-ctf","targetTitle":"Imported CTF"}""")
+            )
+                .andExpect(status().isOk)
+                .andExpect(jsonPath("$.importedCompetition.slug", equalTo("imported-ctf")))
+                .andExpect(jsonPath("$.challengeCount", equalTo(1)))
+                .andExpect(jsonPath("$.announcementCount", equalTo(1)))
+                .andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(get("/api/v1/competitions/$importedCompetitionId/challenges").session(adminSession))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.items[0].slug", equalTo("bundle-flag")))
+            .andExpect(jsonPath("$.items[0].attachments[0].fileName", equalTo("bundle.zip")))
+
+        mockMvc.perform(get("/api/v1/competitions/$importedCompetitionId/announcements"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.items[0].title", equalTo("Source Notice")))
+    }
+
+    @Test
     fun `player cannot publish announcements`() {
         val adminSession = login("admin", "admin123!")
         val playerSession = login("player", "player123!")
@@ -1333,6 +1418,15 @@ class FlagGridApplicationTests {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""{"title":"Nope","bodyMarkdown":"forbidden"}""")
         )
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code", equalTo("AUTH-003")))
+    }
+
+    @Test
+    fun `player cannot export competition bundle`() {
+        val playerSession = login("player", "player123!")
+
+        mockMvc.perform(get("/api/v1/admin/competitions/1/export").session(playerSession))
             .andExpect(status().isForbidden)
             .andExpect(jsonPath("$.code", equalTo("AUTH-003")))
     }

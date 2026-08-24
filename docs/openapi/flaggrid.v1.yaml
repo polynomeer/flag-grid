@@ -18,6 +18,7 @@ tags:
   - name: hints
   - name: submissions
   - name: leaderboard
+  - name: integration
 paths:
   /auth/login:
     post:
@@ -97,6 +98,76 @@ paths:
                 $ref: "#/components/schemas/ScoreAdjustmentResponse"
         "400":
           $ref: "#/components/responses/ProblemResponse"
+        "401":
+          $ref: "#/components/responses/ProblemResponse"
+        "403":
+          $ref: "#/components/responses/ProblemResponse"
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
+  /admin/competitions/{competitionId}/export:
+    get:
+      tags: [integration]
+      operationId: exportCompetitionBundle
+      parameters:
+        - $ref: "#/components/parameters/CompetitionId"
+      responses:
+        "200":
+          description: Competition draft bundle export
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompetitionExportBundle"
+        "401":
+          $ref: "#/components/responses/ProblemResponse"
+        "403":
+          $ref: "#/components/responses/ProblemResponse"
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
+  /admin/import-jobs:
+    post:
+      tags: [integration]
+      operationId: createImportJob
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateImportJobRequest"
+      responses:
+        "200":
+          description: Import job staged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportJobResponse"
+        "401":
+          $ref: "#/components/responses/ProblemResponse"
+        "403":
+          $ref: "#/components/responses/ProblemResponse"
+  /admin/import-jobs/{jobId}/apply:
+    post:
+      tags: [integration]
+      operationId: applyImportJob
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplyImportJobRequest"
+      responses:
+        "200":
+          description: Import job applied into draft competition
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplyImportJobResponse"
         "401":
           $ref: "#/components/responses/ProblemResponse"
         "403":
@@ -737,6 +808,155 @@ components:
         reason:
           type: string
       required: [scoreEventId, competitionId, teamId, points, totalScore, reason]
+    CompetitionExportBundle:
+      type: object
+      properties:
+        exportVersion:
+          type: string
+        exportedAt:
+          type: string
+          format: date-time
+        competition:
+          $ref: "#/components/schemas/ExportCompetition"
+        challenges:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExportChallenge"
+        announcements:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExportAnnouncement"
+      required: [exportVersion, exportedAt, competition, challenges, announcements]
+    ExportCompetition:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        mode:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+          nullable: true
+        freezesAt:
+          type: string
+          format: date-time
+          nullable: true
+        endsAt:
+          type: string
+          format: date-time
+          nullable: true
+      required: [slug, title, mode]
+    ExportChallenge:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        category:
+          type: string
+        bodyMarkdown:
+          type: string
+        score:
+          type: integer
+        flag:
+          type: string
+        hints:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExportHint"
+        attachments:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExportAttachment"
+      required: [slug, title, category, bodyMarkdown, score, flag, hints, attachments]
+    ExportHint:
+      type: object
+      properties:
+        title:
+          type: string
+        bodyMarkdown:
+          type: string
+        cost:
+          type: integer
+      required: [title, bodyMarkdown, cost]
+    ExportAttachment:
+      type: object
+      properties:
+        fileName:
+          type: string
+        storageKey:
+          type: string
+        contentType:
+          type: string
+        sizeBytes:
+          type: integer
+          format: int64
+      required: [fileName, storageKey, contentType, sizeBytes]
+    ExportAnnouncement:
+      type: object
+      properties:
+        title:
+          type: string
+        bodyMarkdown:
+          type: string
+        authorUsername:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [title, bodyMarkdown, authorUsername, createdAt]
+    CreateImportJobRequest:
+      type: object
+      properties:
+        bundle:
+          $ref: "#/components/schemas/CompetitionExportBundle"
+      required: [bundle]
+    ImportJobResponse:
+      type: object
+      properties:
+        jobId:
+          type: integer
+          format: int64
+        status:
+          type: string
+        sourceSlug:
+          type: string
+        sourceTitle:
+          type: string
+        challengeCount:
+          type: integer
+        announcementCount:
+          type: integer
+        attachmentCount:
+          type: integer
+      required: [jobId, status, sourceSlug, sourceTitle, challengeCount, announcementCount, attachmentCount]
+    ApplyImportJobRequest:
+      type: object
+      properties:
+        targetSlug:
+          type: string
+        targetTitle:
+          type: string
+      required: [targetSlug, targetTitle]
+    ApplyImportJobResponse:
+      type: object
+      properties:
+        jobId:
+          type: integer
+          format: int64
+        importedCompetition:
+          $ref: "#/components/schemas/CompetitionDetail"
+        challengeCount:
+          type: integer
+        announcementCount:
+          type: integer
+        attachmentCount:
+          type: integer
+      required: [jobId, importedCompetition, challengeCount, announcementCount, attachmentCount]
     CreateAnnouncementRequest:
       type: object
       properties:

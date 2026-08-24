@@ -20,7 +20,10 @@ class AuthInterceptor : HandlerInterceptor {
         val path = request.requestURI
         val method = request.method
         val adminOnly = (method == "POST" && path == "/api/v1/competitions") ||
+            (method == "GET" && path.matches(Regex("/api/v1/admin/competitions/\\d+/export"))) ||
             (method == "GET" && path == "/api/v1/admin/audit-logs") ||
+            (method == "POST" && path == "/api/v1/admin/import-jobs") ||
+            (method == "POST" && path.matches(Regex("/api/v1/admin/import-jobs/\\d+/apply"))) ||
             (method == "POST" && path == "/api/v1/admin/score-adjustments") ||
             (method == "GET" && path.matches(Regex("/api/v1/competitions/\\d+/leaderboard")) && request.getParameter("adminView") == "true") ||
             (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/announcements"))) ||
