@@ -427,6 +427,7 @@ export function App() {
       tone: announcementTitle.trim() && announcementBody.trim() ? "ops-check-ready" : "ops-check-watch",
     },
   ];
+  const parsedImportBundle = parseImportBundle(exportBundleText);
   const scoreAdjustmentChecks = [
     {
       label: "대상 팀",
@@ -441,7 +442,36 @@ export function App() {
       tone: adjustPoints.trim() && adjustReason.trim() ? "ops-check-ready" : "ops-check-watch",
     },
   ];
-  const parsedImportBundle = parseImportBundle(exportBundleText);
+  const importExportChecks = [
+    {
+      label: "번들 상태",
+      headline: parsedImportBundle ? "형식 확인" : exportBundleText.trim() ? "형식 오류" : "입력 대기",
+      detail: parsedImportBundle
+        ? `${parsedImportBundle.challenges.length}문제 · ${parsedImportBundle.announcements.length}공지`
+        : exportBundleText.trim()
+          ? "JSON 구조 또는 exportVersion 필드를 다시 확인하세요."
+          : "내보낸 번들을 붙여넣으면 검토가 시작됩니다.",
+      tone: parsedImportBundle ? "ops-check-ready" : exportBundleText.trim() ? "ops-check-missing" : "ops-check-watch",
+    },
+    {
+      label: "스테이징 결과",
+      headline: stagedImportJob ? importJobStatusLabel(stagedImportJob.status) : "미생성",
+      detail: stagedImportJob
+        ? `경고 ${stagedImportJob.validationWarnings.length}건 · 오류 ${stagedImportJob.validationErrors.length}건`
+        : "가져오기 작업을 생성해야 적용 가능 여부를 계산합니다.",
+      tone: stagedImportJob
+        ? (stagedImportJob.canApply ? "ops-check-ready" : "ops-check-missing")
+        : "ops-check-watch",
+    },
+    {
+      label: "적용 대상",
+      headline: importTargetSlug.trim() && importTargetTitle.trim() ? "입력됨" : "입력 필요",
+      detail: importTargetSlug.trim() && importTargetTitle.trim()
+        ? `${importTargetSlug.trim()} · ${importTargetTitle.trim()}`
+        : "새 초안 대회 식별자와 제목을 모두 준비하세요.",
+      tone: importTargetSlug.trim() && importTargetTitle.trim() ? "ops-check-ready" : "ops-check-watch",
+    },
+  ];
   const refreshTimerRef = useRef<number | null>(null);
   const eventPulseTimerRef = useRef<number | null>(null);
 
@@ -2319,6 +2349,15 @@ export function App() {
                         <strong>스테이징 후 적용</strong>
                         <small>번들을 바로 반영하지 않고 먼저 검증 작업으로 올린 뒤 결과를 확인합니다.</small>
                       </article>
+                    </div>
+                    <div className="ops-check-strip ops-check-strip-import">
+                      {importExportChecks.map((item) => (
+                        <article key={item.label} className={`ops-check-card ${item.tone}`}>
+                          <span>{item.label}</span>
+                          <strong>{item.headline}</strong>
+                          <small>{item.detail}</small>
+                        </article>
+                      ))}
                     </div>
                     <div className="stack-form compact">
                       <button type="button" onClick={() => void handleCompetitionExport()} disabled={!selectedCompetitionId || busyAction === "competition-export"}>
