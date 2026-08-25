@@ -269,6 +269,24 @@ export function App() {
   const selectedTeam = teams.find((team) => team.id === selectedTeamId) ?? null;
   const selectedLeaderboardEntry = leaderboard.find((entry) => entry.teamId === selectedTeamId) ?? null;
   const openChallengeCount = challenges.filter((challenge) => challenge.status === "OPEN").length;
+  const draftChallengeCount = challenges.filter((challenge) => challenge.status === "DRAFT").length;
+  const closedChallengeCount = challenges.filter((challenge) => challenge.status === "CLOSED").length;
+  const unlockedHintCount = selectedChallenge?.hints.filter((hint) => hint.unlocked).length ?? 0;
+  const challengeCategorySummary = Array.from(
+    challenges.reduce((map, challenge) => {
+      const current = map.get(challenge.category) ?? 0;
+      map.set(challenge.category, current + 1);
+      return map;
+    }, new Map<string, number>()),
+  )
+    .sort((left, right) => right[1] - left[1])
+    .slice(0, 4);
+  const recentAnnouncements = announcements.slice(0, 3);
+  const arenaTimeline = [
+    { label: "Ready", value: formatDateTime(competition?.startsAt ?? null), tone: statusTone(competition?.status ?? "") },
+    { label: "Freeze", value: formatDateTime(competition?.freezesAt ?? null), tone: competition?.status === "FROZEN" ? "is-warning" : "" },
+    { label: "Finish", value: formatDateTime(competition?.endsAt ?? null), tone: competition?.status === "FINISHED" ? "is-muted" : "" },
+  ];
   const parsedImportBundle = parseImportBundle(exportBundleText);
   const refreshTimerRef = useRef<number | null>(null);
 
@@ -987,6 +1005,31 @@ export function App() {
               <article><span>선택 스쿼드</span><strong>{selectedTeam ? selectedTeam.name : "NOT READY"}</strong></article>
               <article><span>현재 순위</span><strong>{selectedLeaderboardEntry ? `#${selectedLeaderboardEntry.rank}` : "-"}</strong></article>
             </div>
+            <div className="arena-ribbon">
+              <article className="arena-ribbon-card">
+                <span>전장 시계</span>
+                <div className="timeline-strip">
+                  {arenaTimeline.map((item) => (
+                    <div key={item.label} className="timeline-node">
+                      <strong className={item.tone}>{item.label}</strong>
+                      <small>{item.value}</small>
+                    </div>
+                  ))}
+                </div>
+              </article>
+              <article className="arena-ribbon-card">
+                <span>카테고리 밀도</span>
+                <div className="tag-cloud">
+                  {challengeCategorySummary.length > 0 ? (
+                    challengeCategorySummary.map(([category, count]) => (
+                      <span key={category} className="tag-chip">{category} · {count}</span>
+                    ))
+                  ) : (
+                    <span className="tag-chip">카테고리 대기</span>
+                  )}
+                </div>
+              </article>
+            </div>
             <div className="stream-status" aria-live="polite">
               <strong>{eventStreamLabel(eventStreamState)}</strong>
               <span>{lastEventLabel ?? "새 이벤트가 들어오면 작업공간을 자동으로 다시 불러옵니다."}</span>
@@ -999,6 +1042,11 @@ export function App() {
             <div className="panel">
               <div className="panel-head"><h2>문제 레지스트리</h2><span>{selectedChallenge ? `선택 #${selectedChallenge.id}` : "선택 없음"}</span></div>
               <p className="rail-note">카테고리와 점수를 기준으로 현재 열려 있는 전장을 훑고, 우측 보드에서 바로 풀이 흐름을 이어갑니다.</p>
+              <div className="registry-summary">
+                <article><span>OPEN</span><strong>{openChallengeCount}</strong></article>
+                <article><span>DRAFT</span><strong>{draftChallengeCount}</strong></article>
+                <article><span>CLOSED</span><strong>{closedChallengeCount}</strong></article>
+              </div>
               <div className="challenge-list" data-testid="challenge-list">
                 {challenges.map((challenge) => (
                   <button
@@ -1027,6 +1075,20 @@ export function App() {
                     <article><span>카테고리</span><strong>{selectedChallenge.category}</strong></article>
                     <article><span>상태</span><strong>{selectedChallenge.status}</strong></article>
                     <article><span>첨부 수</span><strong>{selectedChallenge.attachments.length}</strong></article>
+                  </div>
+                  <div className="challenge-command-bar">
+                    <article>
+                      <span>힌트 해제</span>
+                      <strong>{unlockedHintCount} / {selectedChallenge.hints.length}</strong>
+                    </article>
+                    <article>
+                      <span>최근 제출</span>
+                      <strong>{lastSubmission ? `${lastSubmission.result} · #${lastSubmission.submissionId}` : "대기 중"}</strong>
+                    </article>
+                    <article>
+                      <span>전장 접근</span>
+                      <strong>{selectedTeam ? "Ready to attack" : "팀 필요"}</strong>
+                    </article>
                   </div>
                   <p className="markdown-block">{selectedChallenge.bodyMarkdown}</p>
                   <form className="stack-form" onSubmit={handleSubmitFlag} data-testid="flag-submit-form">
@@ -1090,6 +1152,10 @@ export function App() {
 
               <section className="panel board-panel">
                 <div className="panel-head"><h2>전장 피드</h2><span>{announcements.length}개</span></div>
+                <div className="feed-signal">
+                  <strong>최근 브리핑</strong>
+                  <span>{recentAnnouncements[0] ? recentAnnouncements[0].title : "아직 공지가 없습니다."}</span>
+                </div>
                 <div className="announcement-list">
                   {announcements.map((announcement) => (
                     <article key={announcement.id} className="announcement-card">

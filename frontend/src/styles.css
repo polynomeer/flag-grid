@@ -530,12 +530,101 @@ textarea:disabled {
   text-transform: uppercase;
 }
 
+.arena-ribbon {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.arena-ribbon-card {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid rgba(115, 161, 204, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.arena-ribbon-card > span,
+.timeline-node small,
+.registry-summary span,
+.challenge-command-bar span,
+.feed-signal strong,
+.tag-chip {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.76rem;
+}
+
+.timeline-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.timeline-node {
+  display: grid;
+  gap: 6px;
+}
+
+.timeline-node strong {
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+
+.tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 8px 12px;
+  border: 1px solid rgba(89, 240, 194, 0.18);
+  background: rgba(89, 240, 194, 0.06);
+  color: var(--muted-strong);
+}
+
 .detail-statusbar {
   margin: 0 0 16px;
 }
 
 .content-grid {
   grid-template-columns: minmax(280px, 0.84fr) minmax(0, 1.45fr) minmax(260px, 0.78fr);
+}
+
+.registry-summary,
+.challenge-command-bar {
+  display: grid;
+  gap: 12px;
+}
+
+.registry-summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 14px;
+}
+
+.registry-summary article,
+.challenge-command-bar article,
+.feed-signal {
+  padding: 12px 14px;
+  border: 1px solid rgba(115, 161, 204, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.registry-summary strong,
+.challenge-command-bar strong,
+.feed-signal span {
+  display: block;
+  margin-top: 8px;
+}
+
+.registry-summary strong {
+  font-size: 1.2rem;
 }
 
 .challenge-card {
@@ -585,6 +674,11 @@ textarea:disabled {
 
 .detail-panel {
   min-height: 640px;
+}
+
+.challenge-command-bar {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 16px;
 }
 
 .markdown-block {
@@ -689,6 +783,14 @@ textarea:disabled {
   line-height: 1.6;
 }
 
+.feed-signal {
+  margin-bottom: 14px;
+}
+
+.feed-signal strong {
+  display: block;
+}
+
 .audit-card span {
   display: block;
   margin-top: 8px;
@@ -784,6 +886,10 @@ textarea:disabled {
   .subgrid,
   .hero-metrics,
   .hero-statusbar,
+  .arena-ribbon,
+  .timeline-strip,
+  .registry-summary,
+  .challenge-command-bar,
   .admin-rail {
     grid-template-columns: 1fr;
   }
