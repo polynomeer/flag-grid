@@ -279,6 +279,7 @@ export function App() {
     const categoryMatched = challengeCategoryFilter === "ALL" || challenge.category === challengeCategoryFilter;
     return statusMatched && categoryMatched;
   });
+  const podiumEntries = leaderboard.slice(0, 3);
   const unlockedHintCount = selectedChallenge?.hints.filter((hint) => hint.unlocked).length ?? 0;
   const challengeCategorySummary = Array.from(
     challenges.reduce((map, challenge) => {
@@ -1098,10 +1099,15 @@ export function App() {
                     type="button"
                     onClick={() => setSelectedChallengeId(challenge.id)}
                   >
+                    <div className="challenge-rank">{String(challenge.id).padStart(2, "0")}</div>
                     <div className="challenge-card-body">
                       <strong>{challenge.title}</strong>
                       <p>{challenge.category}</p>
                       <small className="challenge-state">{challenge.status}</small>
+                      <div className="challenge-card-tags">
+                        <span>{challenge.hints.length} hints</span>
+                        <span>{challenge.attachments.length} files</span>
+                      </div>
                     </div>
                     <div className="challenge-meta"><span>{challenge.score} pts</span><em className={statusTone(challenge.status)}>{challenge.status}</em></div>
                   </button>
@@ -1182,11 +1188,35 @@ export function App() {
             <div className="side-stack">
               <section className="panel board-panel">
                 <div className="panel-head"><h2>리더보드</h2><span>{leaderboard.length}팀</span></div>
+                <div className="podium-strip">
+                  {podiumEntries.length > 0 ? (
+                    podiumEntries.map((entry) => (
+                      <button
+                        key={`podium-${entry.teamId}`}
+                        type="button"
+                        className={`podium-card ${entry.teamId === selectedTeamId ? "active" : ""}`}
+                        onClick={() => setSelectedTeamId(entry.teamId)}
+                      >
+                        <span>#{entry.rank}</span>
+                        <strong>{entry.teamName}</strong>
+                        <small>{entry.totalScore} pts</small>
+                      </button>
+                    ))
+                  ) : (
+                    <p className="empty">리더보드 대기 중</p>
+                  )}
+                </div>
                 <div className="leaderboard" data-testid="leaderboard">
                   {leaderboard.map((entry) => (
-                    <article key={entry.teamId} data-testid={`leaderboard-row-${entry.teamId}`} className={`leaderboard-row ${entry.teamId === selectedTeamId ? "active" : ""}`}>
+                    <button
+                      key={entry.teamId}
+                      data-testid={`leaderboard-row-${entry.teamId}`}
+                      className={`leaderboard-row ${entry.teamId === selectedTeamId ? "active" : ""}`}
+                      type="button"
+                      onClick={() => setSelectedTeamId(entry.teamId)}
+                    >
                       <strong>#{entry.rank}</strong><span>{entry.teamName}</span><em>{entry.totalScore} pts</em>
-                    </article>
+                    </button>
                   ))}
                 </div>
                 {lastSubmission ? <div className="last-result"><span>최근 제출 #{lastSubmission.submissionId}</span><strong>{lastSubmission.result}</strong></div> : null}
@@ -1197,6 +1227,14 @@ export function App() {
                 <div className="feed-signal">
                   <strong>최근 브리핑</strong>
                   <span>{recentAnnouncements[0] ? recentAnnouncements[0].title : "아직 공지가 없습니다."}</span>
+                </div>
+                <div className="feed-ticker">
+                  {recentAnnouncements.map((announcement) => (
+                    <article key={`ticker-${announcement.id}`} className="feed-ticker-item">
+                      <strong>{announcement.title}</strong>
+                      <small>{new Date(announcement.createdAt).toLocaleString()}</small>
+                    </article>
+                  ))}
                 </div>
                 <div className="announcement-list">
                   {announcements.map((announcement) => (
