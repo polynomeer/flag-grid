@@ -16,6 +16,7 @@ Accepted
 - 커밋 시 `outbox_events`에 기록하고, 별도 worker가 `PENDING -> PROCESSING -> PUBLISHED`를 처리합니다.
 - 소비자는 `event_id` 기준 멱등 소비를 전제로 합니다.
 - 서버가 `Last-Event-ID` 이후 이력을 복구할 수 없으면 `resync-required` SSE 이벤트를 보내고 클라이언트가 전체 재동기화를 수행합니다.
+- 애플리케이션 내부에서는 대회별 in-memory broker를 두고, 커밋 완료 후 발행된 이벤트만 브로드캐스트합니다.
 
 ## Consequences
 ### Positive
@@ -29,3 +30,4 @@ Accepted
 ## Follow-up
 - Redis 장애 시 DB 중심 fallback 동작을 정의합니다.
 - Redis fan-out 경로를 추가해 다중 인스턴스 전파 비용을 낮춥니다.
+- 단일 인스턴스 live SSE는 in-memory broker를 사용하고, 다중 인스턴스 확장 시 같은 broker 인터페이스 뒤에 Redis 구현을 추가합니다.

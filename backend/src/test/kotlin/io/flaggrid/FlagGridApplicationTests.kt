@@ -1,5 +1,6 @@
 package io.flaggrid
 
+import io.flaggrid.integration.application.EventStreamService
 import io.flaggrid.integration.infrastructure.OutboxEventEntity
 import io.flaggrid.integration.infrastructure.OutboxEventRepository
 import org.hamcrest.Matchers.equalTo
@@ -18,6 +19,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPat
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.time.Instant
 import java.util.UUID
+import java.util.concurrent.CopyOnWriteArrayList
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -28,6 +30,9 @@ class FlagGridApplicationTests {
 
     @Autowired
     private lateinit var outboxEventRepository: OutboxEventRepository
+
+    @Autowired
+    private lateinit var eventStreamService: EventStreamService
 
     private fun login(username: String, password: String): MockHttpSession =
         mockMvc.perform(
@@ -1776,6 +1781,39 @@ class FlagGridApplicationTests {
                 check(!body.contains("event: competition.created"))
                 check(body.contains("event: score.adjusted"))
             }
+    }
+
+    @Test
+    fun `competition events are broadcast after transaction commit`() {
+        val adminSession = login("admin", "admin123!")
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"broker-ctf","title":"Broker CTF","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1].toLong()
+
+        val receivedEvents = CopyOnWriteArrayList<String>()
+        val subscription = eventStreamService.subscribe(competitionId) { event ->
+            receivedEvents += event.eventType
+        }
+
+        try {
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/transitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"targetStatus":"READY"}""")
+            ).andExpect(status().isOk)
+
+            check(receivedEvents.contains("competition.transitioned")) {
+                "expected broker to receive competition.transitioned after commit, but got $receivedEvents"
+            }
+        } finally {
+            subscription.close()
+        }
     }
 
     @Test

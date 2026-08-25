@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import io.flaggrid.integration.infrastructure.OutboxEventEntity
 import io.flaggrid.integration.infrastructure.OutboxEventRepository
 import org.springframework.stereotype.Service
+import org.springframework.transaction.support.TransactionSynchronization
+import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
 import java.time.temporal.ChronoUnit
@@ -13,6 +15,7 @@ import java.util.UUID
 class EventStreamService(
     private val outboxEventRepository: OutboxEventRepository,
     private val objectMapper: ObjectMapper,
+    private val competitionEventBroker: CompetitionEventBroker,
 ) {
     companion object {
         private const val PUBLISHED = "PUBLISHED"
@@ -26,7 +29,7 @@ class EventStreamService(
         eventType: String,
         payload: Map<String, Any?>,
     ) {
-        outboxEventRepository.save(
+        val savedEvent = outboxEventRepository.save(
             OutboxEventEntity(
                 eventId = UUID.randomUUID(),
                 competitionId = competitionId,
@@ -40,6 +43,18 @@ class EventStreamService(
                 createdAt = Instant.now(),
             )
         )
+
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(
+                object : TransactionSynchronization {
+                    override fun afterCommit() {
+                        publishAndBroadcast(competitionId, savedEvent.id)
+                    }
+                }
+            )
+        } else {
+            publishAndBroadcast(competitionId, savedEvent.id)
+        }
     }
 
     @Transactional
@@ -86,6 +101,19 @@ class EventStreamService(
         return events.joinToString(separator = "\n") { event -> event.toSseChunk() } + if (events.isNotEmpty()) "\n" else ""
     }
 
+    fun subscribe(
+        competitionId: Long,
+        listener: (CompetitionStreamEvent) -> Unit,
+    ): AutoCloseable = competitionEventBroker.subscribe(competitionId, listener)
+
+    private fun publishAndBroadcast(competitionId: Long, outboxId: Long?) {
+        publishAvailableEvents(competitionId)
+        if (outboxId == null) return
+        outboxEventRepository.findById(outboxId)
+            .filter { it.status == PUBLISHED }
+            .ifPresent { event -> competitionEventBroker.publish(event.toStreamEvent()) }
+    }
+
     private fun resyncRequiredChunk(lastEventId: Long, oldestPublishedId: Long): String =
         buildString {
             append("event: resync-required\n")
@@ -108,4 +136,12 @@ class EventStreamService(
             append("event: ").append(eventType).append('\n')
             append("data: ").append(payload).append('\n')
         }
+
+    private fun OutboxEventEntity.toStreamEvent(): CompetitionStreamEvent =
+        CompetitionStreamEvent(
+            outboxId = id ?: error("outbox id is required"),
+            competitionId = competitionId,
+            eventType = eventType,
+            payload = payload,
+        )
 }
