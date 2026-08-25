@@ -299,17 +299,17 @@ export function App() {
     { label: "Finish", value: formatDateTime(competition?.endsAt ?? null), tone: competition?.status === "FINISHED" ? "is-muted" : "" },
   ];
   const opsCapabilities = [
-    canOperateCompetition ? "Competition Control" : null,
-    canManageChallenges ? "Challenge Authoring" : null,
-    canAdjustScores ? "Score Adjustment" : null,
-    canReadAuditLogs ? "Audit Review" : null,
-    canUseImportExport ? "Import / Export" : null,
+    canOperateCompetition ? "대회 제어" : null,
+    canManageChallenges ? "문제 운영" : null,
+    canAdjustScores ? "점수 조정" : null,
+    canReadAuditLogs ? "감사 검토" : null,
+    canUseImportExport ? "가져오기 / 내보내기" : null,
   ].filter((value): value is string => value != null);
   const activityLogItems = [
-    lastEventLabel ? { label: "Live Feed", value: lastEventLabel } : null,
-    lastSubmission ? { label: "Submission", value: `${lastSubmission.result} · #${lastSubmission.submissionId}` } : null,
-    recentAnnouncements[0] ? { label: "Briefing", value: recentAnnouncements[0].title } : null,
-    selectedLeaderboardEntry ? { label: "Ranking", value: `${selectedLeaderboardEntry.rank}위 · ${selectedLeaderboardEntry.totalScore} pts` } : null,
+    lastEventLabel ? { label: "실시간 피드", value: lastEventLabel } : null,
+    lastSubmission ? { label: "제출", value: `${lastSubmission.result} · #${lastSubmission.submissionId}` } : null,
+    recentAnnouncements[0] ? { label: "브리핑", value: recentAnnouncements[0].title } : null,
+    selectedLeaderboardEntry ? { label: "순위", value: `${selectedLeaderboardEntry.rank}위 · ${selectedLeaderboardEntry.totalScore}점` } : null,
   ].filter((item): item is { label: string; value: string } => item != null);
   const parsedImportBundle = parseImportBundle(exportBundleText);
   const refreshTimerRef = useRef<number | null>(null);
@@ -1067,13 +1067,13 @@ export function App() {
             <div className="entry-hero">
               <article>
                 <span>세션</span>
-                <strong>{user?.username ?? "Guest"}</strong>
+                <strong>{user?.username ?? "게스트"}</strong>
                 <small>{user ? roleLabel(user.role) : "로그인 후 쓰기 가능"}</small>
               </article>
               <article>
-                <span>Live</span>
+                <span>실시간</span>
                 <strong>{eventStreamLabel(eventStreamState)}</strong>
-                <small>{selectedCompetitionId ? `Arena #${selectedCompetitionId}` : "대회 선택 대기"}</small>
+                <small>{selectedCompetitionId ? `전장 #${selectedCompetitionId}` : "대회 선택 대기"}</small>
               </article>
             </div>
             <form className="stack-form" onSubmit={handleLogin} data-testid="login-form">
@@ -1122,12 +1122,12 @@ export function App() {
               <article>
                 <span>현재 스쿼드</span>
                 <strong>{selectedTeam?.name ?? "미선택"}</strong>
-                <small>{selectedTeam ? `${selectedTeam.totalScore} pts` : "팀을 선택하거나 새로 생성하세요."}</small>
+                <small>{selectedTeam ? `${selectedTeam.totalScore}점` : "팀을 선택하거나 새로 생성하세요."}</small>
               </article>
               <article>
                 <span>진입 상태</span>
-                <strong>{user ? "Linked" : "Guest"}</strong>
-                <small>{selectedCompetitionId ? `Arena #${selectedCompetitionId}` : "대회 선택 필요"}</small>
+                <strong>{user ? "연결됨" : "게스트"}</strong>
+                <small>{selectedCompetitionId ? `전장 #${selectedCompetitionId}` : "대회 선택 필요"}</small>
               </article>
             </div>
             <form className="stack-form compact" onSubmit={handleCreateTeam} data-testid="team-create-form">
@@ -1141,7 +1141,7 @@ export function App() {
                 <button key={team.id} data-testid={`team-row-${team.id}`} className={`team-row ${team.id === selectedTeamId ? "active" : ""}`} type="button" onClick={() => setSelectedTeamId(team.id)}>
                   <div className="team-row-main">
                     <strong>{team.name}</strong>
-                    <span>{team.totalScore} pts</span>
+                    <span>{team.totalScore}점</span>
                   </div>
                   <div className="team-row-meta">
                     <small>{teamStatusLabel(team.status)}</small>
@@ -1160,7 +1160,7 @@ export function App() {
               {competition ? <span className={statusTone(competition.status)}>{competitionStatusLabel(competition.status)}</span> : null}
             </div>
             <div className="hero-banner">
-              <strong>{competition ? `${competition.slug} // ${competition.mode}` : "NO ARENA SELECTED"}</strong>
+              <strong>{competition ? `${competition.slug} // ${competition.mode}` : "선택된 전장 없음"}</strong>
               <span>
                 {selectedTeam
                   ? `${selectedTeam.name} 팀이 현재 전장에 연결되어 있습니다.`
@@ -1256,18 +1256,18 @@ export function App() {
                       <p>{challenge.category}</p>
                       <small className="challenge-state">{challengeStatusLabel(challenge.status)}</small>
                       <div className="challenge-card-tags">
-                        <span>{challenge.hints.length} hints</span>
-                        <span>{challenge.attachments.length} files</span>
+                        <span>힌트 {challenge.hints.length}개</span>
+                        <span>첨부 {challenge.attachments.length}개</span>
                       </div>
                     </div>
-                    <div className="challenge-meta"><span>{challenge.score} pts</span><em className={statusTone(challenge.status)}>{challengeStatusLabel(challenge.status)}</em></div>
+                    <div className="challenge-meta"><span>{challenge.score}점</span><em className={statusTone(challenge.status)}>{challengeStatusLabel(challenge.status)}</em></div>
                   </button>
                 ))}
               </div>
             </div>
 
             <div className="panel detail-panel">
-              <div className="panel-head"><h2>{selectedChallenge?.title ?? "문제를 선택하세요"}</h2>{selectedChallenge ? <span>{selectedChallenge.score} pts</span> : null}</div>
+              <div className="panel-head"><h2>{selectedChallenge?.title ?? "문제를 선택하세요"}</h2>{selectedChallenge ? <span>{selectedChallenge.score}점</span> : null}</div>
               {selectedChallenge ? (
                 <>
                   <div className="hero-statusbar detail-statusbar">
@@ -1286,7 +1286,7 @@ export function App() {
                     </article>
                     <article>
                       <span>전장 접근</span>
-                      <strong>{selectedTeam ? "Ready to attack" : "팀 필요"}</strong>
+                      <strong>{selectedTeam ? "공격 준비 완료" : "팀 필요"}</strong>
                     </article>
                   </div>
                   <div className="detail-flow">
@@ -1300,8 +1300,8 @@ export function App() {
                       </div>
                       <div className="detail-block submission-block">
                         <div className="detail-block-head">
-                          <h3>Submission Console</h3>
-                          <span>{selectedChallenge.score} pts</span>
+                          <h3>제출 콘솔</h3>
+                          <span>{selectedChallenge.score}점</span>
                         </div>
                         <form className="stack-form" onSubmit={handleSubmitFlag} data-testid="flag-submit-form">
                           <label><span>Flag 제출</span><input data-testid="flag-input" placeholder="FLAG{...}" value={flagInput} onChange={(e) => setFlagInput(e.target.value)} /></label>
@@ -1331,7 +1331,7 @@ export function App() {
                         {selectedChallenge.hints.length === 0 ? <p className="empty">등록된 힌트 없음</p> : null}
                         {selectedChallenge.hints.map((hint) => (
                           <article key={hint.id} className="hint-card">
-                            <div className="hint-head"><strong>{hint.title}</strong><span>{hint.cost} pts</span></div>
+                            <div className="hint-head"><strong>{hint.title}</strong><span>{hint.cost}점</span></div>
                             {hint.unlocked ? <p>{hint.bodyMarkdown}</p> : <button type="button" disabled={!selectedTeamId || busyAction === `hint-${hint.id}`} onClick={() => void handleUnlockHint(hint.id)}>{busyAction === `hint-${hint.id}` ? "열람 중..." : "힌트 열기"}</button>}
                           </article>
                         ))}
@@ -1349,7 +1349,7 @@ export function App() {
                               <strong>{attachment.fileName}</strong>
                               <span>{attachment.contentType}</span>
                               <code>{attachment.storageKey}</code>
-                              <small>{attachment.sizeBytes.toLocaleString()} bytes</small>
+                              <small>{attachment.sizeBytes.toLocaleString()} 바이트</small>
                               <button
                                 type="button"
                                 className="ghost-button"
@@ -1375,12 +1375,12 @@ export function App() {
                   <article>
                     <span>스쿼드</span>
                     <strong>{selectedTeam?.name ?? "미선택"}</strong>
-                    <small>{selectedTeam ? `${selectedTeam.competitionId} arena` : "팀을 선택해 전장에 참가하세요."}</small>
+                    <small>{selectedTeam ? `${selectedTeam.competitionId}번 전장` : "팀을 선택해 전장에 참가하세요."}</small>
                   </article>
                   <article>
                     <span>순위</span>
                     <strong>{selectedLeaderboardEntry ? `#${selectedLeaderboardEntry.rank}` : "-"}</strong>
-                    <small>{selectedLeaderboardEntry ? `${selectedLeaderboardEntry.totalScore} pts` : "리더보드 대기"}</small>
+                    <small>{selectedLeaderboardEntry ? `${selectedLeaderboardEntry.totalScore}점` : "리더보드 대기"}</small>
                   </article>
                   <article>
                     <span>점수 가시성</span>
@@ -1413,7 +1413,7 @@ export function App() {
                       >
                         <span>#{entry.rank}</span>
                         <strong>{entry.teamName}</strong>
-                        <small>{entry.totalScore} pts</small>
+                        <small>{entry.totalScore}점</small>
                       </button>
                     ))
                   ) : (
@@ -1429,7 +1429,7 @@ export function App() {
                       type="button"
                       onClick={() => setSelectedTeamId(entry.teamId)}
                     >
-                      <strong>#{entry.rank}</strong><span>{entry.teamName}</span><em>{entry.totalScore} pts</em>
+                      <strong>#{entry.rank}</strong><span>{entry.teamName}</span><em>{entry.totalScore}점</em>
                     </button>
                   ))}
                 </div>
@@ -1468,14 +1468,14 @@ export function App() {
           <aside className="admin-rail">
             <section className="panel ops-console-head">
               <p className="eyebrow">OPERATIONS</p>
-              <h2>Ops Console</h2>
+              <h2>운영 콘솔</h2>
               <p className="rail-note">
                 참가자 전장과 분리된 운영 전용 레일입니다. 현재 로그인한 역할이 허용한 제어 패널만 노출됩니다.
               </p>
               <div className="ops-summary-strip">
                 <article>
                   <span>현재 역할</span>
-                  <strong>{user?.role ?? "GUEST"}</strong>
+                  <strong>{roleLabel(user?.role) ?? "게스트"}</strong>
                 </article>
                 <article>
                   <span>현재 대회</span>
