@@ -25,12 +25,14 @@
 3. 포트 충돌 여부가 의심되면 `lsof -i :8080` 또는 `lsof -i :5173`로 확인합니다.
 4. 백엔드 단독 검증이 필요하면 `mvn -pl backend -Dmaven.repo.local=/Users/hammac/Projects/flag-grid/.m2/repository test`를 사용합니다.
 5. 프런트엔드 단독 검증이 필요하면 `cd frontend && npm run build`를 사용합니다.
+6. API 핵심 시나리오 smoke 검증이 필요하면 `./scripts/smoke_run.sh`를 사용합니다.
 
 ## 정상 기동 절차
 1. `./scripts/run_stack.sh up`을 실행합니다.
 2. 스크립트 출력에서 최종 프런트엔드/백엔드 포트를 확인합니다.
 3. 브라우저에서 프런트엔드 URL을 열고 로그인 화면이 노출되는지 확인합니다.
 4. 백엔드 헬스 확인이 필요하면 `/api/v1/health` 또는 현재 노출된 API 엔드포인트를 점검합니다.
+5. 기동 직후 핵심 기능 점검은 `./scripts/smoke_run.sh`로 수행합니다.
 
 ## 권장 검증 계정
 - 참가자: `player / player123!`

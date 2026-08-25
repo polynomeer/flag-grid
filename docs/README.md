@@ -23,3 +23,4 @@
 - 기본 포트는 프런트엔드 `5173`, 백엔드 `8080`이며 이미 점유 중이면 다음 빈 포트로 자동 변경됩니다.
 - 중지는 `./scripts/run_stack.sh down`, 로그 확인은 `./scripts/run_stack.sh logs`를 사용합니다.
 - 고정 포트를 강제하고 싶으면 `BACKEND_PORT=18080 FRONTEND_PORT=15173 ./scripts/run_stack.sh up`처럼 실행합니다.
+- 백엔드 핵심 흐름 smoke 검증은 `./scripts/smoke_run.sh`로 수행합니다.
