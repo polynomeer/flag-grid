@@ -1,6 +1,10 @@
 spring:
   application:
     name: flaggrid-api
+  data:
+    redis:
+      repositories:
+        enabled: false
   datasource:
     url: jdbc:h2:file:./backend-data/flaggrid;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
     driver-class-name: org.h2.Driver
@@ -29,3 +33,7 @@ flaggrid:
       bucket: flaggrid-attachments
       region: ap-northeast-2
       endpoint:
+  realtime:
+    redis:
+      enabled: false
+      channel-prefix: flaggrid:competition-events

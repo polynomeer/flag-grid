@@ -17,6 +17,7 @@ Accepted
 - 소비자는 `event_id` 기준 멱등 소비를 전제로 합니다.
 - 서버가 `Last-Event-ID` 이후 이력을 복구할 수 없으면 `resync-required` SSE 이벤트를 보내고 클라이언트가 전체 재동기화를 수행합니다.
 - 애플리케이션 내부에서는 대회별 in-memory broker를 두고, 커밋 완료 후 발행된 이벤트만 브로드캐스트합니다.
+- 다중 인스턴스 배포에서는 같은 broker 인터페이스 뒤에 선택형 Redis pub/sub fan-out 구현을 추가합니다.
 
 ## Consequences
 ### Positive
