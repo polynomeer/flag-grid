@@ -490,6 +490,23 @@ export function App() {
       tone: importTargetSlug.trim() && importTargetTitle.trim() ? "ops-check-ready" : "ops-check-watch",
     },
   ];
+  const auditSummaryCards = [
+    {
+      label: "최근 기록",
+      headline: auditLogs[0] ? auditLogs[0].action : "대기",
+      detail: auditLogs[0] ? `${auditLogs[0].actorUsername} · ${new Date(auditLogs[0].occurredAt).toLocaleString()}` : "감사 로그가 아직 없습니다.",
+    },
+    {
+      label: "기록 수",
+      headline: `${auditLogs.length}건`,
+      detail: auditLogs.length > 0 ? "현재 로드된 감사 로그 기준" : "운영 액션이 발생하면 누적됩니다.",
+    },
+    {
+      label: "주요 대상",
+      headline: auditLogs[0] ? auditLogs[0].targetType : "대기",
+      detail: auditLogs[0] ? `최근 대상 #${auditLogs[0].targetId}` : "아직 추적 대상이 없습니다.",
+    },
+  ];
   const refreshTimerRef = useRef<number | null>(null);
   const eventPulseTimerRef = useRef<number | null>(null);
 
@@ -2365,6 +2382,15 @@ export function App() {
                 {canReadAuditLogs ? (
                   <section className="panel ops-panel">
                     <div className="panel-head"><h2>감사 로그</h2></div>
+                    <div className="audit-summary-strip">
+                      {auditSummaryCards.map((item) => (
+                        <article key={item.label} className="audit-summary-card">
+                          <span>{item.label}</span>
+                          <strong>{item.headline}</strong>
+                          <small>{item.detail}</small>
+                        </article>
+                      ))}
+                    </div>
                     <div className="audit-list">
                       {auditLogs.map((log) => (
                         <article key={log.id} className="audit-card">

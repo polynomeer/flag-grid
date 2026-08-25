@@ -1667,6 +1667,41 @@ textarea:disabled {
   align-content: start;
 }
 
+.audit-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.audit-summary-card {
+  padding: 13px 14px;
+  border: 1px solid rgba(255, 91, 31, 0.18);
+  background: rgba(255, 255, 255, 0.03);
+  min-height: 108px;
+}
+
+.audit-summary-card span,
+.audit-summary-card small {
+  display: block;
+  color: #ffb6a7;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.74rem;
+}
+
+.audit-summary-card strong {
+  display: block;
+  margin: 8px 0 6px;
+  font-size: 1.02rem;
+  text-transform: uppercase;
+}
+
+.audit-summary-card small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
 .audit-list {
   gap: 12px;
 }
@@ -1927,6 +1962,7 @@ textarea:disabled {
   .chase-grid,
   .podium-strip,
   .feed-lanes,
+  .audit-summary-strip,
   .ops-action-queue,
   .ops-check-strip,
   .ops-form-sequence,
