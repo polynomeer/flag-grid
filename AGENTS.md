@@ -10,6 +10,7 @@
 - Prefer small, reversible changes over broad speculative edits.
 - Do not modify or rename the design document unless the user explicitly asks for it.
 - Keep generated noise out of git. Update ignore rules when new local artifacts appear.
+- When architecture, auth, storage, realtime, or operations policy materially changes, add or update an ADR in the same work unit.
 
 ## Commit Policy
 - Make commits by logical work unit, not by elapsed time.

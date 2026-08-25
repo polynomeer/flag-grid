@@ -6,8 +6,13 @@
 - `project-brief.md`: 제품 목표, 범위, 사용자, MVP 기준
 - `system-design.md`: 아키텍처, 도메인, 데이터, API, 보안, 운영 설계
 - `codex-work-plan.md`: Codex 기준 구현 순서, 산출물, 완료 조건
+- `adr/`: 핵심 아키텍처 및 운영 결정 기록
 
 ## 원본 문서
 - 원본 설계서는 워크스페이스 루트의 `FlagGrid_상세설계서.docx`입니다.
 - 별도 보관본은 `docs/archive/FlagGrid_상세설계서.original.docx`에 저장했습니다.
 - 보관용 DOCX와 분석 산출물은 Git 추적 대상에서 제외합니다.
+
+## ADR 운영 규칙
+- 구조, 인증, 저장소, 실시간, 운영 정책처럼 구현 경계에 영향을 주는 결정은 ADR로 남깁니다.
+- 앞으로도 이런 결정이 생기면 같은 작업 단위 안에서 ADR을 새로 추가하거나 기존 ADR을 갱신합니다.
