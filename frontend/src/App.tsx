@@ -239,6 +239,7 @@ export function App() {
   const [eventStreamState, setEventStreamState] = useState<EventStreamState>("idle");
   const [lastEventLabel, setLastEventLabel] = useState<string | null>(null);
   const [eventPulseTone, setEventPulseTone] = useState<EventPulseTone>("idle");
+  const [currentTime, setCurrentTime] = useState(() => Date.now());
 
   const [flagInput, setFlagInput] = useState("");
   const [lastSubmission, setLastSubmission] = useState<SubmissionResult | null>(null);
@@ -300,6 +301,7 @@ export function App() {
     { label: "Freeze", value: formatDateTime(competition?.freezesAt ?? null), tone: competition?.status === "FROZEN" ? "is-warning" : "" },
     { label: "Finish", value: formatDateTime(competition?.endsAt ?? null), tone: competition?.status === "FINISHED" ? "is-muted" : "" },
   ];
+  const competitionClock = buildCompetitionClock(competition, currentTime);
   const opsCapabilities = [
     canOperateCompetition ? "대회 제어" : null,
     canManageChallenges ? "문제 운영" : null,
@@ -319,6 +321,11 @@ export function App() {
 
   useEffect(() => {
     void bootstrap();
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setCurrentTime(Date.now()), 1000);
+    return () => window.clearInterval(timer);
   }, []);
 
   useEffect(() => {
@@ -1002,6 +1009,101 @@ export function App() {
     return value ? new Date(value).toLocaleString() : "없음";
   }
 
+  function formatDuration(ms: number) {
+    if (ms <= 0) return "00:00:00";
+    const totalSeconds = Math.floor(ms / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    return [hours, minutes, seconds].map((value) => String(value).padStart(2, "0")).join(":");
+  }
+
+  function parseTimestamp(value: string | null) {
+    if (value == null) return null;
+    const parsed = new Date(value).getTime();
+    return Number.isNaN(parsed) ? null : parsed;
+  }
+
+  function buildCompetitionClock(competition: Competition | null, now: number) {
+    if (competition == null) {
+      return {
+        headline: "전장 대기",
+        detail: "대회를 선택하면 경기 시계와 단계 전환이 활성화됩니다.",
+        nextLabel: "대회 선택 필요",
+        nextTime: "없음",
+        statusLabel: "대기",
+        phaseSummary: "선택된 전장이 없습니다.",
+        progressPercent: 0,
+        progressLabel: "진행률 0%",
+        tone: "clock-idle",
+      };
+    }
+
+    const startAt = parseTimestamp(competition.startsAt);
+    const freezeAt = parseTimestamp(competition.freezesAt);
+    const endAt = parseTimestamp(competition.endsAt);
+    const stagePoints = [startAt, freezeAt, endAt].filter((value): value is number => value != null);
+    const firstPoint = stagePoints[0] ?? now;
+    const lastPoint = stagePoints[stagePoints.length - 1] ?? now;
+    const overallWindow = Math.max(lastPoint - firstPoint, 1);
+    const elapsedWindow = Math.min(Math.max(now - firstPoint, 0), overallWindow);
+    const progressPercent = Math.round((elapsedWindow / overallWindow) * 100);
+
+    if (startAt != null && now < startAt) {
+      return {
+        headline: formatDuration(startAt - now),
+        detail: "시작 전 브리핑 구간입니다. 팀 편성, 공지, 초반 공략 분담을 마무리하세요.",
+        nextLabel: "Ready 오픈",
+        nextTime: formatDateTime(competition.startsAt),
+        statusLabel: competitionStatusLabel(competition.status),
+        phaseSummary: "전장 진입 대기",
+        progressPercent,
+        progressLabel: `시작까지 ${formatDuration(startAt - now)}`,
+        tone: "clock-ready",
+      };
+    }
+
+    if (freezeAt != null && now < freezeAt) {
+      return {
+        headline: formatDuration(freezeAt - now),
+        detail: "현재 점수가 실시간으로 반영되는 공개 득점 구간입니다.",
+        nextLabel: "Freeze 진입",
+        nextTime: formatDateTime(competition.freezesAt),
+        statusLabel: competitionStatusLabel(competition.status),
+        phaseSummary: "공개 득점 구간",
+        progressPercent,
+        progressLabel: `전체 진행 ${progressPercent}%`,
+        tone: "clock-live",
+      };
+    }
+
+    if (endAt != null && now < endAt) {
+      return {
+        headline: formatDuration(endAt - now),
+        detail: "현재는 동결 구간입니다. 참가자 리더보드는 숨겨진 점수를 반영하지 않습니다.",
+        nextLabel: "Finish",
+        nextTime: formatDateTime(competition.endsAt),
+        statusLabel: competitionStatusLabel(competition.status),
+        phaseSummary: "점수 동결 구간",
+        progressPercent,
+        progressLabel: `종료까지 ${formatDuration(endAt - now)}`,
+        tone: "clock-freeze",
+      };
+    }
+
+    return {
+      headline: "00:00:00",
+      detail: "경기가 종료되었습니다. 운영 기록과 최종 순위를 검토할 수 있습니다.",
+      nextLabel: "경기 종료",
+      nextTime: formatDateTime(competition.endsAt),
+      statusLabel: competitionStatusLabel(competition.status),
+      phaseSummary: "아카이브 단계",
+      progressPercent: 100,
+      progressLabel: "전체 진행 100%",
+      tone: "clock-finished",
+    };
+  }
+
   function eventPulseToneForType(eventType: string): EventPulseTone {
     switch (eventType as CompetitionEventType) {
       case "announcement.created":
@@ -1214,6 +1316,29 @@ export function App() {
                   ? `${selectedTeam.name} 팀이 현재 전장에 연결되어 있습니다.`
                   : "참가 팀을 선택하거나 새로 생성해 전장에 입장하세요."}
               </span>
+            </div>
+            <div className="arena-clock-grid">
+              <article className={`arena-clock-card ${competitionClock.tone}`}>
+                <span>경기 시계</span>
+                <strong>{competitionClock.headline}</strong>
+                <small>{competitionClock.detail}</small>
+                <div className="arena-progress">
+                  <div className="arena-progress-bar">
+                    <div className="arena-progress-fill" style={{ width: `${competitionClock.progressPercent}%` }} />
+                  </div>
+                  <em>{competitionClock.progressLabel}</em>
+                </div>
+              </article>
+              <article className="arena-phase-card">
+                <span>다음 전환</span>
+                <strong>{competitionClock.nextLabel}</strong>
+                <small>{competitionClock.nextTime}</small>
+              </article>
+              <article className="arena-phase-card">
+                <span>전장 상태</span>
+                <strong>{competitionClock.statusLabel}</strong>
+                <small>{competitionClock.phaseSummary}</small>
+              </article>
             </div>
             <div className="hero-metrics">
               <article><span>모드</span><strong>{competition?.mode ?? "-"}</strong></article>
