@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
+import jakarta.persistence.Lob
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
 import java.time.Instant
@@ -23,6 +24,7 @@ class AnnouncementEntity(
     var competition: CompetitionEntity? = null,
     @Column(nullable = false, length = 200)
     var title: String = "",
+    @Lob
     @Column(nullable = false)
     var bodyMarkdown: String = "",
     @Column(nullable = false, length = 100)
