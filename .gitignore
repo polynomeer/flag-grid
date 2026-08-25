@@ -1,6 +1,7 @@
 .DS_Store
 docs/analysis/
 docs/archive/*.docx
+FlagGrid_상세설계서.docx
 backend/target/
 frontend/node_modules/
 frontend/dist/
