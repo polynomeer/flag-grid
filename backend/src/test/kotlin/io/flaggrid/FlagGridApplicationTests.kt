@@ -811,6 +811,64 @@ class FlagGridApplicationTests {
         )
             .andExpect(status().isConflict)
             .andExpect(jsonPath("$.code", equalTo("CHALLENGE-003")))
+
+        mockMvc.perform(
+            patch("/api/v1/competitions/$competitionId/challenges/$challengeId")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"slug":"stable","title":"Stable 2","category":"reversing","bodyMarkdown":"new body","score":30,"flag":"FLAG{changed}","hints":[{"title":"hint","bodyMarkdown":"hint body","cost":10}]}""")
+        )
+            .andExpect(status().isConflict)
+            .andExpect(jsonPath("$.code", equalTo("CHALLENGE-003")))
+
+        mockMvc.perform(
+            patch("/api/v1/competitions/$competitionId/challenges/$challengeId")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"slug":"stable","title":"Stable 2","category":"reversing","bodyMarkdown":"new body","score":30,"flag":"FLAG{stable}","hints":[{"title":"hint changed","bodyMarkdown":"hint body","cost":10}]}""")
+        )
+            .andExpect(status().isConflict)
+            .andExpect(jsonPath("$.code", equalTo("CHALLENGE-003")))
+    }
+
+    @Test
+    fun `challenge publish is rejected when attachment content is missing`() {
+        val adminSession = login("admin", "admin123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"publish-guard","title":"Publish Guard","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val challengeId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"attachment-guard","title":"Attachment Guard","category":"misc","bodyMarkdown":"body","score":10,"flag":"FLAG{guard}"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$challengeId/attachments")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"fileName":"guide.pdf","storageKey":"attachments/$challengeId/guide.pdf","contentType":"application/pdf","sizeBytes":128}""")
+        )
+            .andExpect(status().isOk)
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$challengeId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"OPEN"}""")
+        )
+            .andExpect(status().isConflict)
+            .andExpect(jsonPath("$.code", equalTo("CHALLENGE-005")))
     }
 
     @Test

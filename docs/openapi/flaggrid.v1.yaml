@@ -520,6 +520,9 @@ paths:
     post:
       tags: [challenges]
       operationId: transitionChallenge
+      description: |
+        `DRAFT -> OPEN` 전이 시 서버는 공개 준비 상태를 검증합니다.
+        업로드되지 않은 첨부 메타데이터가 남아 있으면 `409 Conflict`로 거부됩니다.
       parameters:
         - $ref: "#/components/parameters/CompetitionId"
         - $ref: "#/components/parameters/ChallengeId"

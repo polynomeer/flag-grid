@@ -320,6 +320,9 @@ class ChallengeService(
                 message = "Challenge $challengeId cannot transition from $previousStatus to $targetStatus",
             )
         }
+        if (previousStatus == ChallengeStatus.DRAFT && targetStatus == ChallengeStatus.OPEN) {
+            enforcePublishReadiness(challenge)
+        }
 
         challenge.status = targetStatus
         auditService.record(
@@ -482,14 +485,46 @@ class ChallengeService(
         if (challenge.status == ChallengeStatus.DRAFT) {
             return
         }
-        if (request.flag.isBlank()) {
-            return
-        }
-        if (challenge.slug != request.slug || challenge.score != request.score) {
+        val existingHints = hintRepository.findAllByChallengeIdOrderByDisplayOrderAscIdAsc(
+            challenge.id ?: error("challenge id is required")
+        )
+        val immutableFieldsChanged = challenge.slug != request.slug ||
+            challenge.score != request.score ||
+            challenge.flagSecret != request.flag ||
+            existingHints.size != request.hints.size ||
+            existingHints.zip(request.hints).any { (existingHint, requestedHint) ->
+                existingHint.title != requestedHint.title ||
+                    existingHint.bodyMarkdown != requestedHint.bodyMarkdown ||
+                    existingHint.cost != requestedHint.cost
+            }
+        if (immutableFieldsChanged) {
             throw ConflictException(
                 code = "CHALLENGE-003",
                 title = "Immutable fields after publish",
-                message = "Challenge ${challenge.id} cannot modify slug or score after publish",
+                message = "Challenge ${challenge.id} can only modify title, category, and body after publish",
+            )
+        }
+    }
+
+    private fun enforcePublishReadiness(challenge: ChallengeEntity) {
+        val challengeId = challenge.id ?: error("challenge id is required")
+        if (challenge.slug.isBlank() || challenge.title.isBlank() || challenge.category.isBlank() || challenge.bodyMarkdown.isBlank() || challenge.flagSecret.isBlank()) {
+            throw ConflictException(
+                code = "CHALLENGE-005",
+                title = "Challenge is not ready to publish",
+                message = "Challenge $challengeId is missing required content for publish",
+            )
+        }
+        val attachments = attachmentRepository.findAllByChallengeIdOrderByIdAsc(challengeId)
+        val missingContentAttachment = attachments.firstOrNull { attachment ->
+            val attachmentId = attachment.id ?: error("attachment id is required")
+            !attachmentStorage.hasAttachmentContent(attachmentId)
+        }
+        if (missingContentAttachment != null) {
+            throw ConflictException(
+                code = "CHALLENGE-005",
+                title = "Challenge is not ready to publish",
+                message = "Challenge $challengeId has attachment metadata without uploaded content",
             )
         }
     }
