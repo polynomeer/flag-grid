@@ -275,6 +275,11 @@ export function App() {
   const isDraftChallenge = selectedChallenge?.status === "DRAFT";
   const selectedTeam = teams.find((team) => team.id === selectedTeamId) ?? null;
   const selectedLeaderboardEntry = leaderboard.find((entry) => entry.teamId === selectedTeamId) ?? null;
+  const leaderEntry = leaderboard[0] ?? null;
+  const leadingGap = selectedLeaderboardEntry && leaderEntry ? leaderEntry.totalScore - selectedLeaderboardEntry.totalScore : null;
+  const teamLeaderboardIndex = selectedLeaderboardEntry ? leaderboard.findIndex((entry) => entry.teamId === selectedLeaderboardEntry.teamId) : -1;
+  const teamAheadEntry = teamLeaderboardIndex > 0 ? leaderboard[teamLeaderboardIndex - 1] : null;
+  const teamBehindEntry = teamLeaderboardIndex >= 0 && teamLeaderboardIndex < leaderboard.length - 1 ? leaderboard[teamLeaderboardIndex + 1] : null;
   const openChallengeCount = challenges.filter((challenge) => challenge.status === "OPEN").length;
   const draftChallengeCount = challenges.filter((challenge) => challenge.status === "DRAFT").length;
   const closedChallengeCount = challenges.filter((challenge) => challenge.status === "CLOSED").length;
@@ -1559,6 +1564,41 @@ export function App() {
                     <span>점수 가시성</span>
                     <strong>{scoreVisibilityLabel(selectedTeam?.scoreVisibility)}</strong>
                     <small>{teamStatusLabel(selectedTeam?.status)}</small>
+                  </article>
+                </div>
+                <div className="chase-grid">
+                  <article className="chase-card">
+                    <span>선두 격차</span>
+                    <strong>{leadingGap == null ? "-" : `${leadingGap}점`}</strong>
+                    <small>
+                      {selectedLeaderboardEntry == null
+                        ? "팀을 선택하면 현재 선두와의 점수 차를 계산합니다."
+                        : selectedLeaderboardEntry.rank === 1
+                          ? "현재 선두입니다. 방어 문제와 운영 이벤트를 주시하세요."
+                          : `${leaderEntry?.teamName ?? "선두 팀"} 추격 중`}
+                    </small>
+                  </article>
+                  <article className="chase-card">
+                    <span>다음 추격</span>
+                    <strong>{teamAheadEntry ? `${teamAheadEntry.teamName} · ${teamAheadEntry.totalScore}점` : "없음"}</strong>
+                    <small>
+                      {selectedLeaderboardEntry == null
+                        ? "리더보드 팀을 선택하면 다음 추격 대상을 표시합니다."
+                        : teamAheadEntry
+                          ? `${teamAheadEntry.totalScore - selectedLeaderboardEntry.totalScore}점 차이`
+                          : "더 앞선 팀이 없습니다."}
+                    </small>
+                  </article>
+                  <article className="chase-card">
+                    <span>후방 간격</span>
+                    <strong>{teamBehindEntry && selectedLeaderboardEntry ? `${selectedLeaderboardEntry.totalScore - teamBehindEntry.totalScore}점` : "-"}</strong>
+                    <small>
+                      {selectedLeaderboardEntry == null
+                        ? "선택 팀 기준 방어 여유를 표시합니다."
+                        : teamBehindEntry
+                          ? `${teamBehindEntry.teamName}가 바로 뒤에 있습니다.`
+                          : "후방 경쟁 팀이 없습니다."}
+                    </small>
                   </article>
                 </div>
                 <div className="activity-log">
