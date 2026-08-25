@@ -27,7 +27,7 @@ data class UpdateChallengeRequest(
     @field:NotBlank val category: String,
     @field:NotBlank val bodyMarkdown: String,
     @field:Min(1) val score: Int,
-    @field:NotBlank val flag: String,
+    val flag: String = "",
     val hints: List<CreateHintRequest> = emptyList(),
 )
 

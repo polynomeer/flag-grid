@@ -483,6 +483,13 @@ class ChallengeService(
 
     private fun enforceUpdatePolicy(challenge: ChallengeEntity, request: UpdateChallengeRequest) {
         if (challenge.status == ChallengeStatus.DRAFT) {
+            if (request.flag.isBlank()) {
+                throw BadRequestException(
+                    code = "CHALLENGE-400",
+                    title = "Flag is required",
+                    message = "Challenge ${challenge.id} requires a flag while draft",
+                )
+            }
             return
         }
         val existingHints = hintRepository.findAllByChallengeIdOrderByDisplayOrderAscIdAsc(
@@ -490,7 +497,7 @@ class ChallengeService(
         )
         val immutableFieldsChanged = challenge.slug != request.slug ||
             challenge.score != request.score ||
-            challenge.flagSecret != request.flag ||
+            (request.flag.isNotBlank() && challenge.flagSecret != request.flag) ||
             existingHints.size != request.hints.size ||
             existingHints.zip(request.hints).any { (existingHint, requestedHint) ->
                 existingHint.title != requestedHint.title ||

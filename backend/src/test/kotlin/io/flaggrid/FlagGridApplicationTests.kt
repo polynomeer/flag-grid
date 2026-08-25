@@ -795,7 +795,7 @@ class FlagGridApplicationTests {
             patch("/api/v1/competitions/$competitionId/challenges/$challengeId")
                 .session(adminSession)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"slug":"stable","title":"Stable 2","category":"reversing","bodyMarkdown":"new body","score":30,"flag":"FLAG{stable}","hints":[{"title":"hint","bodyMarkdown":"hint body","cost":10}]}""")
+                .content("""{"slug":"stable","title":"Stable 2","category":"reversing","bodyMarkdown":"new body","score":30,"flag":"","hints":[{"title":"hint","bodyMarkdown":"hint body","cost":10}]}""")
         )
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.title", equalTo("Stable 2")))
