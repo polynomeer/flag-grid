@@ -214,6 +214,7 @@ export function App() {
 
   const isAdmin = user?.role === "ADMIN";
   const selectedChallenge = challenges.find((item) => item.id === selectedChallengeId) ?? challenges[0] ?? null;
+  const isDraftChallenge = selectedChallenge?.status === "DRAFT";
   const selectedTeam = teams.find((team) => team.id === selectedTeamId) ?? null;
   const parsedImportBundle = parseImportBundle(exportBundleText);
   const refreshTimerRef = useRef<number | null>(null);
@@ -1039,27 +1040,32 @@ export function App() {
             <section className="panel">
               <div className="panel-head"><h2>문제 운영</h2></div>
               <form className="stack-form compact" onSubmit={handleChallengeUpdate}>
-                <label><span>Slug</span><input value={challengeForm.slug} onChange={(e) => setChallengeForm((c) => ({ ...c, slug: e.target.value }))} /></label>
+                <label><span>Slug</span><input disabled={!isDraftChallenge} value={challengeForm.slug} onChange={(e) => setChallengeForm((c) => ({ ...c, slug: e.target.value }))} /></label>
                 <label><span>제목</span><input value={challengeForm.title} onChange={(e) => setChallengeForm((c) => ({ ...c, title: e.target.value }))} /></label>
                 <label><span>카테고리</span><input value={challengeForm.category} onChange={(e) => setChallengeForm((c) => ({ ...c, category: e.target.value }))} /></label>
                 <label><span>본문</span><textarea value={challengeForm.bodyMarkdown} onChange={(e) => setChallengeForm((c) => ({ ...c, bodyMarkdown: e.target.value }))} /></label>
-                <label><span>점수</span><input value={challengeForm.score} onChange={(e) => setChallengeForm((c) => ({ ...c, score: e.target.value }))} /></label>
-                <label><span>Flag</span><input placeholder={selectedChallenge?.status === "DRAFT" ? "FLAG{...}" : "공개 후 변경 불가"} value={challengeForm.flag} onChange={(e) => setChallengeForm((c) => ({ ...c, flag: e.target.value }))} /></label>
+                <label><span>점수</span><input disabled={!isDraftChallenge} value={challengeForm.score} onChange={(e) => setChallengeForm((c) => ({ ...c, score: e.target.value }))} /></label>
+                <label><span>Flag</span><input disabled={!isDraftChallenge} placeholder={isDraftChallenge ? "FLAG{...}" : "공개 후 변경 불가"} value={challengeForm.flag} onChange={(e) => setChallengeForm((c) => ({ ...c, flag: e.target.value }))} /></label>
                 <div className="hint-editor">
                   <div className="inline-actions">
                     <span>힌트</span>
-                    <button type="button" className="ghost-button" onClick={addHintDraft}>힌트 추가</button>
+                    <button type="button" className="ghost-button" disabled={!isDraftChallenge} onClick={addHintDraft}>힌트 추가</button>
                   </div>
                   {challengeForm.hints.length === 0 ? <p className="empty">등록된 힌트가 없습니다.</p> : null}
                   {challengeForm.hints.map((hint, index) => (
                     <article key={`update-hint-${index}`} className="hint-draft-card">
-                      <label><span>힌트 제목</span><input value={hint.title} onChange={(e) => updateHintDraft(index, "title", e.target.value)} /></label>
-                      <label><span>힌트 본문</span><textarea value={hint.bodyMarkdown} onChange={(e) => updateHintDraft(index, "bodyMarkdown", e.target.value)} /></label>
-                      <label><span>비용</span><input value={hint.cost} onChange={(e) => updateHintDraft(index, "cost", e.target.value)} /></label>
-                      <button type="button" className="ghost-button danger-button" onClick={() => removeHintDraft(index)}>힌트 제거</button>
+                      <label><span>힌트 제목</span><input disabled={!isDraftChallenge} value={hint.title} onChange={(e) => updateHintDraft(index, "title", e.target.value)} /></label>
+                      <label><span>힌트 본문</span><textarea disabled={!isDraftChallenge} value={hint.bodyMarkdown} onChange={(e) => updateHintDraft(index, "bodyMarkdown", e.target.value)} /></label>
+                      <label><span>비용</span><input disabled={!isDraftChallenge} value={hint.cost} onChange={(e) => updateHintDraft(index, "cost", e.target.value)} /></label>
+                      <button type="button" className="ghost-button danger-button" disabled={!isDraftChallenge} onClick={() => removeHintDraft(index)}>힌트 제거</button>
                     </article>
                   ))}
                 </div>
+                <p className="form-note">
+                  {isDraftChallenge
+                    ? "초안 상태에서는 slug, 점수, flag, 힌트까지 함께 편집할 수 있습니다."
+                    : "공개 이후에는 제목, 카테고리, 본문만 수정할 수 있습니다."}
+                </p>
                 <button type="submit" disabled={!selectedChallenge || busyAction === "challenge-update"}>문제 수정</button>
               </form>
               <form className="stack-form compact form-spacer" onSubmit={handleChallengeTransition}>
