@@ -1607,6 +1607,18 @@ export function App() {
                 {canOperateCompetition ? (
                   <section className="panel ops-panel">
                     <div className="panel-head"><h2>대회 제어</h2></div>
+                    <div className="ops-form-sequence">
+                      <article className="ops-sequence-card">
+                        <span>1단계</span>
+                        <strong>목표 상태 선택</strong>
+                        <small>준비 완료에서 진행, 동결, 종료까지 운영 타이밍에 맞춰 전이합니다.</small>
+                      </article>
+                      <article className="ops-sequence-card">
+                        <span>2단계</span>
+                        <strong>즉시 반영</strong>
+                        <small>상태 전이 후 참가자 전장과 운영 개요가 같은 기준으로 다시 동기화됩니다.</small>
+                      </article>
+                    </div>
                     <form className="stack-form compact" onSubmit={handleCompetitionTransition}>
                       <label>
                         <span>다음 상태</span>
@@ -1617,6 +1629,7 @@ export function App() {
                           <option value="FINISHED">종료됨</option>
                         </select>
                       </label>
+                      <p className="form-note">운영 순서 예시: 준비 완료 → 진행 중 → 동결 중 → 종료됨</p>
                       <button type="submit" disabled={!selectedCompetitionId || busyAction === "competition-transition"}>대회 상태 변경</button>
                     </form>
                   </section>
@@ -1629,6 +1642,18 @@ export function App() {
                 <div className="ops-section-label">문제 운영 베이</div>
                 <section className="panel ops-panel">
                   <div className="panel-head"><h2>문제 생성</h2></div>
+                  <div className="ops-form-sequence">
+                    <article className="ops-sequence-card">
+                      <span>1단계</span>
+                      <strong>기본 정보 입력</strong>
+                      <small>식별자, 제목, 카테고리, 본문과 점수를 먼저 확정합니다.</small>
+                    </article>
+                    <article className="ops-sequence-card">
+                      <span>2단계</span>
+                      <strong>힌트와 Flag 설정</strong>
+                      <small>문제 공개 전에 Flag와 힌트 비용까지 한 번에 마무리합니다.</small>
+                    </article>
+                  </div>
                   <form className="stack-form compact" onSubmit={handleChallengeCreate}>
                     <label><span>식별자</span><input value={challengeForm.slug} onChange={(e) => setChallengeForm((c) => ({ ...c, slug: e.target.value }))} /></label>
                     <label><span>제목</span><input value={challengeForm.title} onChange={(e) => setChallengeForm((c) => ({ ...c, title: e.target.value }))} /></label>
@@ -1657,6 +1682,18 @@ export function App() {
 
                 <section className="panel ops-panel">
                   <div className="panel-head"><h2>문제 운영</h2></div>
+                  <div className="ops-form-sequence">
+                    <article className="ops-sequence-card">
+                      <span>편집</span>
+                      <strong>초안 우선 수정</strong>
+                      <small>초안에서는 식별자, 점수, Flag, 힌트까지 모두 조정할 수 있습니다.</small>
+                    </article>
+                    <article className="ops-sequence-card">
+                      <span>공개 후</span>
+                      <strong>본문 중심 보정</strong>
+                      <small>공개 이후에는 제목, 카테고리, 본문만 수정해 참가자 경험을 안정적으로 유지합니다.</small>
+                    </article>
+                  </div>
                   <form className="stack-form compact" onSubmit={handleChallengeUpdate}>
                     <label><span>식별자</span><input disabled={!isDraftChallenge} value={challengeForm.slug} onChange={(e) => setChallengeForm((c) => ({ ...c, slug: e.target.value }))} /></label>
                     <label><span>제목</span><input value={challengeForm.title} onChange={(e) => setChallengeForm((c) => ({ ...c, title: e.target.value }))} /></label>
@@ -1694,6 +1731,7 @@ export function App() {
                         <option value="CLOSED">종료</option>
                       </select>
                     </label>
+                    <p className="form-note">문제 상태 변경은 현재 선택된 문제 하나에만 적용됩니다.</p>
                     <button type="submit" disabled={!selectedChallenge || busyAction === "challenge-transition"}>문제 상태 변경</button>
                   </form>
                   <form className="stack-form compact form-spacer" onSubmit={handleAttachmentCreate}>
@@ -1713,6 +1751,7 @@ export function App() {
                         onChange={(e) => setAttachmentFile(e.target.files?.[0] ?? null)}
                       />
                     </label>
+                    <p className="form-note">실제 파일 업로드는 초안 문제에서만 허용합니다.</p>
                     <button type="submit" disabled={!selectedChallenge || selectedChallenge.status !== "DRAFT" || !attachmentFile || busyAction === "attachment-upload"}>
                       {busyAction === "attachment-upload" ? "업로드 중..." : "업로드 세션으로 첨부 등록"}
                     </button>
