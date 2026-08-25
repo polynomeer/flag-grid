@@ -174,6 +174,7 @@ type CompetitionEventType =
   | "submission.correct";
 type EventPulseTone = "idle" | "announcement" | "score" | "system";
 type OpsNoticeTone = "success" | "error";
+type LiveEventEntry = { label: string; tone: EventPulseTone; receivedAt: number };
 
 const teamStorageKey = (competitionId: number) => `flaggrid.team.${competitionId}`;
 const competitionEventTypes: CompetitionEventType[] = [
@@ -239,6 +240,7 @@ export function App() {
   const [eventStreamState, setEventStreamState] = useState<EventStreamState>("idle");
   const [lastEventLabel, setLastEventLabel] = useState<string | null>(null);
   const [eventPulseTone, setEventPulseTone] = useState<EventPulseTone>("idle");
+  const [liveEvents, setLiveEvents] = useState<LiveEventEntry[]>([]);
   const [currentTime, setCurrentTime] = useState(() => Date.now());
 
   const [flagInput, setFlagInput] = useState("");
@@ -407,6 +409,7 @@ export function App() {
       setEventStreamState("idle");
       setLastEventLabel(null);
       setEventPulseTone("idle");
+      setLiveEvents([]);
       return;
     }
 
@@ -438,16 +441,22 @@ export function App() {
 
     const handleCompetitionEvent = (event: Event) => {
       const message = event as MessageEvent<string>;
+      const tone = eventPulseToneForType(message.type);
+      const label = describeCompetitionEvent(message.type, message.data);
       setEventStreamState("live");
-      setLastEventLabel(describeCompetitionEvent(message.type, message.data));
-      triggerEventPulse(eventPulseToneForType(message.type));
+      setLastEventLabel(label);
+      setLiveEvents((current) => [{ label, tone, receivedAt: Date.now() }, ...current].slice(0, 5));
+      triggerEventPulse(tone);
       scheduleRefresh();
     };
 
     const handleResyncRequired = () => {
+      const label = "이벤트 이력 공백이 감지되어 작업공간을 전체 동기화합니다.";
+      const tone: EventPulseTone = "system";
       setEventStreamState("retrying");
-      setLastEventLabel("이벤트 이력 공백이 감지되어 작업공간을 전체 동기화합니다.");
-      triggerEventPulse("system");
+      setLastEventLabel(label);
+      setLiveEvents((current) => [{ label, tone, receivedAt: Date.now() }, ...current].slice(0, 5));
+      triggerEventPulse(tone);
       scheduleRefresh();
     };
 
@@ -1708,6 +1717,12 @@ export function App() {
                   <span>{recentAnnouncements[0] ? recentAnnouncements[0].title : "아직 공지가 없습니다."}</span>
                 </div>
                 <div className="feed-ticker">
+                  {liveEvents.map((event, index) => (
+                    <article key={`live-event-${event.receivedAt}-${index}`} className={`feed-ticker-item feed-ticker-item-${event.tone}`}>
+                      <strong>{event.label}</strong>
+                      <small>{new Date(event.receivedAt).toLocaleTimeString()}</small>
+                    </article>
+                  ))}
                   {recentAnnouncements.map((announcement) => (
                     <article key={`ticker-${announcement.id}`} className="feed-ticker-item">
                       <strong>{announcement.title}</strong>

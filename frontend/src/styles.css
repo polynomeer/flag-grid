@@ -1472,6 +1472,20 @@ textarea:disabled {
   background: rgba(255, 255, 255, 0.02);
 }
 
+.feed-ticker-item-announcement {
+  border-left-color: rgba(255, 91, 31, 0.28);
+}
+
+.feed-ticker-item-score {
+  border-left-color: rgba(89, 240, 194, 0.38);
+  background: rgba(89, 240, 194, 0.04);
+}
+
+.feed-ticker-item-system {
+  border-left-color: rgba(115, 161, 204, 0.34);
+  background: rgba(115, 161, 204, 0.05);
+}
+
 .feed-ticker-item strong,
 .feed-ticker-item small {
   display: block;
