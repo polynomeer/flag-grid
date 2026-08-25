@@ -1094,44 +1094,58 @@ export function App() {
 
         {hasStaffWorkspace ? (
           <aside className="admin-rail">
-            {canViewOperationsOverview && competitionOverview ? (
-              <section className="panel">
-                <div className="panel-head"><h2>운영 개요</h2><span>{competitionOverview.competition.status}</span></div>
-                <div className="subgrid compact-stats">
-                  <article><span>팀</span><strong>{competitionOverview.teams.total}</strong><small>활성 {competitionOverview.teams.active} / 비활성 {competitionOverview.teams.disabled}</small></article>
-                  <article><span>문제</span><strong>{competitionOverview.challenges.total}</strong><small>DRAFT {competitionOverview.challenges.draft} · OPEN {competitionOverview.challenges.open} · CLOSED {competitionOverview.challenges.closed}</small></article>
-                  <article><span>첨부</span><strong>{competitionOverview.attachments.total}</strong><small>업로드 {competitionOverview.attachments.uploaded} · 대기 {competitionOverview.attachments.pending}</small></article>
-                  <article><span>제출</span><strong>{competitionOverview.activity.submissions}</strong><small>정답 {competitionOverview.activity.correctSubmissions} · 오답 {competitionOverview.activity.incorrectSubmissions}</small></article>
-                </div>
-                <div className="stack-form compact form-spacer">
-                  <p className="form-note">최상위 팀: {competitionOverview.teams.topTeam ? `${competitionOverview.teams.topTeam.name} (${competitionOverview.teams.topTeam.totalScore}점)` : "없음"}</p>
-                  <p className="form-note">최근 제출: {formatDateTime(competitionOverview.activity.lastSubmissionAt)}</p>
-                  <p className="form-note">최근 공지: {formatDateTime(competitionOverview.activity.lastAnnouncementAt)}</p>
-                  <p className="form-note">최근 점수 이벤트: {formatDateTime(competitionOverview.activity.lastScoreEventAt)}</p>
-                </div>
-              </section>
-            ) : null}
-            {canOperateCompetition ? (
-              <section className="panel">
-                <div className="panel-head"><h2>대회 제어</h2></div>
-                <form className="stack-form compact" onSubmit={handleCompetitionTransition}>
-                  <label>
-                    <span>다음 상태</span>
-                    <select value={competitionTargetStatus} onChange={(e) => setCompetitionTargetStatus(e.target.value)}>
-                      <option value="READY">READY</option>
-                      <option value="RUNNING">RUNNING</option>
-                      <option value="FROZEN">FROZEN</option>
-                      <option value="FINISHED">FINISHED</option>
-                    </select>
-                  </label>
-                  <button type="submit" disabled={!selectedCompetitionId || busyAction === "competition-transition"}>대회 상태 변경</button>
-                </form>
+            <section className="panel ops-console-head">
+              <p className="eyebrow">OPERATIONS</p>
+              <h2>Ops Console</h2>
+              <p className="rail-note">
+                참가자 전장과 분리된 운영 전용 레일입니다. 현재 로그인한 역할이 허용한 제어 패널만 노출됩니다.
+              </p>
+            </section>
+
+            {(canViewOperationsOverview || canOperateCompetition) ? (
+              <section className="ops-cluster">
+                <div className="ops-section-label">Arena Control</div>
+                {canViewOperationsOverview && competitionOverview ? (
+                  <section className="panel ops-panel">
+                    <div className="panel-head"><h2>운영 개요</h2><span>{competitionOverview.competition.status}</span></div>
+                    <div className="subgrid compact-stats">
+                      <article><span>팀</span><strong>{competitionOverview.teams.total}</strong><small>활성 {competitionOverview.teams.active} / 비활성 {competitionOverview.teams.disabled}</small></article>
+                      <article><span>문제</span><strong>{competitionOverview.challenges.total}</strong><small>DRAFT {competitionOverview.challenges.draft} · OPEN {competitionOverview.challenges.open} · CLOSED {competitionOverview.challenges.closed}</small></article>
+                      <article><span>첨부</span><strong>{competitionOverview.attachments.total}</strong><small>업로드 {competitionOverview.attachments.uploaded} · 대기 {competitionOverview.attachments.pending}</small></article>
+                      <article><span>제출</span><strong>{competitionOverview.activity.submissions}</strong><small>정답 {competitionOverview.activity.correctSubmissions} · 오답 {competitionOverview.activity.incorrectSubmissions}</small></article>
+                    </div>
+                    <div className="stack-form compact form-spacer">
+                      <p className="form-note">최상위 팀: {competitionOverview.teams.topTeam ? `${competitionOverview.teams.topTeam.name} (${competitionOverview.teams.topTeam.totalScore}점)` : "없음"}</p>
+                      <p className="form-note">최근 제출: {formatDateTime(competitionOverview.activity.lastSubmissionAt)}</p>
+                      <p className="form-note">최근 공지: {formatDateTime(competitionOverview.activity.lastAnnouncementAt)}</p>
+                      <p className="form-note">최근 점수 이벤트: {formatDateTime(competitionOverview.activity.lastScoreEventAt)}</p>
+                    </div>
+                  </section>
+                ) : null}
+                {canOperateCompetition ? (
+                  <section className="panel ops-panel">
+                    <div className="panel-head"><h2>대회 제어</h2></div>
+                    <form className="stack-form compact" onSubmit={handleCompetitionTransition}>
+                      <label>
+                        <span>다음 상태</span>
+                        <select value={competitionTargetStatus} onChange={(e) => setCompetitionTargetStatus(e.target.value)}>
+                          <option value="READY">READY</option>
+                          <option value="RUNNING">RUNNING</option>
+                          <option value="FROZEN">FROZEN</option>
+                          <option value="FINISHED">FINISHED</option>
+                        </select>
+                      </label>
+                      <button type="submit" disabled={!selectedCompetitionId || busyAction === "competition-transition"}>대회 상태 변경</button>
+                    </form>
+                  </section>
+                ) : null}
               </section>
             ) : null}
 
             {canManageChallenges ? (
-              <>
-                <section className="panel">
+              <section className="ops-cluster">
+                <div className="ops-section-label">Authoring Bay</div>
+                <section className="panel ops-panel">
                   <div className="panel-head"><h2>문제 생성</h2></div>
                   <form className="stack-form compact" onSubmit={handleChallengeCreate}>
                     <label><span>Slug</span><input value={challengeForm.slug} onChange={(e) => setChallengeForm((c) => ({ ...c, slug: e.target.value }))} /></label>
@@ -1159,7 +1173,7 @@ export function App() {
                   </form>
                 </section>
 
-                <section className="panel">
+                <section className="panel ops-panel">
                   <div className="panel-head"><h2>문제 운영</h2></div>
                   <form className="stack-form compact" onSubmit={handleChallengeUpdate}>
                     <label><span>Slug</span><input disabled={!isDraftChallenge} value={challengeForm.slug} onChange={(e) => setChallengeForm((c) => ({ ...c, slug: e.target.value }))} /></label>
@@ -1222,104 +1236,109 @@ export function App() {
                     </button>
                   </form>
                 </section>
-              </>
-            ) : null}
-
-            {canOperateCompetition ? (
-              <section className="panel">
-                <div className="panel-head"><h2>공지 작성</h2></div>
-                <form className="stack-form compact" onSubmit={handleAnnouncementCreate}>
-                  <label><span>제목</span><input value={announcementTitle} onChange={(e) => setAnnouncementTitle(e.target.value)} /></label>
-                  <label><span>본문</span><textarea value={announcementBody} onChange={(e) => setAnnouncementBody(e.target.value)} /></label>
-                  <button type="submit" disabled={!selectedCompetitionId || busyAction === "announcement-create"}>공지 게시</button>
-                </form>
               </section>
             ) : null}
 
-            {canAdjustScores ? (
-              <section className="panel">
-                <div className="panel-head"><h2>점수 조정</h2></div>
-                <form className="stack-form compact" onSubmit={handleScoreAdjustment}>
-                  <label><span>대상 팀</span><select value={selectedTeamId ?? ""} onChange={(e) => setSelectedTeamId(Number(e.target.value))}>
-                    <option value="" disabled>팀 선택</option>
-                    {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
-                  </select></label>
-                  <label><span>점수</span><input value={adjustPoints} onChange={(e) => setAdjustPoints(e.target.value)} /></label>
-                  <label><span>사유</span><input value={adjustReason} onChange={(e) => setAdjustReason(e.target.value)} /></label>
-                  <button type="submit" disabled={!selectedCompetitionId || !selectedTeamId || busyAction === "score-adjustment"}>점수 반영</button>
-                </form>
-              </section>
-            ) : null}
+            {(canOperateCompetition || canAdjustScores || canReadAuditLogs || canUseImportExport) ? (
+              <section className="ops-cluster">
+                <div className="ops-section-label">Control Room</div>
+                {canOperateCompetition ? (
+                  <section className="panel ops-panel">
+                    <div className="panel-head"><h2>공지 작성</h2></div>
+                    <form className="stack-form compact" onSubmit={handleAnnouncementCreate}>
+                      <label><span>제목</span><input value={announcementTitle} onChange={(e) => setAnnouncementTitle(e.target.value)} /></label>
+                      <label><span>본문</span><textarea value={announcementBody} onChange={(e) => setAnnouncementBody(e.target.value)} /></label>
+                      <button type="submit" disabled={!selectedCompetitionId || busyAction === "announcement-create"}>공지 게시</button>
+                    </form>
+                  </section>
+                ) : null}
 
-            {canReadAuditLogs ? (
-              <section className="panel">
-                <div className="panel-head"><h2>감사 로그</h2></div>
-                <div className="audit-list">
-                  {auditLogs.map((log) => (
-                    <article key={log.id} className="audit-card">
-                      <strong>{log.action}</strong>
-                      <span>{log.actorUsername} · {log.targetType} #{log.targetId}</span>
-                      <small>{log.detail}</small>
-                    </article>
-                  ))}
-                </div>
-              </section>
-            ) : null}
+                {canAdjustScores ? (
+                  <section className="panel ops-panel">
+                    <div className="panel-head"><h2>점수 조정</h2></div>
+                    <form className="stack-form compact" onSubmit={handleScoreAdjustment}>
+                      <label><span>대상 팀</span><select value={selectedTeamId ?? ""} onChange={(e) => setSelectedTeamId(Number(e.target.value))}>
+                        <option value="" disabled>팀 선택</option>
+                        {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
+                      </select></label>
+                      <label><span>점수</span><input value={adjustPoints} onChange={(e) => setAdjustPoints(e.target.value)} /></label>
+                      <label><span>사유</span><input value={adjustReason} onChange={(e) => setAdjustReason(e.target.value)} /></label>
+                      <button type="submit" disabled={!selectedCompetitionId || !selectedTeamId || busyAction === "score-adjustment"}>점수 반영</button>
+                    </form>
+                  </section>
+                ) : null}
 
-            {canUseImportExport ? (
-              <section className="panel">
-                <div className="panel-head"><h2>가져오기·내보내기</h2></div>
-                <div className="stack-form compact">
-                  <button type="button" onClick={() => void handleCompetitionExport()} disabled={!selectedCompetitionId || busyAction === "competition-export"}>
-                    {busyAction === "competition-export" ? "내보내는 중..." : "현재 대회 JSON 내보내기"}
-                  </button>
-                  {parsedImportBundle ? (
-                    <article className="import-bundle-summary">
-                      <strong>{parsedImportBundle.competition.title}</strong>
-                      <span>{parsedImportBundle.competition.slug} · {parsedImportBundle.challenges.length}문제 · {parsedImportBundle.announcements.length}공지</span>
-                    </article>
-                  ) : exportBundleText.trim() ? (
-                    <p className="notice error">JSON 형식이 올바르지 않아 가져오기 작업을 만들 수 없습니다.</p>
-                  ) : null}
-                  <label>
-                    <span>번들 JSON</span>
-                    <textarea
-                      className="bundle-editor"
-                      placeholder="내보낸 JSON을 붙여넣으면 스테이징 후 새 대회로 적용할 수 있습니다."
-                      value={exportBundleText}
-                      onChange={(e) => setExportBundleText(e.target.value)}
-                    />
-                  </label>
-                </div>
-                <form className="stack-form compact form-spacer" onSubmit={handleCreateImportJob}>
-                  <button type="submit" disabled={!parsedImportBundle || busyAction === "import-job-create"}>
-                    {busyAction === "import-job-create" ? "스테이징 중..." : "가져오기 작업 생성"}
-                  </button>
-                </form>
-                {stagedImportJob ? (
-                  <>
-                    <article className="import-job-card">
-                      <strong>작업 #{stagedImportJob.jobId}</strong>
-                      <span>{stagedImportJob.sourceTitle} · {stagedImportJob.challengeCount}문제 · {stagedImportJob.attachmentCount}첨부 · {stagedImportJob.status}</span>
-                    </article>
-                    {stagedImportJob.validationErrors.map((issue) => (
-                      <p key={`import-error-${issue.code}-${issue.message}`} className="notice error">
-                        {issue.code}: {issue.message}
-                      </p>
-                    ))}
-                    {stagedImportJob.validationWarnings.map((issue) => (
-                      <p key={`import-warning-${issue.code}-${issue.message}`} className="notice">
-                        {issue.code}: {issue.message}
-                      </p>
-                    ))}
-                    <form className="stack-form compact form-spacer" onSubmit={handleApplyImportJob}>
-                      <label><span>대상 Slug</span><input value={importTargetSlug} onChange={(e) => setImportTargetSlug(e.target.value)} /></label>
-                      <label><span>대상 제목</span><input value={importTargetTitle} onChange={(e) => setImportTargetTitle(e.target.value)} /></label>
-                      <button type="submit" disabled={!importTargetSlug || !importTargetTitle || !stagedImportJob.canApply || busyAction === "import-job-apply"}>
-                        {busyAction === "import-job-apply" ? "적용 중..." : "새 DRAFT 대회로 가져오기 적용"}
+                {canReadAuditLogs ? (
+                  <section className="panel ops-panel">
+                    <div className="panel-head"><h2>감사 로그</h2></div>
+                    <div className="audit-list">
+                      {auditLogs.map((log) => (
+                        <article key={log.id} className="audit-card">
+                          <strong>{log.action}</strong>
+                          <span>{log.actorUsername} · {log.targetType} #{log.targetId}</span>
+                          <small>{log.detail}</small>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                ) : null}
+
+                {canUseImportExport ? (
+                  <section className="panel ops-panel">
+                    <div className="panel-head"><h2>가져오기·내보내기</h2></div>
+                    <div className="stack-form compact">
+                      <button type="button" onClick={() => void handleCompetitionExport()} disabled={!selectedCompetitionId || busyAction === "competition-export"}>
+                        {busyAction === "competition-export" ? "내보내는 중..." : "현재 대회 JSON 내보내기"}
+                      </button>
+                      {parsedImportBundle ? (
+                        <article className="import-bundle-summary">
+                          <strong>{parsedImportBundle.competition.title}</strong>
+                          <span>{parsedImportBundle.competition.slug} · {parsedImportBundle.challenges.length}문제 · {parsedImportBundle.announcements.length}공지</span>
+                        </article>
+                      ) : exportBundleText.trim() ? (
+                        <p className="notice error">JSON 형식이 올바르지 않아 가져오기 작업을 만들 수 없습니다.</p>
+                      ) : null}
+                      <label>
+                        <span>번들 JSON</span>
+                        <textarea
+                          className="bundle-editor"
+                          placeholder="내보낸 JSON을 붙여넣으면 스테이징 후 새 대회로 적용할 수 있습니다."
+                          value={exportBundleText}
+                          onChange={(e) => setExportBundleText(e.target.value)}
+                        />
+                      </label>
+                    </div>
+                    <form className="stack-form compact form-spacer" onSubmit={handleCreateImportJob}>
+                      <button type="submit" disabled={!parsedImportBundle || busyAction === "import-job-create"}>
+                        {busyAction === "import-job-create" ? "스테이징 중..." : "가져오기 작업 생성"}
                       </button>
                     </form>
-                  </>
+                    {stagedImportJob ? (
+                      <>
+                        <article className="import-job-card">
+                          <strong>작업 #{stagedImportJob.jobId}</strong>
+                          <span>{stagedImportJob.sourceTitle} · {stagedImportJob.challengeCount}문제 · {stagedImportJob.attachmentCount}첨부 · {stagedImportJob.status}</span>
+                        </article>
+                        {stagedImportJob.validationErrors.map((issue) => (
+                          <p key={`import-error-${issue.code}-${issue.message}`} className="notice error">
+                            {issue.code}: {issue.message}
+                          </p>
+                        ))}
+                        {stagedImportJob.validationWarnings.map((issue) => (
+                          <p key={`import-warning-${issue.code}-${issue.message}`} className="notice">
+                            {issue.code}: {issue.message}
+                          </p>
+                        ))}
+                        <form className="stack-form compact form-spacer" onSubmit={handleApplyImportJob}>
+                          <label><span>대상 Slug</span><input value={importTargetSlug} onChange={(e) => setImportTargetSlug(e.target.value)} /></label>
+                          <label><span>대상 제목</span><input value={importTargetTitle} onChange={(e) => setImportTargetTitle(e.target.value)} /></label>
+                          <button type="submit" disabled={!importTargetSlug || !importTargetTitle || !stagedImportJob.canApply || busyAction === "import-job-apply"}>
+                            {busyAction === "import-job-apply" ? "적용 중..." : "새 DRAFT 대회로 가져오기 적용"}
+                          </button>
+                        </form>
+                      </>
+                    ) : null}
+                  </section>
                 ) : null}
               </section>
             ) : null}
