@@ -1766,9 +1766,22 @@ export function App() {
                 {canOperateCompetition ? (
                   <section className="panel ops-panel">
                     <div className="panel-head"><h2>공지 작성</h2></div>
+                    <div className="ops-form-sequence">
+                      <article className="ops-sequence-card">
+                        <span>작성</span>
+                        <strong>제목과 본문 정리</strong>
+                        <small>참가자 전장 피드에 즉시 노출될 핵심 문구를 먼저 확정합니다.</small>
+                      </article>
+                      <article className="ops-sequence-card">
+                        <span>게시</span>
+                        <strong>라이브 반영 확인</strong>
+                        <small>게시 후 전장 피드와 최근 브리핑 카드에서 같은 내용이 보이는지 확인합니다.</small>
+                      </article>
+                    </div>
                     <form className="stack-form compact" onSubmit={handleAnnouncementCreate}>
                       <label><span>제목</span><input value={announcementTitle} onChange={(e) => setAnnouncementTitle(e.target.value)} /></label>
                       <label><span>본문</span><textarea value={announcementBody} onChange={(e) => setAnnouncementBody(e.target.value)} /></label>
+                      <p className="form-note">짧은 제목과 한눈에 읽히는 본문이 전장 피드 가독성에 유리합니다.</p>
                       <button type="submit" disabled={!selectedCompetitionId || busyAction === "announcement-create"}>공지 게시</button>
                     </form>
                   </section>
@@ -1777,6 +1790,18 @@ export function App() {
                 {canAdjustScores ? (
                   <section className="panel ops-panel">
                     <div className="panel-head"><h2>점수 조정</h2></div>
+                    <div className="ops-form-sequence">
+                      <article className="ops-sequence-card">
+                        <span>대상</span>
+                        <strong>팀과 점수 입력</strong>
+                        <small>조정 대상 팀과 증감 점수를 먼저 확정해 잘못된 반영을 줄입니다.</small>
+                      </article>
+                      <article className="ops-sequence-card">
+                        <span>기록</span>
+                        <strong>사유 남기기</strong>
+                        <small>감사 로그에 남을 수 있도록 사유를 구체적으로 적어 둡니다.</small>
+                      </article>
+                    </div>
                     <form className="stack-form compact" onSubmit={handleScoreAdjustment}>
                       <label><span>대상 팀</span><select value={selectedTeamId ?? ""} onChange={(e) => setSelectedTeamId(Number(e.target.value))}>
                         <option value="" disabled>팀 선택</option>
@@ -1784,6 +1809,7 @@ export function App() {
                       </select></label>
                       <label><span>점수</span><input value={adjustPoints} onChange={(e) => setAdjustPoints(e.target.value)} /></label>
                       <label><span>사유</span><input value={adjustReason} onChange={(e) => setAdjustReason(e.target.value)} /></label>
+                      <p className="form-note">점수는 양수와 음수 모두 입력할 수 있으며, 사유는 운영 근거로 남습니다.</p>
                       <button type="submit" disabled={!selectedCompetitionId || !selectedTeamId || busyAction === "score-adjustment"}>점수 반영</button>
                     </form>
                   </section>
@@ -1810,6 +1836,18 @@ export function App() {
                 {canUseImportExport ? (
                   <section className="panel ops-panel">
                     <div className="panel-head"><h2>가져오기·내보내기</h2></div>
+                    <div className="ops-form-sequence">
+                      <article className="ops-sequence-card">
+                        <span>내보내기</span>
+                        <strong>현재 대회 번들 생성</strong>
+                        <small>운영 중인 대회 구성을 번들로 만든 뒤 복제나 이전 작업에 사용합니다.</small>
+                      </article>
+                      <article className="ops-sequence-card">
+                        <span>가져오기</span>
+                        <strong>스테이징 후 적용</strong>
+                        <small>번들을 바로 반영하지 않고 먼저 검증 작업으로 올린 뒤 결과를 확인합니다.</small>
+                      </article>
+                    </div>
                     <div className="stack-form compact">
                       <button type="button" onClick={() => void handleCompetitionExport()} disabled={!selectedCompetitionId || busyAction === "competition-export"}>
                         {busyAction === "competition-export" ? "내보내는 중..." : "현재 대회 번들 내보내기"}
@@ -1837,6 +1875,7 @@ export function App() {
                       </label>
                     </div>
                     <form className="stack-form compact form-spacer" onSubmit={handleCreateImportJob}>
+                      <p className="form-note">번들 형식이 올바르면 먼저 스테이징 작업을 생성해 검증 결과를 확인합니다.</p>
                       <button type="submit" disabled={!parsedImportBundle || busyAction === "import-job-create"}>
                         {busyAction === "import-job-create" ? "스테이징 중..." : "가져오기 작업 생성"}
                       </button>
@@ -1868,6 +1907,7 @@ export function App() {
                         <form className="stack-form compact form-spacer" onSubmit={handleApplyImportJob}>
                           <label><span>대상 식별자</span><input value={importTargetSlug} onChange={(e) => setImportTargetSlug(e.target.value)} /></label>
                           <label><span>대상 제목</span><input value={importTargetTitle} onChange={(e) => setImportTargetTitle(e.target.value)} /></label>
+                          <p className="form-note">적용 전에는 경고와 오류 개수를 확인하고, 적용 가능 상태인지 먼저 검토합니다.</p>
                           <button type="submit" disabled={!importTargetSlug || !importTargetTitle || !stagedImportJob.canApply || busyAction === "import-job-apply"}>
                             {busyAction === "import-job-apply" ? "적용 중..." : "새 초안 대회로 가져오기 적용"}
                           </button>
