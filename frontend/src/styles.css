@@ -295,6 +295,7 @@ h1 {
   padding: 12px 14px;
   border: 1px solid rgba(255, 91, 31, 0.2);
   background: rgba(255, 255, 255, 0.03);
+  min-height: 108px;
 }
 
 .ops-summary-strip span,
@@ -331,6 +332,7 @@ h1 {
 
 .ops-cluster {
   gap: 10px;
+  align-content: start;
 }
 
 .ops-section-label {
@@ -347,6 +349,15 @@ h1 {
   background:
     linear-gradient(180deg, rgba(20, 14, 15, 0.96), rgba(12, 10, 12, 0.98)),
     radial-gradient(circle at top right, rgba(255, 91, 31, 0.08), transparent 28%);
+  align-content: start;
+  min-height: 100%;
+}
+
+.ops-console-head,
+.ops-panel {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 91, 31, 0.04),
+    0 24px 80px rgba(0, 0, 0, 0.45);
 }
 
 .panel-head {
@@ -1007,6 +1018,7 @@ textarea:disabled {
   padding: 13px 14px;
   border: 1px solid rgba(255, 91, 31, 0.16);
   background: rgba(255, 255, 255, 0.03);
+  min-height: 116px;
 }
 
 .ops-sequence-card span {
@@ -1045,6 +1057,7 @@ textarea:disabled {
   padding: 13px 14px;
   border: 1px solid rgba(255, 91, 31, 0.18);
   background: rgba(255, 255, 255, 0.03);
+  min-height: 110px;
 }
 
 .ops-priority-strip span,
@@ -1079,6 +1092,11 @@ textarea:disabled {
   margin-top: 8px;
   color: var(--muted);
   line-height: 1.45;
+}
+
+.ops-focus-grid article,
+.compact-stats article {
+  min-height: 100%;
 }
 
 .compact-stats span,
@@ -1253,6 +1271,22 @@ textarea:disabled {
   gap: 12px;
 }
 
+.audit-list,
+.import-bundle-summary,
+.import-job-card {
+  align-content: start;
+}
+
+.audit-list {
+  gap: 12px;
+}
+
+.audit-card {
+  display: grid;
+  gap: 8px;
+  border-left: 2px solid rgba(255, 91, 31, 0.24);
+}
+
 .audit-card-head small,
 .import-card-head small,
 .import-bundle-summary small,
@@ -1356,6 +1390,13 @@ textarea:disabled {
   font-size: 0.74rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.import-bundle-summary,
+.import-job-card {
+  display: grid;
+  gap: 8px;
+  border-left: 2px solid rgba(255, 91, 31, 0.24);
 }
 
 .notice {
