@@ -13,11 +13,13 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 @Component
-class LocalAttachmentStorage : AttachmentStoragePort {
+class LocalAttachmentStorage(
+    private val properties: AttachmentStorageProperties,
+) : AttachmentStoragePort {
     private val uploadSessions = ConcurrentHashMap<UUID, AttachmentUploadSessionDraft>()
     private val downloadTickets = ConcurrentHashMap<UUID, AttachmentDownloadTicketDraft>()
     private val attachmentMetadata = ConcurrentHashMap<Long, AttachmentContentMetadata>()
-    private val attachmentRoot: Path = Files.createTempDirectory("flaggrid-attachments-")
+    private val attachmentRoot: Path = Path.of(properties.localRoot).also { Files.createDirectories(it) }
 
     override fun createUploadSession(
         competitionId: Long,
@@ -28,7 +30,7 @@ class LocalAttachmentStorage : AttachmentStoragePort {
         sizeBytes: Long,
     ): AttachmentUploadSessionDraft {
         val sessionId = UUID.randomUUID()
-        val expiresAt = Instant.now().plus(15, ChronoUnit.MINUTES)
+        val expiresAt = Instant.now().plus(properties.uploadSessionTtlSeconds, ChronoUnit.SECONDS)
         val session = AttachmentUploadSessionDraft(
             sessionId = sessionId,
             competitionId = competitionId,
@@ -71,7 +73,7 @@ class LocalAttachmentStorage : AttachmentStoragePort {
         val ticket = AttachmentDownloadTicketDraft(
             ticketId = ticketId,
             attachmentId = attachmentId,
-            expiresAt = Instant.now().plus(10, ChronoUnit.MINUTES),
+            expiresAt = Instant.now().plus(properties.downloadTicketTtlSeconds, ChronoUnit.SECONDS),
         )
         downloadTickets[ticketId] = ticket
         return ticket

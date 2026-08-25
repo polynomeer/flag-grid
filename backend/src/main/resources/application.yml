@@ -18,3 +18,9 @@ spring:
 
 server:
   shutdown: graceful
+
+flaggrid:
+  attachments:
+    local-root: ./backend-data/attachments
+    upload-session-ttl-seconds: 900
+    download-ticket-ttl-seconds: 600
