@@ -15,6 +15,7 @@ Accepted
 - 이벤트 발행은 Transactional Outbox 패턴으로 구현합니다.
 - 커밋 시 `outbox_events`에 기록하고, 별도 worker가 `PENDING -> PROCESSING -> PUBLISHED`를 처리합니다.
 - 소비자는 `event_id` 기준 멱등 소비를 전제로 합니다.
+- 서버가 `Last-Event-ID` 이후 이력을 복구할 수 없으면 `resync-required` SSE 이벤트를 보내고 클라이언트가 전체 재동기화를 수행합니다.
 
 ## Consequences
 ### Positive
@@ -27,4 +28,4 @@ Accepted
 
 ## Follow-up
 - Redis 장애 시 DB 중심 fallback 동작을 정의합니다.
-- SSE 재연결과 `Last-Event-ID` 전략을 클라이언트 규약으로 고정합니다.
+- Redis fan-out 경로를 추가해 다중 인스턴스 전파 비용을 낮춥니다.

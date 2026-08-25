@@ -321,7 +321,7 @@ paths:
     get:
       tags: [leaderboard]
       operationId: streamCompetitionEvents
-      description: Draft SSE snapshot endpoint. Returns recent outbox events in `text/event-stream` format and accepts `Last-Event-ID`.
+      description: SSE snapshot endpoint. Returns recent outbox events in `text/event-stream` format, accepts `Last-Event-ID`, and emits `resync-required` when the requested cursor is older than retained history.
       parameters:
         - $ref: "#/components/parameters/CompetitionId"
         - name: Last-Event-ID

@@ -39,7 +39,7 @@
 ### 현재 검증 상태
 - 백엔드 통합 테스트 통과
 - 프런트엔드 프로덕션 빌드 통과
-- 기준 결과: `41 tests, 0 failures, 0 errors`
+- 기준 결과: `42 tests, 0 failures, 0 errors`
 
 ## 단계별 진행 현황
 ### Phase 0. 저장소 기반 정리
@@ -112,9 +112,9 @@
 - 완료:
   - SSE endpoint
   - Outbox worker
+  - `Last-Event-ID` 기반 재동기화 정책
 - 남은 범위:
   - Redis fan-out
-  - 재연결 및 resync 정책
   - 장애 시 degraded mode 검증
 
 ### Phase 9. 안정화

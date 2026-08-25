@@ -169,6 +169,7 @@ type CompetitionEventType =
   | "announcement.created"
   | "competition.created"
   | "competition.transitioned"
+  | "resync-required"
   | "score.adjusted"
   | "submission.correct";
 
@@ -336,9 +337,16 @@ export function App() {
       scheduleRefresh();
     };
 
+    const handleResyncRequired = () => {
+      setEventStreamState("retrying");
+      setLastEventLabel("이벤트 이력 공백이 감지되어 작업공간을 전체 동기화합니다.");
+      scheduleRefresh();
+    };
+
     competitionEventTypes.forEach((eventType) => {
       eventSource.addEventListener(eventType, handleCompetitionEvent);
     });
+    eventSource.addEventListener("resync-required", handleResyncRequired);
 
     eventSource.onopen = () => {
       setEventStreamState("live");
@@ -352,6 +360,7 @@ export function App() {
       competitionEventTypes.forEach((eventType) => {
         eventSource.removeEventListener(eventType, handleCompetitionEvent);
       });
+      eventSource.removeEventListener("resync-required", handleResyncRequired);
       eventSource.close();
       if (refreshTimerRef.current != null) {
         window.clearTimeout(refreshTimerRef.current);
@@ -822,6 +831,8 @@ export function App() {
         return `대회 생성: ${stringValue(payload?.title) ?? "새 대회"}`;
       case "competition.transitioned":
         return `상태 변경: ${stringValue(payload?.targetStatus) ?? "업데이트"}`;
+      case "resync-required":
+        return "이벤트 공백 감지: 전체 동기화";
       case "score.adjusted":
         return `점수 조정: ${stringValue(payload?.teamName) ?? "팀"} ${numberValue(payload?.points) ?? 0}점`;
       case "submission.correct":

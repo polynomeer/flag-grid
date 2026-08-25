@@ -137,6 +137,7 @@
 - Worker는 `SKIP LOCKED`와 지수 백오프를 사용
 - 클라이언트는 `Last-Event-ID`를 사용해 재연결
 - 이벤트 공백 복구 실패 시 `resync-required`를 전송
+- `resync-required` 수신 클라이언트는 전체 작업공간 재조회로 상태를 복구합니다.
 
 ## 프런트엔드 규칙
 - Flag 입력값은 제출 후 즉시 비웁니다.

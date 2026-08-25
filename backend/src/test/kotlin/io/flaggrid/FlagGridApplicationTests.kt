@@ -1776,6 +1776,45 @@ class FlagGridApplicationTests {
     }
 
     @Test
+    fun `event stream returns resync required when last event id is older than retained history`() {
+        val adminSession = login("admin", "admin123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"resync-ctf","title":"Resync CTF","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"READY"}""")
+        ).andExpect(status().isOk)
+
+        val initialStreamBody = mockMvc.perform(get("/api/v1/competitions/$competitionId/events"))
+            .andExpect(status().isOk)
+            .andReturn()
+            .response
+            .contentAsString
+
+        val firstEventId = Regex("id: (\\d+)").find(initialStreamBody)!!.groupValues[1].toLong()
+        outboxEventRepository.deleteById(firstEventId)
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/events").header("Last-Event-ID", firstEventId.toString()))
+            .andExpect(status().isOk)
+            .andExpect { result ->
+                val body = result.response.contentAsString
+                check(body.contains("event: resync-required"))
+                check(body.contains(""""reason":"event-gap""""))
+                check(body.contains(""""lastEventId":$firstEventId"""))
+            }
+    }
+
+    @Test
     fun `malformed pending outbox event is retried and excluded from stream`() {
         val adminSession = login("admin", "admin123!")
 

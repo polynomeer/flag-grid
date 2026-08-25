@@ -14,6 +14,10 @@ class EventStreamService(
     private val outboxEventRepository: OutboxEventRepository,
     private val objectMapper: ObjectMapper,
 ) {
+    companion object {
+        private const val PUBLISHED = "PUBLISHED"
+    }
+
     @Transactional
     fun appendCompetitionEvent(
         competitionId: Long,
@@ -62,17 +66,41 @@ class EventStreamService(
     @Transactional
     fun stream(competitionId: Long, lastEventId: Long?): String {
         publishAvailableEvents(competitionId)
+        val oldestPublishedId = outboxEventRepository
+            .findFirstByCompetitionIdAndStatusOrderByIdAsc(competitionId, PUBLISHED)
+            ?.id
+
+        if (lastEventId != null && oldestPublishedId != null && lastEventId < oldestPublishedId) {
+            return resyncRequiredChunk(lastEventId, oldestPublishedId)
+        }
+
         val events = if (lastEventId != null) {
-            outboxEventRepository.findAllByCompetitionIdAndStatusAndIdGreaterThanOrderByIdAsc(
+            outboxEventRepository.findTop100ByCompetitionIdAndStatusAndIdGreaterThanOrderByIdAsc(
                 competitionId,
-                "PUBLISHED",
+                PUBLISHED,
                 lastEventId,
             )
         } else {
-            outboxEventRepository.findTop50ByCompetitionIdAndStatusOrderByIdAsc(competitionId, "PUBLISHED")
+            outboxEventRepository.findTop50ByCompetitionIdAndStatusOrderByIdAsc(competitionId, PUBLISHED)
         }
         return events.joinToString(separator = "\n") { event -> event.toSseChunk() } + if (events.isNotEmpty()) "\n" else ""
     }
+
+    private fun resyncRequiredChunk(lastEventId: Long, oldestPublishedId: Long): String =
+        buildString {
+            append("event: resync-required\n")
+            append("data: ")
+            append(
+                objectMapper.writeValueAsString(
+                    mapOf(
+                        "reason" to "event-gap",
+                        "lastEventId" to lastEventId,
+                        "oldestAvailableEventId" to oldestPublishedId,
+                    )
+                )
+            )
+            append('\n')
+        }
 
     private fun OutboxEventEntity.toSseChunk(): String =
         buildString {
