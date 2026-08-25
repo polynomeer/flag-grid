@@ -4,6 +4,7 @@ import io.flaggrid.challenge.application.AttachmentDownloadTicketDraft
 import io.flaggrid.challenge.application.AttachmentStoragePort
 import io.flaggrid.challenge.application.AttachmentUploadSessionDraft
 import io.flaggrid.challenge.application.StoredAttachmentContent
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Component
 import java.nio.file.Files
 import java.nio.file.Path
@@ -13,6 +14,7 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 @Component
+@ConditionalOnProperty(prefix = "flaggrid.attachments", name = ["provider"], havingValue = "local", matchIfMissing = true)
 class LocalAttachmentStorage(
     private val properties: AttachmentStorageProperties,
 ) : AttachmentStoragePort {

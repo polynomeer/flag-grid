@@ -21,6 +21,7 @@ server:
 
 flaggrid:
   attachments:
+    provider: local
     local-root: ./backend-data/attachments
     upload-session-ttl-seconds: 900
     download-ticket-ttl-seconds: 600
