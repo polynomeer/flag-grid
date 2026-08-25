@@ -889,6 +889,17 @@ textarea:disabled {
   margin-bottom: 14px;
 }
 
+.registry-priority-banner {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border: 1px solid rgba(89, 240, 194, 0.2);
+  background:
+    linear-gradient(180deg, rgba(8, 24, 31, 0.96), rgba(8, 18, 24, 0.94)),
+    radial-gradient(circle at top left, rgba(89, 240, 194, 0.1), transparent 28%);
+}
+
 .registry-summary article,
 .challenge-command-bar article,
 .feed-signal {
@@ -902,6 +913,24 @@ textarea:disabled {
 .feed-signal span {
   display: block;
   margin-top: 8px;
+}
+
+.registry-priority-banner span,
+.registry-priority-banner small {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.76rem;
+}
+
+.registry-priority-banner strong {
+  font-size: 1.06rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.registry-priority-banner small {
+  line-height: 1.45;
 }
 
 .registry-summary strong {
@@ -967,6 +996,12 @@ textarea:disabled {
   font-size: 0.73rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.challenge-card-tags .challenge-focus-tag {
+  border-color: rgba(89, 240, 194, 0.22);
+  background: rgba(89, 240, 194, 0.1);
+  color: #bdf7e4;
 }
 
 .challenge-state {

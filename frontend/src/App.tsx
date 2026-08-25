@@ -291,6 +291,26 @@ export function App() {
     const categoryMatched = challengeCategoryFilter === "ALL" || challenge.category === challengeCategoryFilter;
     return statusMatched && categoryMatched;
   });
+  const rankedChallenges = filteredChallenges
+    .map((challenge) => {
+      const hintCount = challenge.hints.length;
+      const attachmentCount = challenge.attachments.length;
+      const basePriority = challenge.score;
+      const resourceWeight = attachmentCount > 0 ? 40 : hintCount > 0 ? 20 : 10;
+      const comebackWeight = leadingGap != null && leadingGap > 0 && challenge.score >= leadingGap ? 120 : 0;
+      const statusWeight = challenge.status === "OPEN" ? 1000 : challenge.status === "DRAFT" ? 100 : 0;
+      const priorityScore = statusWeight + basePriority + resourceWeight + comebackWeight;
+      const focusLabel = comebackWeight > 0
+        ? "역전권"
+        : attachmentCount > 0
+          ? "분석형"
+          : challenge.score >= 300
+            ? "고점"
+            : "속공";
+      return { challenge, priorityScore, focusLabel };
+    })
+    .sort((left, right) => right.priorityScore - left.priorityScore || right.challenge.score - left.challenge.score || left.challenge.id - right.challenge.id);
+  const priorityChallenge = rankedChallenges[0] ?? null;
   const podiumEntries = leaderboard.slice(0, 3);
   const unlockedHintCount = selectedChallenge?.hints.filter((hint) => hint.unlocked).length ?? 0;
   const lockedHintCount = selectedChallenge ? selectedChallenge.hints.length - unlockedHintCount : 0;
@@ -1436,6 +1456,15 @@ export function App() {
                 <article><span>초안</span><strong>{draftChallengeCount}</strong></article>
                 <article><span>종료</span><strong>{closedChallengeCount}</strong></article>
               </div>
+              <div className="registry-priority-banner">
+                <span>현재 우선 공략</span>
+                <strong>{priorityChallenge ? `${priorityChallenge.challenge.title} · ${priorityChallenge.challenge.score}점` : "우선순위 대기"}</strong>
+                <small>
+                  {priorityChallenge
+                    ? `${priorityChallenge.focusLabel} · ${priorityChallenge.challenge.category} · 힌트 ${priorityChallenge.challenge.hints.length}개`
+                    : "필터에 맞는 문제가 없으면 우선순위를 계산하지 않습니다."}
+                </small>
+              </div>
               <div className="registry-filters">
                 <label>
                   <span>상태 필터</span>
@@ -1457,8 +1486,8 @@ export function App() {
                 </label>
               </div>
               <div className="challenge-list" data-testid="challenge-list">
-                {filteredChallenges.length === 0 ? <p className="empty">현재 필터에 맞는 문제가 없습니다.</p> : null}
-                {filteredChallenges.map((challenge) => (
+                {rankedChallenges.length === 0 ? <p className="empty">현재 필터에 맞는 문제가 없습니다.</p> : null}
+                {rankedChallenges.map(({ challenge, focusLabel }, index) => (
                   <button
                     key={challenge.id}
                     data-testid={`challenge-card-${challenge.id}`}
@@ -1466,12 +1495,13 @@ export function App() {
                     type="button"
                     onClick={() => setSelectedChallengeId(challenge.id)}
                   >
-                    <div className="challenge-rank">{String(challenge.id).padStart(2, "0")}</div>
+                    <div className="challenge-rank">{String(index + 1).padStart(2, "0")}</div>
                     <div className="challenge-card-body">
                       <strong>{challenge.title}</strong>
                       <p>{challenge.category}</p>
                       <small className="challenge-state">{challengeStatusLabel(challenge.status)}</small>
                       <div className="challenge-card-tags">
+                        <span className="challenge-focus-tag">{focusLabel}</span>
                         <span>힌트 {challenge.hints.length}개</span>
                         <span>첨부 {challenge.attachments.length}개</span>
                       </div>
