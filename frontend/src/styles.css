@@ -959,6 +959,49 @@ textarea:disabled {
   gap: 14px;
 }
 
+.team-intel-grid,
+.activity-log {
+  display: grid;
+  gap: 12px;
+}
+
+.team-intel-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 14px;
+}
+
+.team-intel-grid article,
+.activity-log-item {
+  padding: 12px 14px;
+  border: 1px solid rgba(115, 161, 204, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.team-intel-grid span,
+.activity-log-item span {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.76rem;
+}
+
+.team-intel-grid strong,
+.activity-log-item strong,
+.team-intel-grid small {
+  display: block;
+}
+
+.team-intel-grid strong,
+.activity-log-item strong {
+  margin-top: 8px;
+}
+
+.team-intel-grid small {
+  margin-top: 6px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
 .podium-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1160,6 +1203,7 @@ textarea:disabled {
   .registry-filters,
   .challenge-command-bar,
   .submission-notes,
+  .team-intel-grid,
   .podium-strip,
   .ops-summary-strip,
   .ops-focus-grid,

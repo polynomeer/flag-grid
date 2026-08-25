@@ -305,6 +305,12 @@ export function App() {
     canReadAuditLogs ? "Audit Review" : null,
     canUseImportExport ? "Import / Export" : null,
   ].filter((value): value is string => value != null);
+  const activityLogItems = [
+    lastEventLabel ? { label: "Live Feed", value: lastEventLabel } : null,
+    lastSubmission ? { label: "Submission", value: `${lastSubmission.result} · #${lastSubmission.submissionId}` } : null,
+    recentAnnouncements[0] ? { label: "Briefing", value: recentAnnouncements[0].title } : null,
+    selectedLeaderboardEntry ? { label: "Ranking", value: `${selectedLeaderboardEntry.rank}위 · ${selectedLeaderboardEntry.totalScore} pts` } : null,
+  ].filter((item): item is { label: string; value: string } => item != null);
   const parsedImportBundle = parseImportBundle(exportBundleText);
   const refreshTimerRef = useRef<number | null>(null);
   const eventPulseTimerRef = useRef<number | null>(null);
@@ -1251,6 +1257,37 @@ export function App() {
             </div>
 
             <div className="side-stack">
+              <section className="panel board-panel">
+                <div className="panel-head"><h2>팀 인텔</h2><span>{selectedTeam ? selectedTeam.name : "팀 필요"}</span></div>
+                <div className="team-intel-grid">
+                  <article>
+                    <span>스쿼드</span>
+                    <strong>{selectedTeam?.name ?? "미선택"}</strong>
+                    <small>{selectedTeam ? `${selectedTeam.competitionId} arena` : "팀을 선택해 전장에 참가하세요."}</small>
+                  </article>
+                  <article>
+                    <span>순위</span>
+                    <strong>{selectedLeaderboardEntry ? `#${selectedLeaderboardEntry.rank}` : "-"}</strong>
+                    <small>{selectedLeaderboardEntry ? `${selectedLeaderboardEntry.totalScore} pts` : "리더보드 대기"}</small>
+                  </article>
+                  <article>
+                    <span>점수 가시성</span>
+                    <strong>{selectedTeam?.scoreVisibility ?? "-"}</strong>
+                    <small>{selectedTeam?.status ?? "팀 상태 대기"}</small>
+                  </article>
+                </div>
+                <div className="activity-log">
+                  <div className="panel-head"><h2>최근 활동</h2><span>{activityLogItems.length}개</span></div>
+                  {activityLogItems.length === 0 ? <p className="empty">활동 로그 대기 중</p> : null}
+                  {activityLogItems.map((item, index) => (
+                    <article key={`${item.label}-${index}`} className="activity-log-item">
+                      <span>{item.label}</span>
+                      <strong>{item.value}</strong>
+                    </article>
+                  ))}
+                </div>
+              </section>
+
               <section className="panel board-panel">
                 <div className="panel-head"><h2>리더보드</h2><span>{leaderboard.length}팀</span></div>
                 <div className="podium-strip">
