@@ -29,6 +29,8 @@
 7. 릴리스 게이트를 한 번에 확인하려면 `./scripts/tools_health.sh`를 사용합니다.
 8. 브라우저 참가 흐름 E2E 검증이 필요하면 `./scripts/play_e2e.sh`를 사용합니다.
 9. 핫 문제 제출 부하 검증이 필요하면 `./scripts/load_submission_hot.sh`를 사용합니다.
+10. 다중 인스턴스 Redis fan-out 검증이 필요하면 `./scripts/redis_live_smoke.sh`를 사용합니다.
+11. `redis_live_smoke.sh`는 기본적으로 최신 backend 이미지를 다시 빌드하며, 재빌드 생략이 필요하면 `BUILD_BACKEND_IMAGE=false`를 사용합니다.
 
 ## 정상 기동 절차
 1. `./scripts/run_stack.sh up`을 실행합니다.
@@ -39,6 +41,7 @@
 6. 테스트, 빌드, Docker 기동, smoke를 한 번에 검증하려면 `./scripts/tools_health.sh`를 사용합니다.
 7. 참가자 브라우저 경로까지 확인하려면 `./scripts/play_e2e.sh`를 사용합니다.
 8. 제출 경쟁 상태와 핫 문제 응답 시간을 보려면 `./scripts/load_submission_hot.sh`를 사용합니다.
+9. 두 백엔드 인스턴스 간 live SSE 전달을 확인하려면 `./scripts/redis_live_smoke.sh`를 사용합니다.
 
 ## 권장 검증 계정
 - 참가자: `player / player123!`
@@ -120,6 +123,10 @@
   1. Redis 연결 상태와 네트워크를 점검합니다.
   2. 즉시 복구가 어려우면 단일 인스턴스 기준 운영을 유지합니다.
   3. 운영자에게 live 반영 지연 가능성을 공유하고 필요 시 수동 새로고침을 안내합니다.
+- 검증:
+  1. `./scripts/redis_live_smoke.sh`
+  2. backend A에서 발생한 `submission.correct`가 backend B의 `/events/live`에 도달하는지 확인합니다.
+  3. backend B의 snapshot leaderboard가 같은 점수를 반영하는지 확인합니다.
 
 ### 첨부 업로드 장애
 - 증상:

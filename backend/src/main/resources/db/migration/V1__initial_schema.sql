@@ -27,7 +27,7 @@ CREATE TABLE challenges (
     slug VARCHAR(100) NOT NULL,
     title VARCHAR(200) NOT NULL,
     category VARCHAR(64) NOT NULL,
-    body_markdown CLOB NOT NULL,
+    body_markdown TEXT NOT NULL,
     status VARCHAR(32) NOT NULL,
     score INT NOT NULL,
     flag_secret VARCHAR(255) NOT NULL,

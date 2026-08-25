@@ -5,11 +5,10 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
-import org.springframework.data.redis.connection.Message
 import org.springframework.data.redis.connection.RedisConnectionFactory
+import org.springframework.data.redis.connection.MessageListener
 import org.springframework.data.redis.listener.PatternTopic
 import org.springframework.data.redis.listener.RedisMessageListenerContainer
-import org.springframework.data.redis.listener.adapter.MessageListenerAdapter
 import org.springframework.data.redis.core.StringRedisTemplate
 import java.nio.charset.StandardCharsets
 import java.util.UUID
@@ -49,21 +48,13 @@ class EventStreamConfiguration {
         RedisMessageListenerContainer().apply {
             setConnectionFactory(connectionFactory)
             addMessageListener(
-                MessageListenerAdapter(
-                    RedisCompetitionEventMessageListener(redisCompetitionEventBroker)
-                ),
+                MessageListener { message, _ ->
+                    redisCompetitionEventBroker.onRedisMessage(
+                        channel = String(message.channel, StandardCharsets.UTF_8),
+                        payload = String(message.body, StandardCharsets.UTF_8),
+                    )
+                },
                 PatternTopic(redisCompetitionEventBroker.topicPattern())
             )
         }
-}
-
-class RedisCompetitionEventMessageListener(
-    private val redisCompetitionEventBroker: RedisCompetitionEventBroker,
-) {
-    fun handleMessage(message: Message, pattern: ByteArray?) {
-        redisCompetitionEventBroker.onRedisMessage(
-            channel = String(message.channel, StandardCharsets.UTF_8),
-            payload = String(message.body, StandardCharsets.UTF_8),
-        )
-    }
 }

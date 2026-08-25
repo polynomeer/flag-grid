@@ -5,7 +5,7 @@ CREATE TABLE outbox_events (
     aggregate_type VARCHAR(64) NOT NULL,
     aggregate_id VARCHAR(100) NOT NULL,
     event_type VARCHAR(64) NOT NULL,
-    payload CLOB NOT NULL,
+    payload TEXT NOT NULL,
     status VARCHAR(32) NOT NULL,
     attempts INT NOT NULL DEFAULT 0,
     available_at TIMESTAMP WITH TIME ZONE NOT NULL,

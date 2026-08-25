@@ -7,7 +7,6 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
-import jakarta.persistence.Lob
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
 
@@ -22,8 +21,7 @@ class HintEntity(
     var challenge: ChallengeEntity? = null,
     @Column(nullable = false, length = 200)
     var title: String = "",
-    @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "TEXT")
     var bodyMarkdown: String = "",
     @Column(nullable = false)
     var cost: Int = 0,

@@ -28,3 +28,5 @@
 - 릴리스 게이트 일괄 검증은 `./scripts/tools_health.sh`로 수행합니다.
 - 브라우저 E2E 검증은 `./scripts/play_e2e.sh`로 수행합니다.
 - 동시 제출/핫 문제 부하 검증은 `./scripts/load_submission_hot.sh`로 수행합니다.
+- 다중 인스턴스 Redis live fan-out 검증은 `./scripts/redis_live_smoke.sh`로 수행합니다.
+- `redis_live_smoke.sh`는 기본적으로 최신 `flaggrid/backend:dev` 이미지를 재빌드하고, 생략이 필요하면 `BUILD_BACKEND_IMAGE=false`로 실행합니다.

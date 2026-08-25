@@ -5,7 +5,6 @@ import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
-import jakarta.persistence.Lob
 import jakarta.persistence.Table
 import java.time.Instant
 import java.util.UUID
@@ -26,8 +25,7 @@ class OutboxEventEntity(
     var aggregateId: String = "",
     @Column(nullable = false, length = 64)
     var eventType: String = "",
-    @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "TEXT")
     var payload: String = "",
     @Column(nullable = false, length = 32)
     var status: String = "PUBLISHED",

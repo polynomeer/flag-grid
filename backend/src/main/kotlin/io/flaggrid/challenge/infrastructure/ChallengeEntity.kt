@@ -11,7 +11,6 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
-import jakarta.persistence.Lob
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.OneToMany
 import jakarta.persistence.Table
@@ -31,8 +30,7 @@ class ChallengeEntity(
     var title: String = "",
     @Column(nullable = false, length = 64)
     var category: String = "",
-    @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "TEXT")
     var bodyMarkdown: String = "",
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 32)
