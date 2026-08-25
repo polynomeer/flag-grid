@@ -26,7 +26,7 @@
 
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 button,
@@ -126,6 +126,38 @@ h1 {
 .session-card span,
 .session-card small {
   color: rgba(248, 241, 230, 0.78);
+}
+
+.stream-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid rgba(248, 241, 230, 0.14);
+  background: rgba(248, 241, 230, 0.08);
+}
+
+.stream-badge::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.stream-live {
+  color: #8ce1b7;
+}
+
+.stream-retrying {
+  color: #ffcd76;
+}
+
+.stream-connecting,
+.stream-idle {
+  color: rgba(248, 241, 230, 0.82);
 }
 
 .workspace {
@@ -258,6 +290,24 @@ h1 {
   padding: 16px;
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.56);
+}
+
+.stream-status {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid rgba(194, 85, 45, 0.18);
+  background: rgba(255, 251, 244, 0.72);
+}
+
+.stream-status strong {
+  font-size: 0.95rem;
+}
+
+.stream-status span {
+  color: var(--muted);
+  line-height: 1.6;
 }
 
 .hero-metrics span {

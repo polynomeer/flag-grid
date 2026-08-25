@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 
 type AuthUser = { username: string; role: string };
 type Problem = { title: string; status: number; detail: string; code: string };
@@ -60,8 +60,22 @@ type AuditLog = {
   detail: string;
   occurredAt: string;
 };
+type EventStreamState = "idle" | "connecting" | "live" | "retrying";
+type CompetitionEventType =
+  | "announcement.created"
+  | "competition.created"
+  | "competition.transitioned"
+  | "score.adjusted"
+  | "submission.correct";
 
 const teamStorageKey = (competitionId: number) => `flaggrid.team.${competitionId}`;
+const competitionEventTypes: CompetitionEventType[] = [
+  "announcement.created",
+  "competition.created",
+  "competition.transitioned",
+  "score.adjusted",
+  "submission.correct",
+];
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api/v1${path}`, {
@@ -110,6 +124,8 @@ export function App() {
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+  const [eventStreamState, setEventStreamState] = useState<EventStreamState>("idle");
+  const [lastEventLabel, setLastEventLabel] = useState<string | null>(null);
 
   const [flagInput, setFlagInput] = useState("");
   const [lastSubmission, setLastSubmission] = useState<SubmissionResult | null>(null);
@@ -125,6 +141,7 @@ export function App() {
   const isAdmin = user?.role === "ADMIN";
   const selectedChallenge = challenges.find((item) => item.id === selectedChallengeId) ?? challenges[0] ?? null;
   const selectedTeam = teams.find((team) => team.id === selectedTeamId) ?? null;
+  const refreshTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     void bootstrap();
@@ -158,6 +175,59 @@ export function App() {
       flag: "",
     });
   }, [selectedChallengeId, selectedChallenge]);
+
+  useEffect(() => {
+    if (selectedCompetitionId == null) {
+      setEventStreamState("idle");
+      setLastEventLabel(null);
+      return;
+    }
+
+    setEventStreamState("connecting");
+    const eventSource = new EventSource(`/api/v1/competitions/${selectedCompetitionId}/events`, {
+      withCredentials: true,
+    });
+
+    const scheduleRefresh = () => {
+      if (refreshTimerRef.current != null) {
+        window.clearTimeout(refreshTimerRef.current);
+      }
+      refreshTimerRef.current = window.setTimeout(() => {
+        refreshTimerRef.current = null;
+        void loadCompetitionWorkspace(selectedCompetitionId);
+      }, 250);
+    };
+
+    const handleCompetitionEvent = (event: Event) => {
+      const message = event as MessageEvent<string>;
+      setEventStreamState("live");
+      setLastEventLabel(describeCompetitionEvent(message.type, message.data));
+      scheduleRefresh();
+    };
+
+    competitionEventTypes.forEach((eventType) => {
+      eventSource.addEventListener(eventType, handleCompetitionEvent);
+    });
+
+    eventSource.onopen = () => {
+      setEventStreamState("live");
+    };
+
+    eventSource.onerror = () => {
+      setEventStreamState("retrying");
+    };
+
+    return () => {
+      competitionEventTypes.forEach((eventType) => {
+        eventSource.removeEventListener(eventType, handleCompetitionEvent);
+      });
+      eventSource.close();
+      if (refreshTimerRef.current != null) {
+        window.clearTimeout(refreshTimerRef.current);
+        refreshTimerRef.current = null;
+      }
+    };
+  }, [selectedCompetitionId, isAdmin]);
 
   async function bootstrap() {
     setLoading(true);
@@ -434,6 +504,51 @@ export function App() {
     }
   }
 
+  function eventStreamLabel(state: EventStreamState) {
+    switch (state) {
+      case "live":
+        return "실시간 연결됨";
+      case "retrying":
+        return "재연결 중";
+      case "connecting":
+        return "연결 준비 중";
+      default:
+        return "대회 선택 대기";
+    }
+  }
+
+  function describeCompetitionEvent(eventType: string, payloadText: string) {
+    let payload: Record<string, unknown> | null = null;
+    try {
+      payload = JSON.parse(payloadText) as Record<string, unknown>;
+    } catch {
+      payload = null;
+    }
+
+    switch (eventType as CompetitionEventType) {
+      case "announcement.created":
+        return `공지 갱신: ${stringValue(payload?.title) ?? "새 공지"}`;
+      case "competition.created":
+        return `대회 생성: ${stringValue(payload?.title) ?? "새 대회"}`;
+      case "competition.transitioned":
+        return `상태 변경: ${stringValue(payload?.targetStatus) ?? "업데이트"}`;
+      case "score.adjusted":
+        return `점수 조정: ${stringValue(payload?.teamName) ?? "팀"} ${numberValue(payload?.points) ?? 0}점`;
+      case "submission.correct":
+        return `정답 반영: ${stringValue(payload?.teamName) ?? "팀"} +${numberValue(payload?.awardedScore) ?? 0}점`;
+      default:
+        return "대회 이벤트 수신";
+    }
+  }
+
+  function stringValue(value: unknown) {
+    return typeof value === "string" ? value : null;
+  }
+
+  function numberValue(value: unknown) {
+    return typeof value === "number" ? value : null;
+  }
+
   return (
     <main className="app-shell">
       <section className="masthead">
@@ -451,11 +566,13 @@ export function App() {
             <>
               <strong>{user.username}</strong>
               <span>{user.role}</span>
+              <small className={`stream-badge stream-${eventStreamState}`}>{eventStreamLabel(eventStreamState)}</small>
             </>
           ) : (
             <>
               <strong>비로그인</strong>
               <span>쓰기 작업은 로그인 후 사용 가능</span>
+              <small className={`stream-badge stream-${eventStreamState}`}>{eventStreamLabel(eventStreamState)}</small>
             </>
           )}
         </div>
@@ -515,6 +632,10 @@ export function App() {
               <article><span>문제</span><strong>{challenges.length}</strong></article>
               <article><span>팀</span><strong>{teams.length}</strong></article>
               <article><span>선택 팀 점수</span><strong>{selectedTeam?.totalScore ?? "-"}</strong></article>
+            </div>
+            <div className="stream-status" aria-live="polite">
+              <strong>{eventStreamLabel(eventStreamState)}</strong>
+              <span>{lastEventLabel ?? "새 이벤트가 들어오면 작업공간을 자동으로 다시 불러옵니다."}</span>
             </div>
             {pageError ? <p className="notice error">{pageError}</p> : null}
             {submissionState ? <p className="notice success">{submissionState}</p> : null}
