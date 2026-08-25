@@ -197,6 +197,7 @@ export function App() {
   const isAdmin = user?.role === "ADMIN";
   const selectedChallenge = challenges.find((item) => item.id === selectedChallengeId) ?? challenges[0] ?? null;
   const selectedTeam = teams.find((team) => team.id === selectedTeamId) ?? null;
+  const parsedImportBundle = parseImportBundle(exportBundleText);
   const refreshTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -700,6 +701,15 @@ export function App() {
     return typeof value === "number" ? value : null;
   }
 
+  function parseImportBundle(bundleText: string) {
+    if (!bundleText.trim()) return null;
+    try {
+      return JSON.parse(bundleText) as CompetitionExportBundle;
+    } catch {
+      return null;
+    }
+  }
+
   function updateHintDraft(index: number, key: keyof HintDraft, value: string) {
     setChallengeForm((current) => ({
       ...current,
@@ -858,6 +868,7 @@ export function App() {
                           <article key={attachment.id} className="attachment-card">
                             <strong>{attachment.fileName}</strong>
                             <span>{attachment.contentType}</span>
+                            <code>{attachment.storageKey}</code>
                             <small>{attachment.sizeBytes.toLocaleString()} bytes</small>
                           </article>
                         ))}
@@ -1029,6 +1040,14 @@ export function App() {
                 <button type="button" onClick={() => void handleCompetitionExport()} disabled={!selectedCompetitionId || busyAction === "competition-export"}>
                   {busyAction === "competition-export" ? "내보내는 중..." : "현재 대회 JSON 내보내기"}
                 </button>
+                {parsedImportBundle ? (
+                  <article className="import-bundle-summary">
+                    <strong>{parsedImportBundle.competition.title}</strong>
+                    <span>{parsedImportBundle.competition.slug} · {parsedImportBundle.challenges.length}문제 · {parsedImportBundle.announcements.length}공지</span>
+                  </article>
+                ) : exportBundleText.trim() ? (
+                  <p className="notice error">JSON 형식이 올바르지 않아 가져오기 작업을 만들 수 없습니다.</p>
+                ) : null}
                 <label>
                   <span>번들 JSON</span>
                   <textarea
@@ -1040,7 +1059,7 @@ export function App() {
                 </label>
               </div>
               <form className="stack-form compact form-spacer" onSubmit={handleCreateImportJob}>
-                <button type="submit" disabled={!exportBundleText.trim() || busyAction === "import-job-create"}>
+                <button type="submit" disabled={!parsedImportBundle || busyAction === "import-job-create"}>
                   {busyAction === "import-job-create" ? "스테이징 중..." : "가져오기 작업 생성"}
                 </button>
               </form>

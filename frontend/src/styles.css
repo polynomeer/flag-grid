@@ -282,6 +282,7 @@ h1 {
 .challenge-meta em,
 .leaderboard-row em,
 .attachment-card span,
+.attachment-card code,
 .attachment-card small {
   color: var(--muted);
 }
@@ -396,6 +397,7 @@ h1 {
 .attachment-card,
 .announcement-card,
 .audit-card,
+.import-bundle-summary,
 .import-job-card,
 .leaderboard-row,
 .last-result {
@@ -439,15 +441,27 @@ h1 {
   color: var(--muted);
 }
 
+.attachment-card code,
+.import-bundle-summary span,
+.import-job-card span {
+  margin-top: 8px;
+  line-height: 1.6;
+}
+
+.attachment-card code {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.import-bundle-summary strong,
 .import-job-card strong,
 .import-job-card span {
   display: block;
 }
 
+.import-bundle-summary span,
 .import-job-card span {
-  margin-top: 8px;
   color: var(--muted);
-  line-height: 1.6;
 }
 
 .notice {
