@@ -1131,6 +1131,57 @@ textarea:disabled {
   line-height: 1.45;
 }
 
+.resource-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.resource-card {
+  padding: 14px;
+  border: 1px solid rgba(115, 161, 204, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.resource-card span,
+.resource-card small {
+  display: block;
+}
+
+.resource-card span {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.76rem;
+}
+
+.resource-card strong {
+  display: block;
+  margin: 8px 0 6px;
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+
+.resource-card small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.resource-ready {
+  border-color: rgba(89, 240, 194, 0.22);
+  background: rgba(89, 240, 194, 0.08);
+}
+
+.resource-watch {
+  border-color: rgba(255, 183, 77, 0.24);
+  background: rgba(255, 183, 77, 0.07);
+}
+
+.resource-idle {
+  border-color: rgba(115, 161, 204, 0.2);
+  background: rgba(115, 161, 204, 0.06);
+}
+
 .detail-flow {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
@@ -1862,6 +1913,7 @@ textarea:disabled {
   .hero-metrics,
   .hero-statusbar,
   .arena-ribbon,
+  .resource-strip,
   .timeline-strip,
   .entry-hero,
   .arena-entry-summary,

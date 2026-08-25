@@ -351,6 +351,24 @@ export function App() {
       : selectedChallenge.score >= 300
         ? "고점 압박"
         : "안정 점수";
+  const resourcePriorityCards = selectedChallenge == null ? [] : [
+    {
+      label: "힌트 라인",
+      headline: lockedHintCount > 0 ? `${lockedHintCount}개 잠김` : "즉시 확인 가능",
+      detail: lockedHintCount > 0
+        ? "막히는 구간 대비용으로 점수 여유를 보고 해제하세요."
+        : "해제된 힌트만 남아 있어 바로 본문 확인이 가능합니다.",
+      tone: lockedHintCount > 0 ? "resource-watch" : "resource-ready",
+    },
+    {
+      label: "첨부 라인",
+      headline: selectedChallenge.attachments.length > 0 ? `${selectedChallenge.attachments.length}개 준비` : "첨부 없음",
+      detail: selectedChallenge.attachments.length > 0
+        ? "파일형 문제면 다운로드 티켓부터 열고 로컬 분석 동선을 확보하세요."
+        : "본문과 힌트 중심으로 바로 풀이를 이어갈 수 있습니다.",
+      tone: selectedChallenge.attachments.length > 0 ? "resource-ready" : "resource-idle",
+    },
+  ];
   const challengeReadinessChecks = selectedChallenge == null ? [] : [
     {
       label: "식별자",
@@ -1762,6 +1780,15 @@ export function App() {
                       </div>
                     </section>
                     <section className="detail-column detail-column-side">
+                      <div className="resource-strip">
+                        {resourcePriorityCards.map((item) => (
+                          <article key={item.label} className={`resource-card ${item.tone}`}>
+                            <span>{item.label}</span>
+                            <strong>{item.headline}</strong>
+                            <small>{item.detail}</small>
+                          </article>
+                        ))}
+                      </div>
                       <div className="detail-block">
                         <div className="detail-block-head">
                           <h3>힌트</h3>
