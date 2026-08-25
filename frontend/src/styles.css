@@ -473,6 +473,66 @@ textarea:disabled {
   color: var(--muted);
 }
 
+.squad-hero {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.squad-hero article,
+.team-row-meta {
+  padding: 12px 14px;
+  border: 1px solid rgba(115, 161, 204, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.squad-hero span,
+.team-row-meta small,
+.team-row-meta em {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.74rem;
+  font-style: normal;
+}
+
+.squad-hero strong,
+.squad-hero small,
+.team-row-main,
+.team-row-meta {
+  display: block;
+}
+
+.squad-hero strong,
+.squad-hero small {
+  margin-top: 8px;
+}
+
+.squad-hero small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.team-row {
+  display: grid;
+  gap: 10px;
+}
+
+.team-row-main,
+.team-row-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.team-row-meta {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
 .hero-panel {
   padding: 22px;
   border-color: rgba(89, 240, 194, 0.18);
@@ -1199,6 +1259,7 @@ textarea:disabled {
   .hero-statusbar,
   .arena-ribbon,
   .timeline-strip,
+  .squad-hero,
   .registry-summary,
   .registry-filters,
   .challenge-command-bar,

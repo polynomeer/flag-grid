@@ -1025,6 +1025,18 @@ export function App() {
 
           <section className="panel">
             <div className="panel-head"><h2>스쿼드</h2><span>{selectedTeamId ? `선택 #${selectedTeamId}` : "미선택"}</span></div>
+            <div className="squad-hero">
+              <article>
+                <span>현재 스쿼드</span>
+                <strong>{selectedTeam?.name ?? "미선택"}</strong>
+                <small>{selectedTeam ? `${selectedTeam.totalScore} pts` : "팀을 선택하거나 새로 생성하세요."}</small>
+              </article>
+              <article>
+                <span>진입 상태</span>
+                <strong>{user ? "Linked" : "Guest"}</strong>
+                <small>{selectedCompetitionId ? `Arena #${selectedCompetitionId}` : "대회 선택 필요"}</small>
+              </article>
+            </div>
             <form className="stack-form compact" onSubmit={handleCreateTeam} data-testid="team-create-form">
               <label><span>새 팀 이름</span><input data-testid="team-name-input" placeholder="red-team" value={teamName} onChange={(e) => setTeamName(e.target.value)} /></label>
               <button data-testid="team-create-submit" type="submit" disabled={!user || !selectedCompetitionId || busyAction === "create-team"}>
@@ -1034,7 +1046,14 @@ export function App() {
             <div className="team-list" data-testid="team-list">
               {teams.map((team) => (
                 <button key={team.id} data-testid={`team-row-${team.id}`} className={`team-row ${team.id === selectedTeamId ? "active" : ""}`} type="button" onClick={() => setSelectedTeamId(team.id)}>
-                  <strong>{team.name}</strong><span>{team.totalScore} pts</span>
+                  <div className="team-row-main">
+                    <strong>{team.name}</strong>
+                    <span>{team.totalScore} pts</span>
+                  </div>
+                  <div className="team-row-meta">
+                    <small>{team.status}</small>
+                    <em>{team.scoreVisibility}</em>
+                  </div>
                 </button>
               ))}
             </div>
