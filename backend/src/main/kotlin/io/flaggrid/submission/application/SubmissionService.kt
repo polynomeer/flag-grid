@@ -5,6 +5,7 @@ import io.flaggrid.challenge.domain.ChallengeStatus
 import io.flaggrid.competition.application.CompetitionService
 import io.flaggrid.competition.domain.CompetitionStatus
 import io.flaggrid.integration.application.EventStreamService
+import io.flaggrid.shared.domain.BadRequestException
 import io.flaggrid.shared.domain.ConflictException
 import io.flaggrid.submission.domain.SubmissionResult
 import io.flaggrid.submission.infrastructure.ChallengeSolveEntity
@@ -42,7 +43,15 @@ class SubmissionService(
         val challenge = challengeService.findEntity(competitionId, challengeId)
         val teamId = request.teamId ?: error("validated team id is required")
         val team = teamService.getEntity(competitionId, teamId)
-        val requestId = UUID.fromString(idempotencyKey)
+        val requestId = try {
+            UUID.fromString(idempotencyKey)
+        } catch (_: IllegalArgumentException) {
+            throw BadRequestException(
+                code = "SUBMISSION-400",
+                title = "Invalid idempotency key",
+                message = "Idempotency-Key must be a valid UUID",
+            )
+        }
 
         if (competition.status != CompetitionStatus.RUNNING) {
             throw ConflictException(

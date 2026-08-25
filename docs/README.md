@@ -26,6 +26,7 @@
 - 고정 포트를 강제하고 싶으면 `BACKEND_PORT=18080 FRONTEND_PORT=15173 ./scripts/run_stack.sh up`처럼 실행합니다.
 - 백엔드 핵심 흐름 smoke 검증은 `./scripts/smoke_run.sh`로 수행합니다.
 - 릴리스 게이트 일괄 검증은 `./scripts/tools_health.sh`로 수행합니다.
+- 보안 회귀 검증은 `./scripts/security_regression.sh`로 수행합니다.
 - 브라우저 E2E 검증은 `./scripts/play_e2e.sh`로 수행합니다.
 - 동시 제출/핫 문제 부하 검증은 `./scripts/load_submission_hot.sh`로 수행합니다.
 - 다중 인스턴스 Redis live fan-out 검증은 `./scripts/redis_live_smoke.sh`로 수행합니다.

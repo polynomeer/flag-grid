@@ -27,10 +27,11 @@
 5. 프런트엔드 단독 검증이 필요하면 `cd frontend && npm run build`를 사용합니다.
 6. API 핵심 시나리오 smoke 검증이 필요하면 `./scripts/smoke_run.sh`를 사용합니다.
 7. 릴리스 게이트를 한 번에 확인하려면 `./scripts/tools_health.sh`를 사용합니다.
-8. 브라우저 참가 흐름 E2E 검증이 필요하면 `./scripts/play_e2e.sh`를 사용합니다.
-9. 핫 문제 제출 부하 검증이 필요하면 `./scripts/load_submission_hot.sh`를 사용합니다.
-10. 다중 인스턴스 Redis fan-out 검증이 필요하면 `./scripts/redis_live_smoke.sh`를 사용합니다.
-11. `redis_live_smoke.sh`는 기본적으로 최신 backend 이미지를 다시 빌드하며, 재빌드 생략이 필요하면 `BUILD_BACKEND_IMAGE=false`를 사용합니다.
+8. 역할 경계와 입력 검증 보안 회귀가 필요하면 `./scripts/security_regression.sh`를 사용합니다.
+9. 브라우저 참가 흐름 E2E 검증이 필요하면 `./scripts/play_e2e.sh`를 사용합니다.
+10. 핫 문제 제출 부하 검증이 필요하면 `./scripts/load_submission_hot.sh`를 사용합니다.
+11. 다중 인스턴스 Redis fan-out 검증이 필요하면 `./scripts/redis_live_smoke.sh`를 사용합니다.
+12. `redis_live_smoke.sh`는 기본적으로 최신 backend 이미지를 다시 빌드하며, 재빌드 생략이 필요하면 `BUILD_BACKEND_IMAGE=false`를 사용합니다.
 
 ## 정상 기동 절차
 1. `./scripts/run_stack.sh up`을 실행합니다.
@@ -38,10 +39,11 @@
 3. 브라우저에서 프런트엔드 URL을 열고 로그인 화면이 노출되는지 확인합니다.
 4. 백엔드 헬스 확인이 필요하면 `/api/v1/health` 또는 현재 노출된 API 엔드포인트를 점검합니다.
 5. 기동 직후 핵심 기능 점검은 `./scripts/smoke_run.sh`로 수행합니다.
-6. 테스트, 빌드, Docker 기동, smoke를 한 번에 검증하려면 `./scripts/tools_health.sh`를 사용합니다.
-7. 참가자 브라우저 경로까지 확인하려면 `./scripts/play_e2e.sh`를 사용합니다.
-8. 제출 경쟁 상태와 핫 문제 응답 시간을 보려면 `./scripts/load_submission_hot.sh`를 사용합니다.
-9. 두 백엔드 인스턴스 간 live SSE 전달을 확인하려면 `./scripts/redis_live_smoke.sh`를 사용합니다.
+6. 테스트, 빌드, Docker 기동, smoke, 보안 회귀를 한 번에 검증하려면 `./scripts/tools_health.sh`를 사용합니다.
+7. 역할 경계와 `Idempotency-Key` 입력 검증을 빠르게 확인하려면 `./scripts/security_regression.sh`를 사용합니다.
+8. 참가자 브라우저 경로까지 확인하려면 `./scripts/play_e2e.sh`를 사용합니다.
+9. 제출 경쟁 상태와 핫 문제 응답 시간을 보려면 `./scripts/load_submission_hot.sh`를 사용합니다.
+10. 두 백엔드 인스턴스 간 live SSE 전달을 확인하려면 `./scripts/redis_live_smoke.sh`를 사용합니다.
 
 ## 권장 검증 계정
 - 참가자: `player / player123!`
@@ -154,5 +156,4 @@
 - 운영자가 대회 상태 전이와 공지를 계속 수행할 수 있습니다.
 
 ## 후속 보강 예정
-- 다중 인스턴스 Redis smoke 체크 절차 추가
-- 보안 회귀 자동 점검 추가
+- 운영 리허설 체크리스트 확장

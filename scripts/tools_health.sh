@@ -5,6 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MAVEN_REPO_LOCAL="${MAVEN_REPO_LOCAL:-$ROOT_DIR/.m2/repository}"
 KEEP_STACK="${KEEP_STACK:-false}"
 STACK_STARTED="false"
+STACK_DATA_DIR=""
 
 usage() {
   cat <<'EOF'
@@ -19,7 +20,10 @@ EOF
 
 cleanup() {
   if [[ "$STACK_STARTED" == "true" && "$KEEP_STACK" != "true" ]]; then
-    "$ROOT_DIR/scripts/run_stack.sh" down >/dev/null
+    BACKEND_DATA_DIR="$STACK_DATA_DIR" "$ROOT_DIR/scripts/run_stack.sh" down >/dev/null
+  fi
+  if [[ -n "$STACK_DATA_DIR" && -d "$STACK_DATA_DIR" && "$KEEP_STACK" != "true" ]]; then
+    rm -rf "$STACK_DATA_DIR"
   fi
 }
 trap cleanup EXIT
@@ -32,12 +36,12 @@ require_command() {
 }
 
 run_backend_tests() {
-  echo "[1/4] backend tests"
+  echo "[1/5] backend tests"
   mvn -pl backend -Dmaven.repo.local="$MAVEN_REPO_LOCAL" test
 }
 
 run_frontend_build() {
-  echo "[2/4] frontend build"
+  echo "[2/5] frontend build"
   (
     cd "$ROOT_DIR/frontend"
     npm run build
@@ -45,9 +49,10 @@ run_frontend_build() {
 }
 
 start_stack() {
-  echo "[3/4] docker stack up"
+  echo "[3/5] docker stack up"
   local output backend_url
-  output="$("$ROOT_DIR/scripts/run_stack.sh" up)"
+  STACK_DATA_DIR="$(mktemp -d "${TMPDIR:-/tmp}/flaggrid-tools-health-data.XXXXXX")"
+  output="$(BACKEND_DATA_DIR="$STACK_DATA_DIR" "$ROOT_DIR/scripts/run_stack.sh" up)"
   STACK_STARTED="true"
   echo "$output"
   backend_url="$(printf '%s\n' "$output" | awk '/^Backend:/ {print $2}')"
@@ -59,8 +64,13 @@ start_stack() {
 }
 
 run_smoke() {
-  echo "[4/4] api smoke"
+  echo "[4/5] api smoke"
   BASE_URL="$BACKEND_URL" "$ROOT_DIR/scripts/smoke_run.sh"
+}
+
+run_security_regression() {
+  echo "[5/5] security regression"
+  BASE_URL="$BACKEND_URL" "$ROOT_DIR/scripts/security_regression.sh"
 }
 
 main() {
@@ -77,6 +87,7 @@ main() {
   run_frontend_build
   start_stack
   run_smoke
+  run_security_regression
 
   if [[ "$KEEP_STACK" == "true" ]]; then
     echo "Health check passed. Stack is still running at $BACKEND_URL"

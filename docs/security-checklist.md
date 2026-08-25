@@ -67,11 +67,14 @@
 4. 실제 노출 포트 기준으로 `BASE_URL=http://localhost:<backend-port> ./scripts/smoke_run.sh`
 5. 운영자 계정과 참가자 계정으로 UI 권한 경계를 수동 확인
 6. 반복 검증 시 `./scripts/tools_health.sh`로 1~4단계를 묶어 실행
-7. 브라우저 회귀 검증 시 `./scripts/play_e2e.sh`로 참가자 핵심 흐름 확인
-8. 제출 경쟁 상태 점검 시 `./scripts/load_submission_hot.sh`로 동일 팀 정답 경합이 409로 수렴하는지 확인
-9. 다중 인스턴스 운영 전 Redis 사용 시 `./scripts/redis_live_smoke.sh`로 cross-instance live fan-out을 확인
+7. 역할 경계와 `Idempotency-Key` 회귀는 `./scripts/security_regression.sh`로 점검
+8. 브라우저 회귀 검증 시 `./scripts/play_e2e.sh`로 참가자 핵심 흐름 확인
+9. 제출 경쟁 상태 점검 시 `./scripts/load_submission_hot.sh`로 동일 팀 정답 경합이 409로 수렴하는지 확인
+10. 다중 인스턴스 운영 전 Redis 사용 시 `./scripts/redis_live_smoke.sh`로 cross-instance live fan-out을 확인
 
-## 후속 자동화 예정
-- Playwright 기반 브라우저 E2E
-- 동시 제출과 핫 문제 부하 테스트
-- 보안 회귀용 역할 매트릭스 자동 점검
+## 자동화된 보안 회귀 범위
+- `PLAYER`의 관리자 쓰기 API 차단
+- `AUTHOR`의 문제 관리 허용과 운영 작업 차단
+- `OPERATOR`의 운영 작업 허용과 Import/Export 차단
+- 잘못된 `Idempotency-Key`의 400 거부
+- 관리자 쓰기 이후 감사 로그 누적 확인

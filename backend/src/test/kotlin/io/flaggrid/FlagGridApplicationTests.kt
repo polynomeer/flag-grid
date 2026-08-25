@@ -231,6 +231,64 @@ class FlagGridApplicationTests {
     }
 
     @Test
+    fun `invalid idempotency key returns bad request`() {
+        val adminSession = login("admin", "admin123!")
+        val playerSession = login("player", "player123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"invalid-key-ctf","title":"Invalid Key CTF","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"READY"}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"RUNNING"}""")
+        ).andExpect(status().isOk)
+
+        val teamId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/teams")
+                    .session(playerSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"invalid-key-team"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val challengeId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"invalid-key-flag","title":"Invalid Key Flag","category":"misc","bodyMarkdown":"body","score":10,"flag":"FLAG{invalid}"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+        openChallenge(competitionId, challengeId, adminSession)
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$challengeId/submissions")
+                .session(playerSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Idempotency-Key", "not-a-uuid")
+                .content("""{"teamId":$teamId,"flag":"FLAG{invalid}"}""")
+        )
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.code", equalTo("SUBMISSION-400")))
+    }
+
+    @Test
     fun `concurrent duplicate solve returns conflict instead of server error`() {
         val adminSession = login("admin", "admin123!")
         val playerSession = login("player", "player123!")
