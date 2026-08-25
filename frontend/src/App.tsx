@@ -172,6 +172,7 @@ type CompetitionEventType =
   | "resync-required"
   | "score.adjusted"
   | "submission.correct";
+type EventPulseTone = "idle" | "announcement" | "score" | "system";
 
 const teamStorageKey = (competitionId: number) => `flaggrid.team.${competitionId}`;
 const competitionEventTypes: CompetitionEventType[] = [
@@ -235,6 +236,7 @@ export function App() {
   const [competitionOverview, setCompetitionOverview] = useState<CompetitionOverview | null>(null);
   const [eventStreamState, setEventStreamState] = useState<EventStreamState>("idle");
   const [lastEventLabel, setLastEventLabel] = useState<string | null>(null);
+  const [eventPulseTone, setEventPulseTone] = useState<EventPulseTone>("idle");
 
   const [flagInput, setFlagInput] = useState("");
   const [lastSubmission, setLastSubmission] = useState<SubmissionResult | null>(null);
@@ -305,6 +307,7 @@ export function App() {
   ].filter((value): value is string => value != null);
   const parsedImportBundle = parseImportBundle(exportBundleText);
   const refreshTimerRef = useRef<number | null>(null);
+  const eventPulseTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     void bootstrap();
@@ -354,6 +357,7 @@ export function App() {
     if (selectedCompetitionId == null) {
       setEventStreamState("idle");
       setLastEventLabel(null);
+      setEventPulseTone("idle");
       return;
     }
 
@@ -372,16 +376,29 @@ export function App() {
       }, 250);
     };
 
+    const triggerEventPulse = (tone: EventPulseTone) => {
+      setEventPulseTone(tone);
+      if (eventPulseTimerRef.current != null) {
+        window.clearTimeout(eventPulseTimerRef.current);
+      }
+      eventPulseTimerRef.current = window.setTimeout(() => {
+        eventPulseTimerRef.current = null;
+        setEventPulseTone("idle");
+      }, 1800);
+    };
+
     const handleCompetitionEvent = (event: Event) => {
       const message = event as MessageEvent<string>;
       setEventStreamState("live");
       setLastEventLabel(describeCompetitionEvent(message.type, message.data));
+      triggerEventPulse(eventPulseToneForType(message.type));
       scheduleRefresh();
     };
 
     const handleResyncRequired = () => {
       setEventStreamState("retrying");
       setLastEventLabel("이벤트 이력 공백이 감지되어 작업공간을 전체 동기화합니다.");
+      triggerEventPulse("system");
       scheduleRefresh();
     };
 
@@ -407,6 +424,10 @@ export function App() {
       if (refreshTimerRef.current != null) {
         window.clearTimeout(refreshTimerRef.current);
         refreshTimerRef.current = null;
+      }
+      if (eventPulseTimerRef.current != null) {
+        window.clearTimeout(eventPulseTimerRef.current);
+        eventPulseTimerRef.current = null;
       }
     };
   }, [selectedCompetitionId, canReadAuditLogs, canViewOperationsOverview]);
@@ -858,6 +879,18 @@ export function App() {
     return value ? new Date(value).toLocaleString() : "없음";
   }
 
+  function eventPulseToneForType(eventType: string): EventPulseTone {
+    switch (eventType as CompetitionEventType) {
+      case "announcement.created":
+        return "announcement";
+      case "score.adjusted":
+      case "submission.correct":
+        return "score";
+      default:
+        return "system";
+    }
+  }
+
   function describeCompetitionEvent(eventType: string, payloadText: string) {
     let payload: Record<string, unknown> | null = null;
     try {
@@ -1003,7 +1036,7 @@ export function App() {
         </aside>
 
         <section className="main-stage">
-          <section className="panel hero-panel">
+          <section className={`panel hero-panel event-pulse-${eventPulseTone}`}>
             <div className="panel-head">
               <h2 data-testid="competition-title">{competition?.title ?? "대회를 선택하세요"}</h2>
               {competition ? <span className={statusTone(competition.status)}>{competition.status}</span> : null}
@@ -1052,7 +1085,7 @@ export function App() {
                 </div>
               </article>
             </div>
-            <div className="stream-status" aria-live="polite">
+            <div className={`stream-status stream-status-${eventPulseTone}`} aria-live="polite">
               <strong>{eventStreamLabel(eventStreamState)}</strong>
               <span>{lastEventLabel ?? "새 이벤트가 들어오면 작업공간을 자동으로 다시 불러옵니다."}</span>
             </div>
@@ -1256,7 +1289,7 @@ export function App() {
 
               <section className="panel board-panel">
                 <div className="panel-head"><h2>전장 피드</h2><span>{announcements.length}개</span></div>
-                <div className="feed-signal">
+                <div className={`feed-signal feed-signal-${eventPulseTone}`}>
                   <strong>최근 브리핑</strong>
                   <span>{recentAnnouncements[0] ? recentAnnouncements[0].title : "아직 공지가 없습니다."}</span>
                 </div>
