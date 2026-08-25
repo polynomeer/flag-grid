@@ -267,6 +267,8 @@ export function App() {
   const selectedChallenge = challenges.find((item) => item.id === selectedChallengeId) ?? challenges[0] ?? null;
   const isDraftChallenge = selectedChallenge?.status === "DRAFT";
   const selectedTeam = teams.find((team) => team.id === selectedTeamId) ?? null;
+  const selectedLeaderboardEntry = leaderboard.find((entry) => entry.teamId === selectedTeamId) ?? null;
+  const openChallengeCount = challenges.filter((challenge) => challenge.status === "OPEN").length;
   const parsedImportBundle = parseImportBundle(exportBundleText);
   const refreshTimerRef = useRef<number | null>(null);
 
@@ -913,7 +915,7 @@ export function App() {
       <section className={`workspace ${hasStaffWorkspace ? "workspace-admin" : ""}`}>
         <aside className="rail">
           <section className="panel">
-            <div className="panel-head"><h2>로그인</h2></div>
+            <div className="panel-head"><h2>접속 링크</h2></div>
             <form className="stack-form" onSubmit={handleLogin}>
               <label><span>아이디</span><input value={loginUsername} onChange={(e) => setLoginUsername(e.target.value)} /></label>
               <label><span>비밀번호</span><input type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} /></label>
@@ -923,7 +925,8 @@ export function App() {
           </section>
 
           <section className="panel">
-            <div className="panel-head"><h2>대회</h2><span>{competitions.length}개</span></div>
+            <div className="panel-head"><h2>아레나</h2><span>{competitions.length}개</span></div>
+            <p className="rail-note">진입할 경기장을 선택합니다. 실시간 피드와 문제 보드는 현재 선택된 대회를 기준으로 동기화됩니다.</p>
             <div className="competition-list">
               {competitions.map((item) => (
                 <button key={item.id} className={`competition-chip ${item.id === selectedCompetitionId ? "active" : ""}`} onClick={() => setSelectedCompetitionId(item.id)} type="button">
@@ -936,7 +939,7 @@ export function App() {
           </section>
 
           <section className="panel">
-            <div className="panel-head"><h2>팀</h2><span>{selectedTeamId ? `선택 #${selectedTeamId}` : "미선택"}</span></div>
+            <div className="panel-head"><h2>스쿼드</h2><span>{selectedTeamId ? `선택 #${selectedTeamId}` : "미선택"}</span></div>
             <form className="stack-form compact" onSubmit={handleCreateTeam}>
               <label><span>새 팀 이름</span><input placeholder="red-team" value={teamName} onChange={(e) => setTeamName(e.target.value)} /></label>
               <button type="submit" disabled={!user || !selectedCompetitionId || busyAction === "create-team"}>
@@ -959,11 +962,24 @@ export function App() {
               <h2>{competition?.title ?? "대회를 선택하세요"}</h2>
               {competition ? <span className={statusTone(competition.status)}>{competition.status}</span> : null}
             </div>
+            <div className="hero-banner">
+              <strong>{competition ? `${competition.slug} // ${competition.mode}` : "NO ARENA SELECTED"}</strong>
+              <span>
+                {selectedTeam
+                  ? `${selectedTeam.name} 팀이 현재 전장에 연결되어 있습니다.`
+                  : "참가 팀을 선택하거나 새로 생성해 전장에 입장하세요."}
+              </span>
+            </div>
             <div className="hero-metrics">
               <article><span>모드</span><strong>{competition?.mode ?? "-"}</strong></article>
-              <article><span>문제</span><strong>{challenges.length}</strong></article>
+              <article><span>공개 문제</span><strong>{openChallengeCount}</strong></article>
               <article><span>팀</span><strong>{teams.length}</strong></article>
-              <article><span>선택 팀 점수</span><strong>{selectedTeam?.totalScore ?? "-"}</strong></article>
+              <article><span>현재 점수</span><strong>{selectedTeam?.totalScore ?? "-"}</strong></article>
+            </div>
+            <div className="hero-statusbar">
+              <article><span>현재 세션</span><strong>{user ? `${user.username} / ${user.role}` : "GUEST"}</strong></article>
+              <article><span>선택 스쿼드</span><strong>{selectedTeam ? selectedTeam.name : "NOT READY"}</strong></article>
+              <article><span>현재 순위</span><strong>{selectedLeaderboardEntry ? `#${selectedLeaderboardEntry.rank}` : "-"}</strong></article>
             </div>
             <div className="stream-status" aria-live="polite">
               <strong>{eventStreamLabel(eventStreamState)}</strong>
@@ -975,11 +991,16 @@ export function App() {
 
           <section className="content-grid">
             <div className="panel">
-              <div className="panel-head"><h2>문제 목록</h2><span>{selectedChallenge ? `선택 #${selectedChallenge.id}` : "선택 없음"}</span></div>
+              <div className="panel-head"><h2>문제 레지스트리</h2><span>{selectedChallenge ? `선택 #${selectedChallenge.id}` : "선택 없음"}</span></div>
+              <p className="rail-note">카테고리와 점수를 기준으로 현재 열려 있는 전장을 훑고, 우측 보드에서 바로 풀이 흐름을 이어갑니다.</p>
               <div className="challenge-list">
                 {challenges.map((challenge) => (
                   <button key={challenge.id} className={`challenge-card ${challenge.id === selectedChallenge?.id ? "active" : ""}`} type="button" onClick={() => setSelectedChallengeId(challenge.id)}>
-                    <div><strong>{challenge.title}</strong><p>{challenge.category}</p></div>
+                    <div className="challenge-card-body">
+                      <strong>{challenge.title}</strong>
+                      <p>{challenge.category}</p>
+                      <small className="challenge-state">{challenge.status}</small>
+                    </div>
                     <div className="challenge-meta"><span>{challenge.score} pts</span><em className={statusTone(challenge.status)}>{challenge.status}</em></div>
                   </button>
                 ))}
@@ -990,6 +1011,11 @@ export function App() {
               <div className="panel-head"><h2>{selectedChallenge?.title ?? "문제를 선택하세요"}</h2>{selectedChallenge ? <span>{selectedChallenge.score} pts</span> : null}</div>
               {selectedChallenge ? (
                 <>
+                  <div className="hero-statusbar detail-statusbar">
+                    <article><span>카테고리</span><strong>{selectedChallenge.category}</strong></article>
+                    <article><span>상태</span><strong>{selectedChallenge.status}</strong></article>
+                    <article><span>첨부 수</span><strong>{selectedChallenge.attachments.length}</strong></article>
+                  </div>
                   <p className="markdown-block">{selectedChallenge.bodyMarkdown}</p>
                   <form className="stack-form" onSubmit={handleSubmitFlag}>
                     <label><span>Flag 제출</span><input placeholder="FLAG{...}" value={flagInput} onChange={(e) => setFlagInput(e.target.value)} /></label>
@@ -1037,29 +1063,31 @@ export function App() {
               ) : <p className="empty">이 대회에 공개된 문제가 아직 없습니다.</p>}
             </div>
 
-            <div className="panel">
-              <div className="panel-head"><h2>리더보드</h2><span>{leaderboard.length}팀</span></div>
-              <div className="leaderboard">
-                {leaderboard.map((entry) => (
-                  <article key={entry.teamId} className="leaderboard-row">
-                    <strong>#{entry.rank}</strong><span>{entry.teamName}</span><em>{entry.totalScore} pts</em>
-                  </article>
-                ))}
-              </div>
-              {lastSubmission ? <div className="last-result"><span>최근 제출 #{lastSubmission.submissionId}</span><strong>{lastSubmission.result}</strong></div> : null}
-            </div>
-          </section>
+            <div className="side-stack">
+              <section className="panel board-panel">
+                <div className="panel-head"><h2>리더보드</h2><span>{leaderboard.length}팀</span></div>
+                <div className="leaderboard">
+                  {leaderboard.map((entry) => (
+                    <article key={entry.teamId} className={`leaderboard-row ${entry.teamId === selectedTeamId ? "active" : ""}`}>
+                      <strong>#{entry.rank}</strong><span>{entry.teamName}</span><em>{entry.totalScore} pts</em>
+                    </article>
+                  ))}
+                </div>
+                {lastSubmission ? <div className="last-result"><span>최근 제출 #{lastSubmission.submissionId}</span><strong>{lastSubmission.result}</strong></div> : null}
+              </section>
 
-          <section className="panel">
-            <div className="panel-head"><h2>공지</h2><span>{announcements.length}개</span></div>
-            <div className="announcement-list">
-              {announcements.map((announcement) => (
-                <article key={announcement.id} className="announcement-card">
-                  <strong>{announcement.title}</strong>
-                  <p>{announcement.bodyMarkdown}</p>
-                  <small>{announcement.authorUsername} · {new Date(announcement.createdAt).toLocaleString()}</small>
-                </article>
-              ))}
+              <section className="panel board-panel">
+                <div className="panel-head"><h2>전장 피드</h2><span>{announcements.length}개</span></div>
+                <div className="announcement-list">
+                  {announcements.map((announcement) => (
+                    <article key={announcement.id} className="announcement-card">
+                      <strong>{announcement.title}</strong>
+                      <p>{announcement.bodyMarkdown}</p>
+                      <small>{announcement.authorUsername} · {new Date(announcement.createdAt).toLocaleString()}</small>
+                    </article>
+                  ))}
+                </div>
+              </section>
             </div>
           </section>
         </section>

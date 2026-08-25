@@ -162,6 +162,13 @@ h1 {
   font-size: 1rem;
 }
 
+.rail-note {
+  margin: -2px 0 0;
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 0.88rem;
+}
+
 .session-card {
   display: grid;
   align-content: space-between;
@@ -394,6 +401,26 @@ textarea:disabled {
     radial-gradient(circle at bottom right, rgba(255, 91, 31, 0.12), transparent 18%);
 }
 
+.hero-banner {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border: 1px solid rgba(89, 240, 194, 0.16);
+  background: rgba(89, 240, 194, 0.04);
+}
+
+.hero-banner strong {
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero-banner span {
+  color: var(--muted-strong);
+  line-height: 1.55;
+}
+
 .hero-metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -439,6 +466,38 @@ textarea:disabled {
   font-size: 1.34rem;
 }
 
+.hero-statusbar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.hero-statusbar article {
+  padding: 13px 14px;
+  border: 1px solid rgba(115, 161, 204, 0.14);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.hero-statusbar span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.hero-statusbar strong {
+  display: block;
+  font-size: 0.98rem;
+  text-transform: uppercase;
+}
+
+.detail-statusbar {
+  margin: 0 0 16px;
+}
+
 .content-grid {
   grid-template-columns: minmax(280px, 0.84fr) minmax(0, 1.45fr) minmax(260px, 0.78fr);
 }
@@ -449,8 +508,20 @@ textarea:disabled {
   gap: 12px;
 }
 
+.challenge-card-body {
+  display: grid;
+  gap: 6px;
+}
+
 .challenge-card p {
-  margin: 8px 0 0;
+  margin: 0;
+}
+
+.challenge-state {
+  color: var(--muted);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .challenge-meta {
@@ -551,6 +622,20 @@ textarea:disabled {
 
 .leaderboard-row strong {
   color: var(--accent);
+}
+
+.leaderboard-row.active {
+  border-color: rgba(89, 240, 194, 0.42);
+  box-shadow: inset 0 0 0 1px rgba(89, 240, 194, 0.18);
+}
+
+.side-stack {
+  display: grid;
+  gap: 14px;
+}
+
+.board-panel {
+  align-content: start;
 }
 
 .last-result {
@@ -662,6 +747,7 @@ textarea:disabled {
   .masthead,
   .subgrid,
   .hero-metrics,
+  .hero-statusbar,
   .admin-rail {
     grid-template-columns: 1fr;
   }
