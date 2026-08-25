@@ -10,3 +10,4 @@ frontend/test-results/
 .m2/
 frontend/*.tsbuildinfo
 backend-data/
+*.log

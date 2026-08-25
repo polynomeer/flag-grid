@@ -28,6 +28,7 @@
 6. API 핵심 시나리오 smoke 검증이 필요하면 `./scripts/smoke_run.sh`를 사용합니다.
 7. 릴리스 게이트를 한 번에 확인하려면 `./scripts/tools_health.sh`를 사용합니다.
 8. 브라우저 참가 흐름 E2E 검증이 필요하면 `./scripts/play_e2e.sh`를 사용합니다.
+9. 핫 문제 제출 부하 검증이 필요하면 `./scripts/load_submission_hot.sh`를 사용합니다.
 
 ## 정상 기동 절차
 1. `./scripts/run_stack.sh up`을 실행합니다.
@@ -37,6 +38,7 @@
 5. 기동 직후 핵심 기능 점검은 `./scripts/smoke_run.sh`로 수행합니다.
 6. 테스트, 빌드, Docker 기동, smoke를 한 번에 검증하려면 `./scripts/tools_health.sh`를 사용합니다.
 7. 참가자 브라우저 경로까지 확인하려면 `./scripts/play_e2e.sh`를 사용합니다.
+8. 제출 경쟁 상태와 핫 문제 응답 시간을 보려면 `./scripts/load_submission_hot.sh`를 사용합니다.
 
 ## 권장 검증 계정
 - 참가자: `player / player123!`
@@ -90,6 +92,21 @@
 - 판단:
   - snapshot 조회가 정상이고 live SSE만 늦으면 실시간 계층 저하로 분류합니다.
   - 제출 저장과 점수 집계가 정상이라면 경기 진행은 유지할 수 있습니다.
+
+### 핫 문제 제출 부하 점검
+- 목적:
+  - 잘못된 대량 제출이 200으로 처리되는지
+  - 같은 팀의 동시 정답 경쟁이 200 1건과 409 나머지로 수렴하는지
+- 실행:
+  1. `./scripts/load_submission_hot.sh`
+  2. 필요 시 `INCORRECT_REQUESTS=100 INCORRECT_CONCURRENCY=20 DUPLICATE_CORRECT_REQUESTS=12 ./scripts/load_submission_hot.sh`
+- 기대 결과:
+  - `incorrect burst`는 모두 HTTP 200
+  - `duplicate correct burst`는 정확히 1건만 HTTP 200
+  - 나머지 동일 팀 정답 제출은 HTTP 409
+  - 리더보드에서 정답 팀 점수는 1회만 반영
+- 주의:
+  - 기본 계정이 `player`, `player2` 두 개뿐이라 다팀 초대형 부하 대신 제출 경로 경쟁과 핫 문제 반복 제출을 우선 측정합니다.
 
 ### Redis fan-out 장애
 - 증상:

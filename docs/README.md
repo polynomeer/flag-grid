@@ -27,3 +27,4 @@
 - 백엔드 핵심 흐름 smoke 검증은 `./scripts/smoke_run.sh`로 수행합니다.
 - 릴리스 게이트 일괄 검증은 `./scripts/tools_health.sh`로 수행합니다.
 - 브라우저 E2E 검증은 `./scripts/play_e2e.sh`로 수행합니다.
+- 동시 제출/핫 문제 부하 검증은 `./scripts/load_submission_hot.sh`로 수행합니다.
