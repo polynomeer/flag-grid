@@ -185,6 +185,12 @@ export function App() {
   const [stagedImportJob, setStagedImportJob] = useState<ImportJobResponse | null>(null);
   const [importTargetSlug, setImportTargetSlug] = useState("");
   const [importTargetTitle, setImportTargetTitle] = useState("");
+  const [attachmentForm, setAttachmentForm] = useState({
+    fileName: "",
+    storageKey: "",
+    contentType: "application/octet-stream",
+    sizeBytes: "1024",
+  });
 
   const isAdmin = user?.role === "ADMIN";
   const selectedChallenge = challenges.find((item) => item.id === selectedChallengeId) ?? challenges[0] ?? null;
@@ -590,6 +596,34 @@ export function App() {
     }
   }
 
+  async function handleAttachmentCreate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (selectedCompetitionId == null || selectedChallenge == null) return;
+    setBusyAction("attachment-create");
+    try {
+      await api<Challenge>(`/competitions/${selectedCompetitionId}/challenges/${selectedChallenge.id}/attachments`, {
+        method: "POST",
+        body: JSON.stringify({
+          fileName: attachmentForm.fileName,
+          storageKey: attachmentForm.storageKey,
+          contentType: attachmentForm.contentType,
+          sizeBytes: Number(attachmentForm.sizeBytes),
+        }),
+      });
+      setAttachmentForm({
+        fileName: "",
+        storageKey: "",
+        contentType: "application/octet-stream",
+        sizeBytes: "1024",
+      });
+      await refreshCompetitionData();
+    } catch (error) {
+      setPageError(error instanceof Error ? error.message : "첨부 등록에 실패했습니다.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
   function statusTone(status: string) {
     switch (status) {
       case "RUNNING":
@@ -876,6 +910,15 @@ export function App() {
                   </select>
                 </label>
                 <button type="submit" disabled={!selectedChallenge || busyAction === "challenge-transition"}>문제 상태 변경</button>
+              </form>
+              <form className="stack-form compact form-spacer" onSubmit={handleAttachmentCreate}>
+                <label><span>첨부 파일명</span><input value={attachmentForm.fileName} onChange={(e) => setAttachmentForm((current) => ({ ...current, fileName: e.target.value }))} /></label>
+                <label><span>스토리지 키</span><input placeholder="challenge-assets/forensics/packet.zip" value={attachmentForm.storageKey} onChange={(e) => setAttachmentForm((current) => ({ ...current, storageKey: e.target.value }))} /></label>
+                <label><span>콘텐츠 타입</span><input value={attachmentForm.contentType} onChange={(e) => setAttachmentForm((current) => ({ ...current, contentType: e.target.value }))} /></label>
+                <label><span>바이트 크기</span><input value={attachmentForm.sizeBytes} onChange={(e) => setAttachmentForm((current) => ({ ...current, sizeBytes: e.target.value }))} /></label>
+                <button type="submit" disabled={!selectedChallenge || selectedChallenge.status !== "DRAFT" || busyAction === "attachment-create"}>
+                  {busyAction === "attachment-create" ? "등록 중..." : "첨부 메타데이터 등록"}
+                </button>
               </form>
             </section>
 
