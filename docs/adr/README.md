@@ -17,3 +17,4 @@
 - `ADR-010`: 첨부 저장소를 provider 포트 뒤로 분리
 - `ADR-011`: 운영 첨부 전송은 S3 presigned URL 사용
 - `ADR-012`: 운영 권한을 AUTHOR, OPERATOR, ADMIN으로 분리
+- `ADR-013`: 프런트엔드는 FBCTF 포팅 방향을 1차 레퍼런스로 사용
