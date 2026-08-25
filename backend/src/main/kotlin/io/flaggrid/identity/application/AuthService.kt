@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service
 class AuthService {
     private val users = mapOf(
         "admin" to AuthUser("admin", "admin123!", Role.ADMIN),
+        "operator" to AuthUser("operator", "operator123!", Role.OPERATOR),
+        "author" to AuthUser("author", "author123!", Role.AUTHOR),
         "player" to AuthUser("player", "player123!", Role.USER),
         "player2" to AuthUser("player2", "player2123!", Role.USER),
     )

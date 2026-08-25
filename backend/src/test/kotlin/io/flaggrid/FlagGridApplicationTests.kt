@@ -1185,6 +1185,129 @@ class FlagGridApplicationTests {
     }
 
     @Test
+    fun `author can manage draft challenges but cannot operate competition`() {
+        val adminSession = login("admin", "admin123!")
+        val authorSession = login("author", "author123!")
+        val playerSession = login("player", "player123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"author-scope","title":"Author Scope","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val challengeBody = mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges")
+                .session(authorSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"slug":"author-draft","title":"Author Draft","category":"misc","bodyMarkdown":"draft body","score":30,"flag":"FLAG{author}"}""")
+        )
+            .andExpect(status().isCreated)
+            .andExpect(jsonPath("$.status", equalTo("DRAFT")))
+            .andReturn()
+            .response
+            .contentAsString
+
+        val challengeId = Regex("\"id\":(\\d+)").find(challengeBody)!!.groupValues[1]
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/challenges").session(authorSession))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.items[0].slug", equalTo("author-draft")))
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/challenges"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.items").isEmpty)
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/challenges/$challengeId").session(authorSession))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.slug", equalTo("author-draft")))
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$challengeId/transitions")
+                .session(authorSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"OPEN"}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(authorSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"READY"}""")
+        )
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code", equalTo("AUTH-003")))
+
+        mockMvc.perform(
+            post("/api/v1/admin/score-adjustments")
+                .session(authorSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Idempotency-Key", "3bf85fd1-1d5c-40fd-9dc6-439a70067e87")
+                .content("""{"competitionId":$competitionId,"teamId":1,"points":5,"reason":"forbidden"}""")
+        )
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code", equalTo("AUTH-003")))
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/challenges/$challengeId").session(playerSession))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.slug", equalTo("author-draft")))
+    }
+
+    @Test
+    fun `operator can run competition operations but cannot use import export`() {
+        val adminSession = login("admin", "admin123!")
+        val operatorSession = login("operator", "operator123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"operator-scope","title":"Operator Scope","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(operatorSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"READY"}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/announcements")
+                .session(operatorSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"title":"Operator Notice","bodyMarkdown":"ops"}""")
+        )
+            .andExpect(status().isCreated)
+            .andExpect(jsonPath("$.authorUsername", equalTo("operator")))
+
+        mockMvc.perform(get("/api/v1/admin/competitions/$competitionId/overview").session(operatorSession))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.competition.slug", equalTo("operator-scope")))
+
+        mockMvc.perform(get("/api/v1/admin/audit-logs").session(operatorSession))
+            .andExpect(status().isOk)
+
+        mockMvc.perform(get("/api/v1/admin/competitions/$competitionId/export").session(operatorSession))
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code", equalTo("AUTH-003")))
+
+        mockMvc.perform(
+            post("/api/v1/admin/import-jobs")
+                .session(operatorSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"bundle":{"exportVersion":"v1","exportedAt":"2026-08-25T00:00:00Z","competition":{"slug":"x","title":"x","mode":"JEOPARDY","startsAt":null,"freezesAt":null,"endsAt":null},"challenges":[],"announcements":[]}}""")
+        )
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code", equalTo("AUTH-003")))
+    }
+
+    @Test
     fun `player cannot transition competitions`() {
         val adminSession = login("admin", "admin123!")
         val playerSession = login("player", "player123!")

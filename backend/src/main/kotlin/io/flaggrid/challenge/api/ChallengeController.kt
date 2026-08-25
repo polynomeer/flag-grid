@@ -130,7 +130,7 @@ class ChallengeController(
     ): UnlockHintResponse = challengeService.unlockHint(competitionId, challengeId, hintId, request)
 
     private fun HttpServletRequest.isAdminRequest(): Boolean =
-        currentUser()?.role == Role.ADMIN
+        currentUser()?.role?.canAccessDraftChallenges() == true
 
     private fun HttpServletRequest.currentUsername(): String? = currentUser()?.username
 

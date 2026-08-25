@@ -25,6 +25,7 @@ class ScoreAdjustmentService(
         idempotencyKey: String,
         request: CreateScoreAdjustmentRequest,
         actorUsername: String,
+        actorRole: String,
     ): ScoreAdjustmentResponse {
         val competitionId = request.competitionId ?: throw validationError("competitionId")
         val teamId = request.teamId ?: throw validationError("teamId")
@@ -68,7 +69,7 @@ class ScoreAdjustmentService(
                 points = points,
                 referenceType = "SCORE_ADJUSTMENT",
                 referenceId = idempotencyKey,
-                actorType = "ADMIN",
+                actorType = actorRole,
                 actorId = actorUsername,
                 occurredAt = Instant.now(),
             )

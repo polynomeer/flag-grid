@@ -23,6 +23,8 @@ class ScoreAdjustmentController(
         @RequestHeader("Idempotency-Key") idempotencyKey: String,
         @Valid @RequestBody request: CreateScoreAdjustmentRequest,
         session: HttpSession,
-    ): ScoreAdjustmentResponse =
-        scoreAdjustmentService.adjust(idempotencyKey, request, authService.requireUser(session).username)
+    ): ScoreAdjustmentResponse {
+        val actor = authService.requireUser(session)
+        return scoreAdjustmentService.adjust(idempotencyKey, request, actor.username, actor.role.name)
+    }
 }

@@ -87,15 +87,26 @@
 - `GET /competitions/{id}/events`
 
 ## 핵심 관리자 API
-- `POST /admin/competitions`
-- `POST /admin/competitions/{id}/transitions`
-- `POST /admin/competitions/{id}/challenges`
-- `PATCH /admin/challenges/{id}`
-- `POST /admin/challenges/{id}/publish`
+- `POST /competitions`
+- `POST /competitions/{id}/transitions`
+- `POST /competitions/{id}/challenges`
+- `PATCH /competitions/{id}/challenges/{challengeId}`
+- `POST /competitions/{id}/challenges/{challengeId}/transitions`
+- `POST /competitions/{id}/announcements`
 - `POST /admin/score-adjustments`
+- `GET /admin/competitions/{id}/overview`
+- `GET /admin/competitions/{id}/export`
 - `POST /admin/import-jobs`
+- `GET /admin/import-jobs/{id}`
 - `POST /admin/import-jobs/{id}/apply`
 - `GET /admin/audit-logs`
+
+## 운영 역할 모델
+- `USER`: 참가 흐름만 수행합니다.
+- `AUTHOR`: 문제 생성, 수정, 상태 전이, 첨부 등록과 업로드 세션 발급, 초안 문제 조회를 수행합니다.
+- `OPERATOR`: 대회 상태 전이, 공지 작성, 점수 조정, 운영 개요와 감사 로그 조회를 수행합니다.
+- `ADMIN`: `OPERATOR` 권한에 더해 대회 생성, Import/Export, 전역 인증 및 설정 정책을 수행합니다.
+- 읽기 전용 공개 API는 기본적으로 익명 접근을 허용하되, 초안 문제나 운영 데이터는 역할 검사를 적용합니다.
 
 ## 제출 및 점수 트랜잭션
 1. 사용자, 팀, 대회 소속과 권한을 검증합니다.
