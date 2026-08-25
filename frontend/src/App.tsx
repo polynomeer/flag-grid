@@ -282,6 +282,15 @@ export function App() {
   const teamLeaderboardIndex = selectedLeaderboardEntry ? leaderboard.findIndex((entry) => entry.teamId === selectedLeaderboardEntry.teamId) : -1;
   const teamAheadEntry = teamLeaderboardIndex > 0 ? leaderboard[teamLeaderboardIndex - 1] : null;
   const teamBehindEntry = teamLeaderboardIndex >= 0 && teamLeaderboardIndex < leaderboard.length - 1 ? leaderboard[teamLeaderboardIndex + 1] : null;
+  const leaderboardWindow = selectedLeaderboardEntry == null
+    ? leaderboard.slice(0, 4)
+    : leaderboard.filter((entry) => (
+      entry.teamId === selectedLeaderboardEntry.teamId
+      || entry.teamId === leaderEntry?.teamId
+      || entry.teamId === teamAheadEntry?.teamId
+      || entry.teamId === teamBehindEntry?.teamId
+    ));
+  const leaderboardMaxScore = leaderboard[0]?.totalScore ?? 0;
   const openChallengeCount = challenges.filter((challenge) => challenge.status === "OPEN").length;
   const draftChallengeCount = challenges.filter((challenge) => challenge.status === "DRAFT").length;
   const closedChallengeCount = challenges.filter((challenge) => challenge.status === "CLOSED").length;
@@ -1706,6 +1715,31 @@ export function App() {
 
               <section className="panel board-panel">
                 <div className="panel-head"><h2>리더보드</h2><span>{leaderboard.length}팀</span></div>
+                <div className="leaderboard-snapshot">
+                  {leaderboardWindow.length > 0 ? (
+                    leaderboardWindow.map((entry) => {
+                      const width = leaderboardMaxScore > 0 ? Math.max((entry.totalScore / leaderboardMaxScore) * 100, 8) : 8;
+                      const isSelected = entry.teamId === selectedTeamId;
+                      return (
+                        <button
+                          key={`snapshot-${entry.teamId}`}
+                          type="button"
+                          className={`leaderboard-snapshot-row ${isSelected ? "active" : ""}`}
+                          onClick={() => setSelectedTeamId(entry.teamId)}
+                        >
+                          <span>#{entry.rank}</span>
+                          <strong>{entry.teamName}</strong>
+                          <div className="leaderboard-score-rail">
+                            <div className="leaderboard-score-fill" style={{ width: `${width}%` }} />
+                          </div>
+                          <em>{entry.totalScore}점</em>
+                        </button>
+                      );
+                    })
+                  ) : (
+                    <p className="empty">리더보드 대기 중</p>
+                  )}
+                </div>
                 <div className="podium-strip">
                   {podiumEntries.length > 0 ? (
                     podiumEntries.map((entry) => (
