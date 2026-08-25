@@ -316,7 +316,7 @@ export function App() {
     }
 
     setEventStreamState("connecting");
-    const eventSource = new EventSource(`/api/v1/competitions/${selectedCompetitionId}/events`, {
+    const eventSource = new EventSource(`/api/v1/competitions/${selectedCompetitionId}/events/live`, {
       withCredentials: true,
     });
 

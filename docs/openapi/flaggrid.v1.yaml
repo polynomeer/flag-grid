@@ -338,6 +338,27 @@ paths:
                 type: string
         "404":
           $ref: "#/components/responses/ProblemResponse"
+  /competitions/{competitionId}/events/live:
+    get:
+      tags: [leaderboard]
+      operationId: streamCompetitionEventsLive
+      description: Live SSE endpoint. Sends the same initial snapshot as `/competitions/{competitionId}/events`, keeps the connection open, and pushes committed competition events through the in-memory broker.
+      parameters:
+        - $ref: "#/components/parameters/CompetitionId"
+        - name: Last-Event-ID
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Live SSE stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
   /competitions/{competitionId}/challenges:
     get:
       tags: [challenges]

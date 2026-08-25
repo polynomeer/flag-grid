@@ -111,6 +111,7 @@
 - 상태: 진행 중
 - 완료:
   - SSE endpoint
+  - live SSE endpoint
   - Outbox worker
   - `Last-Event-ID` 기반 재동기화 정책
   - 커밋 후 in-memory event broker 브로드캐스트

@@ -3,10 +3,12 @@ package io.flaggrid.integration.application
 import com.fasterxml.jackson.databind.ObjectMapper
 import io.flaggrid.integration.infrastructure.OutboxEventEntity
 import io.flaggrid.integration.infrastructure.OutboxEventRepository
+import org.springframework.http.MediaType
 import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionSynchronization
 import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.UUID
@@ -105,6 +107,34 @@ class EventStreamService(
         competitionId: Long,
         listener: (CompetitionStreamEvent) -> Unit,
     ): AutoCloseable = competitionEventBroker.subscribe(competitionId, listener)
+
+    fun openLiveStream(competitionId: Long, lastEventId: Long?): SseEmitter {
+        val emitter = SseEmitter(0L)
+        val initialStream = stream(competitionId, lastEventId)
+        if (initialStream.isNotEmpty()) {
+            emitter.send(initialStream, MediaType.TEXT_PLAIN)
+        }
+
+        val subscription = subscribe(competitionId) { event ->
+            emitter.send(
+                SseEmitter.event()
+                    .id(event.outboxId.toString())
+                    .name(event.eventType)
+                    .data(event.payload)
+            )
+        }
+
+        emitter.onCompletion { subscription.close() }
+        emitter.onTimeout {
+            subscription.close()
+            emitter.complete()
+        }
+        emitter.onError {
+            subscription.close()
+            emitter.completeWithError(it)
+        }
+        return emitter
+    }
 
     private fun publishAndBroadcast(competitionId: Long, outboxId: Long?) {
         publishAvailableEvents(competitionId)

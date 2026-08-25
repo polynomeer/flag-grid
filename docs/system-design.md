@@ -135,6 +135,7 @@
 ## 실시간 처리
 - 이벤트 전파는 Transactional Outbox + SSE 기준
 - Worker는 `SKIP LOCKED`와 지수 백오프를 사용
+- `/competitions/{id}/events`는 snapshot SSE, `/competitions/{id}/events/live`는 장기 연결 SSE를 담당합니다.
 - 클라이언트는 `Last-Event-ID`를 사용해 재연결
 - 이벤트 공백 복구 실패 시 `resync-required`를 전송
 - `resync-required` 수신 클라이언트는 전체 작업공간 재조회로 상태를 복구합니다.
