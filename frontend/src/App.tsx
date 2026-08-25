@@ -1495,7 +1495,7 @@ export function App() {
 
             {(canViewOperationsOverview || canOperateCompetition) ? (
               <section className="ops-cluster">
-                <div className="ops-section-label">Arena Control</div>
+                <div className="ops-section-label">대회 제어 레일</div>
                 {canViewOperationsOverview && competitionOverview ? (
                   <section className="panel ops-panel">
                     <div className="panel-head"><h2>운영 개요</h2><span>{competitionStatusLabel(competitionOverview.competition.status)}</span></div>
@@ -1547,11 +1547,11 @@ export function App() {
 
             {canManageChallenges ? (
               <section className="ops-cluster">
-                <div className="ops-section-label">Authoring Bay</div>
+                <div className="ops-section-label">문제 운영 베이</div>
                 <section className="panel ops-panel">
                   <div className="panel-head"><h2>문제 생성</h2></div>
                   <form className="stack-form compact" onSubmit={handleChallengeCreate}>
-                    <label><span>Slug</span><input value={challengeForm.slug} onChange={(e) => setChallengeForm((c) => ({ ...c, slug: e.target.value }))} /></label>
+                    <label><span>식별자</span><input value={challengeForm.slug} onChange={(e) => setChallengeForm((c) => ({ ...c, slug: e.target.value }))} /></label>
                     <label><span>제목</span><input value={challengeForm.title} onChange={(e) => setChallengeForm((c) => ({ ...c, title: e.target.value }))} /></label>
                     <label><span>카테고리</span><input value={challengeForm.category} onChange={(e) => setChallengeForm((c) => ({ ...c, category: e.target.value }))} /></label>
                     <label><span>본문</span><textarea value={challengeForm.bodyMarkdown} onChange={(e) => setChallengeForm((c) => ({ ...c, bodyMarkdown: e.target.value }))} /></label>
@@ -1579,7 +1579,7 @@ export function App() {
                 <section className="panel ops-panel">
                   <div className="panel-head"><h2>문제 운영</h2></div>
                   <form className="stack-form compact" onSubmit={handleChallengeUpdate}>
-                    <label><span>Slug</span><input disabled={!isDraftChallenge} value={challengeForm.slug} onChange={(e) => setChallengeForm((c) => ({ ...c, slug: e.target.value }))} /></label>
+                    <label><span>식별자</span><input disabled={!isDraftChallenge} value={challengeForm.slug} onChange={(e) => setChallengeForm((c) => ({ ...c, slug: e.target.value }))} /></label>
                     <label><span>제목</span><input value={challengeForm.title} onChange={(e) => setChallengeForm((c) => ({ ...c, title: e.target.value }))} /></label>
                     <label><span>카테고리</span><input value={challengeForm.category} onChange={(e) => setChallengeForm((c) => ({ ...c, category: e.target.value }))} /></label>
                     <label><span>본문</span><textarea value={challengeForm.bodyMarkdown} onChange={(e) => setChallengeForm((c) => ({ ...c, bodyMarkdown: e.target.value }))} /></label>
@@ -1602,7 +1602,7 @@ export function App() {
                     </div>
                     <p className="form-note">
                       {isDraftChallenge
-                        ? "초안 상태에서는 slug, 점수, flag, 힌트까지 함께 편집할 수 있습니다."
+                        ? "초안 상태에서는 식별자, 점수, Flag, 힌트까지 함께 편집할 수 있습니다."
                         : "공개 이후에는 제목, 카테고리, 본문만 수정할 수 있습니다."}
                     </p>
                     <button type="submit" disabled={!selectedChallenge || busyAction === "challenge-update"}>문제 수정</button>
@@ -1644,7 +1644,7 @@ export function App() {
 
             {(canOperateCompetition || canAdjustScores || canReadAuditLogs || canUseImportExport) ? (
               <section className="ops-cluster">
-                <div className="ops-section-label">Control Room</div>
+                <div className="ops-section-label">운영 제어실</div>
                 {canOperateCompetition ? (
                   <section className="panel ops-panel">
                     <div className="panel-head"><h2>공지 작성</h2></div>
@@ -1691,7 +1691,7 @@ export function App() {
                     <div className="panel-head"><h2>가져오기·내보내기</h2></div>
                     <div className="stack-form compact">
                       <button type="button" onClick={() => void handleCompetitionExport()} disabled={!selectedCompetitionId || busyAction === "competition-export"}>
-                        {busyAction === "competition-export" ? "내보내는 중..." : "현재 대회 JSON 내보내기"}
+                        {busyAction === "competition-export" ? "내보내는 중..." : "현재 대회 번들 내보내기"}
                       </button>
                       {parsedImportBundle ? (
                         <article className="import-bundle-summary">
@@ -1699,13 +1699,13 @@ export function App() {
                           <span>{parsedImportBundle.competition.slug} · {parsedImportBundle.challenges.length}문제 · {parsedImportBundle.announcements.length}공지</span>
                         </article>
                       ) : exportBundleText.trim() ? (
-                        <p className="notice error">JSON 형식이 올바르지 않아 가져오기 작업을 만들 수 없습니다.</p>
+                        <p className="notice error">번들 형식이 올바르지 않아 가져오기 작업을 만들 수 없습니다.</p>
                       ) : null}
                       <label>
-                        <span>번들 JSON</span>
+                        <span>대회 번들</span>
                         <textarea
                           className="bundle-editor"
-                          placeholder="내보낸 JSON을 붙여넣으면 스테이징 후 새 대회로 적용할 수 있습니다."
+                          placeholder="내보낸 번들을 붙여넣으면 스테이징 후 새 대회로 적용할 수 있습니다."
                           value={exportBundleText}
                           onChange={(e) => setExportBundleText(e.target.value)}
                         />
@@ -1733,7 +1733,7 @@ export function App() {
                           </p>
                         ))}
                         <form className="stack-form compact form-spacer" onSubmit={handleApplyImportJob}>
-                          <label><span>대상 Slug</span><input value={importTargetSlug} onChange={(e) => setImportTargetSlug(e.target.value)} /></label>
+                          <label><span>대상 식별자</span><input value={importTargetSlug} onChange={(e) => setImportTargetSlug(e.target.value)} /></label>
                           <label><span>대상 제목</span><input value={importTargetTitle} onChange={(e) => setImportTargetTitle(e.target.value)} /></label>
                           <button type="submit" disabled={!importTargetSlug || !importTargetTitle || !stagedImportJob.canApply || busyAction === "import-job-apply"}>
                             {busyAction === "import-job-apply" ? "적용 중..." : "새 초안 대회로 가져오기 적용"}
