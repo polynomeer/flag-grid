@@ -29,6 +29,7 @@ type Attachment = {
   sizeBytes: number;
   createdAt: string;
 };
+type HintDraft = { title: string; bodyMarkdown: string; cost: string };
 type Challenge = {
   id: number;
   competitionId: number;
@@ -142,6 +143,7 @@ const emptyChallengeForm = {
   bodyMarkdown: "",
   score: "100",
   flag: "",
+  hints: [] as HintDraft[],
 };
 
 export function App() {
@@ -227,6 +229,11 @@ export function App() {
       bodyMarkdown: selectedChallenge.bodyMarkdown,
       score: String(selectedChallenge.score),
       flag: "",
+      hints: selectedChallenge.hints.map((hint) => ({
+        title: hint.title,
+        bodyMarkdown: hint.bodyMarkdown ?? "",
+        cost: String(hint.cost),
+      })),
     });
   }, [selectedChallengeId, selectedChallenge]);
 
@@ -447,7 +454,11 @@ export function App() {
         body: JSON.stringify({
           ...challengeForm,
           score: Number(challengeForm.score),
-          hints: [],
+          hints: challengeForm.hints.map((hint) => ({
+            title: hint.title,
+            bodyMarkdown: hint.bodyMarkdown,
+            cost: Number(hint.cost),
+          })),
         }),
       });
       setChallengeForm(emptyChallengeForm);
@@ -470,7 +481,11 @@ export function App() {
           ...challengeForm,
           score: Number(challengeForm.score),
           flag: selectedChallenge.status === "DRAFT" ? challengeForm.flag : "",
-          hints: [],
+          hints: challengeForm.hints.map((hint) => ({
+            title: hint.title,
+            bodyMarkdown: hint.bodyMarkdown,
+            cost: Number(hint.cost),
+          })),
         }),
       });
       await refreshCompetitionData();
@@ -685,6 +700,27 @@ export function App() {
     return typeof value === "number" ? value : null;
   }
 
+  function updateHintDraft(index: number, key: keyof HintDraft, value: string) {
+    setChallengeForm((current) => ({
+      ...current,
+      hints: current.hints.map((hint, hintIndex) => (hintIndex === index ? { ...hint, [key]: value } : hint)),
+    }));
+  }
+
+  function addHintDraft() {
+    setChallengeForm((current) => ({
+      ...current,
+      hints: [...current.hints, { title: "", bodyMarkdown: "", cost: "10" }],
+    }));
+  }
+
+  function removeHintDraft(index: number) {
+    setChallengeForm((current) => ({
+      ...current,
+      hints: current.hints.filter((_, hintIndex) => hintIndex !== index),
+    }));
+  }
+
   return (
     <main className="app-shell">
       <section className="masthead">
@@ -886,6 +922,21 @@ export function App() {
                 <label><span>본문</span><textarea value={challengeForm.bodyMarkdown} onChange={(e) => setChallengeForm((c) => ({ ...c, bodyMarkdown: e.target.value }))} /></label>
                 <label><span>점수</span><input value={challengeForm.score} onChange={(e) => setChallengeForm((c) => ({ ...c, score: e.target.value }))} /></label>
                 <label><span>Flag</span><input value={challengeForm.flag} onChange={(e) => setChallengeForm((c) => ({ ...c, flag: e.target.value }))} /></label>
+                <div className="hint-editor">
+                  <div className="inline-actions">
+                    <span>힌트</span>
+                    <button type="button" className="ghost-button" onClick={addHintDraft}>힌트 추가</button>
+                  </div>
+                  {challengeForm.hints.length === 0 ? <p className="empty">생성 시 함께 등록할 힌트가 없습니다.</p> : null}
+                  {challengeForm.hints.map((hint, index) => (
+                    <article key={`create-hint-${index}`} className="hint-draft-card">
+                      <label><span>힌트 제목</span><input value={hint.title} onChange={(e) => updateHintDraft(index, "title", e.target.value)} /></label>
+                      <label><span>힌트 본문</span><textarea value={hint.bodyMarkdown} onChange={(e) => updateHintDraft(index, "bodyMarkdown", e.target.value)} /></label>
+                      <label><span>비용</span><input value={hint.cost} onChange={(e) => updateHintDraft(index, "cost", e.target.value)} /></label>
+                      <button type="button" className="ghost-button danger-button" onClick={() => removeHintDraft(index)}>힌트 제거</button>
+                    </article>
+                  ))}
+                </div>
                 <button type="submit" disabled={!selectedCompetitionId || busyAction === "challenge-create"}>문제 추가</button>
               </form>
             </section>
@@ -899,6 +950,21 @@ export function App() {
                 <label><span>본문</span><textarea value={challengeForm.bodyMarkdown} onChange={(e) => setChallengeForm((c) => ({ ...c, bodyMarkdown: e.target.value }))} /></label>
                 <label><span>점수</span><input value={challengeForm.score} onChange={(e) => setChallengeForm((c) => ({ ...c, score: e.target.value }))} /></label>
                 <label><span>Flag</span><input placeholder={selectedChallenge?.status === "DRAFT" ? "FLAG{...}" : "공개 후 변경 불가"} value={challengeForm.flag} onChange={(e) => setChallengeForm((c) => ({ ...c, flag: e.target.value }))} /></label>
+                <div className="hint-editor">
+                  <div className="inline-actions">
+                    <span>힌트</span>
+                    <button type="button" className="ghost-button" onClick={addHintDraft}>힌트 추가</button>
+                  </div>
+                  {challengeForm.hints.length === 0 ? <p className="empty">등록된 힌트가 없습니다.</p> : null}
+                  {challengeForm.hints.map((hint, index) => (
+                    <article key={`update-hint-${index}`} className="hint-draft-card">
+                      <label><span>힌트 제목</span><input value={hint.title} onChange={(e) => updateHintDraft(index, "title", e.target.value)} /></label>
+                      <label><span>힌트 본문</span><textarea value={hint.bodyMarkdown} onChange={(e) => updateHintDraft(index, "bodyMarkdown", e.target.value)} /></label>
+                      <label><span>비용</span><input value={hint.cost} onChange={(e) => updateHintDraft(index, "cost", e.target.value)} /></label>
+                      <button type="button" className="ghost-button danger-button" onClick={() => removeHintDraft(index)}>힌트 제거</button>
+                    </article>
+                  ))}
+                </div>
                 <button type="submit" disabled={!selectedChallenge || busyAction === "challenge-update"}>문제 수정</button>
               </form>
               <form className="stack-form compact form-spacer" onSubmit={handleChallengeTransition}>
