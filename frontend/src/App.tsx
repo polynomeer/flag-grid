@@ -868,6 +868,75 @@ export function App() {
     }
   }
 
+  function competitionStatusLabel(status: string) {
+    switch (status) {
+      case "READY":
+        return "준비 완료";
+      case "RUNNING":
+        return "진행 중";
+      case "FROZEN":
+        return "동결 중";
+      case "FINISHED":
+        return "종료됨";
+      default:
+        return status || "-";
+    }
+  }
+
+  function challengeStatusLabel(status: string) {
+    switch (status) {
+      case "DRAFT":
+        return "초안";
+      case "OPEN":
+        return "공개";
+      case "CLOSED":
+        return "종료";
+      default:
+        return status || "-";
+    }
+  }
+
+  function roleLabel(roleValue: string | null | undefined) {
+    switch (roleValue) {
+      case "USER":
+        return "참가자";
+      case "AUTHOR":
+        return "출제자";
+      case "OPERATOR":
+        return "운영자";
+      case "ADMIN":
+        return "관리자";
+      default:
+        return roleValue ?? "-";
+    }
+  }
+
+  function scoreVisibilityLabel(value: string | null | undefined) {
+    switch (value) {
+      case "PUBLIC":
+        return "공개";
+      case "PRIVATE":
+        return "비공개";
+      case "FROZEN":
+        return "동결";
+      default:
+        return value ?? "-";
+    }
+  }
+
+  function teamStatusLabel(value: string | null | undefined) {
+    switch (value) {
+      case "ACTIVE":
+        return "활성";
+      case "DISABLED":
+        return "비활성";
+      case "PENDING":
+        return "대기";
+      default:
+        return value ?? "팀 상태 대기";
+    }
+  }
+
   function eventStreamLabel(state: EventStreamState) {
     switch (state) {
       case "live":
@@ -978,7 +1047,7 @@ export function App() {
           {user ? (
             <>
               <strong>{user.username}</strong>
-              <span>{user.role}</span>
+              <span>{roleLabel(user.role)}</span>
               <small className={`stream-badge stream-${eventStreamState}`}>{eventStreamLabel(eventStreamState)}</small>
             </>
           ) : (
@@ -999,7 +1068,7 @@ export function App() {
               <article>
                 <span>세션</span>
                 <strong>{user?.username ?? "Guest"}</strong>
-                <small>{user ? user.role : "로그인 후 쓰기 가능"}</small>
+                <small>{user ? roleLabel(user.role) : "로그인 후 쓰기 가능"}</small>
               </article>
               <article>
                 <span>Live</span>
@@ -1026,8 +1095,8 @@ export function App() {
               </article>
               <article>
                 <span>상태</span>
-                <strong className={statusTone(competition?.status ?? "")}>{competition?.status ?? "-"}</strong>
-                <small>{competition ? `${openChallengeCount} open challenges` : "문제 대기"}</small>
+                <strong className={statusTone(competition?.status ?? "")}>{competitionStatusLabel(competition?.status ?? "")}</strong>
+                <small>{competition ? `공개 문제 ${openChallengeCount}개` : "문제 대기"}</small>
               </article>
             </div>
             <div className="competition-list" data-testid="competition-list">
@@ -1041,7 +1110,7 @@ export function App() {
                 >
                   <strong>{item.title}</strong>
                   <span>{item.mode}</span>
-                  <em className={statusTone(item.status)}>{item.status}</em>
+                  <em className={statusTone(item.status)}>{competitionStatusLabel(item.status)}</em>
                 </button>
               ))}
             </div>
@@ -1075,8 +1144,8 @@ export function App() {
                     <span>{team.totalScore} pts</span>
                   </div>
                   <div className="team-row-meta">
-                    <small>{team.status}</small>
-                    <em>{team.scoreVisibility}</em>
+                    <small>{teamStatusLabel(team.status)}</small>
+                    <em>{scoreVisibilityLabel(team.scoreVisibility)}</em>
                   </div>
                 </button>
               ))}
@@ -1088,7 +1157,7 @@ export function App() {
           <section className={`panel hero-panel event-pulse-${eventPulseTone}`}>
             <div className="panel-head">
               <h2 data-testid="competition-title">{competition?.title ?? "대회를 선택하세요"}</h2>
-              {competition ? <span className={statusTone(competition.status)}>{competition.status}</span> : null}
+              {competition ? <span className={statusTone(competition.status)}>{competitionStatusLabel(competition.status)}</span> : null}
             </div>
             <div className="hero-banner">
               <strong>{competition ? `${competition.slug} // ${competition.mode}` : "NO ARENA SELECTED"}</strong>
@@ -1105,8 +1174,8 @@ export function App() {
               <article><span>현재 점수</span><strong>{selectedTeam?.totalScore ?? "-"}</strong></article>
             </div>
             <div className="hero-statusbar">
-              <article><span>현재 세션</span><strong>{user ? `${user.username} / ${user.role}` : "GUEST"}</strong></article>
-              <article><span>선택 스쿼드</span><strong>{selectedTeam ? selectedTeam.name : "NOT READY"}</strong></article>
+              <article><span>현재 세션</span><strong>{user ? `${user.username} / ${roleLabel(user.role)}` : "게스트"}</strong></article>
+              <article><span>선택 스쿼드</span><strong>{selectedTeam ? selectedTeam.name : "팀 선택 대기"}</strong></article>
               <article><span>현재 순위</span><strong>{selectedLeaderboardEntry ? `#${selectedLeaderboardEntry.rank}` : "-"}</strong></article>
             </div>
             <div className="arena-ribbon">
@@ -1147,24 +1216,24 @@ export function App() {
               <div className="panel-head"><h2>문제 레지스트리</h2><span>{selectedChallenge ? `선택 #${selectedChallenge.id}` : "선택 없음"}</span></div>
               <p className="rail-note">카테고리와 점수를 기준으로 현재 열려 있는 전장을 훑고, 우측 보드에서 바로 풀이 흐름을 이어갑니다.</p>
               <div className="registry-summary">
-                <article><span>OPEN</span><strong>{openChallengeCount}</strong></article>
-                <article><span>DRAFT</span><strong>{draftChallengeCount}</strong></article>
-                <article><span>CLOSED</span><strong>{closedChallengeCount}</strong></article>
+                <article><span>공개</span><strong>{openChallengeCount}</strong></article>
+                <article><span>초안</span><strong>{draftChallengeCount}</strong></article>
+                <article><span>종료</span><strong>{closedChallengeCount}</strong></article>
               </div>
               <div className="registry-filters">
                 <label>
                   <span>상태 필터</span>
                   <select value={challengeStatusFilter} onChange={(e) => setChallengeStatusFilter(e.target.value as "ALL" | "OPEN" | "DRAFT" | "CLOSED")}>
-                    <option value="ALL">ALL</option>
-                    <option value="OPEN">OPEN</option>
-                    <option value="DRAFT">DRAFT</option>
-                    <option value="CLOSED">CLOSED</option>
+                    <option value="ALL">전체</option>
+                    <option value="OPEN">공개</option>
+                    <option value="DRAFT">초안</option>
+                    <option value="CLOSED">종료</option>
                   </select>
                 </label>
                 <label>
                   <span>카테고리 필터</span>
                   <select value={challengeCategoryFilter} onChange={(e) => setChallengeCategoryFilter(e.target.value)}>
-                    <option value="ALL">ALL</option>
+                    <option value="ALL">전체</option>
                     {challengeCategories.map((category) => (
                       <option key={category} value={category}>{category}</option>
                     ))}
@@ -1185,13 +1254,13 @@ export function App() {
                     <div className="challenge-card-body">
                       <strong>{challenge.title}</strong>
                       <p>{challenge.category}</p>
-                      <small className="challenge-state">{challenge.status}</small>
+                      <small className="challenge-state">{challengeStatusLabel(challenge.status)}</small>
                       <div className="challenge-card-tags">
                         <span>{challenge.hints.length} hints</span>
                         <span>{challenge.attachments.length} files</span>
                       </div>
                     </div>
-                    <div className="challenge-meta"><span>{challenge.score} pts</span><em className={statusTone(challenge.status)}>{challenge.status}</em></div>
+                    <div className="challenge-meta"><span>{challenge.score} pts</span><em className={statusTone(challenge.status)}>{challengeStatusLabel(challenge.status)}</em></div>
                   </button>
                 ))}
               </div>
@@ -1203,7 +1272,7 @@ export function App() {
                 <>
                   <div className="hero-statusbar detail-statusbar">
                     <article><span>카테고리</span><strong>{selectedChallenge.category}</strong></article>
-                    <article><span>상태</span><strong>{selectedChallenge.status}</strong></article>
+                    <article><span>상태</span><strong>{challengeStatusLabel(selectedChallenge.status)}</strong></article>
                     <article><span>첨부 수</span><strong>{selectedChallenge.attachments.length}</strong></article>
                   </div>
                   <div className="challenge-command-bar">
@@ -1315,8 +1384,8 @@ export function App() {
                   </article>
                   <article>
                     <span>점수 가시성</span>
-                    <strong>{selectedTeam?.scoreVisibility ?? "-"}</strong>
-                    <small>{selectedTeam?.status ?? "팀 상태 대기"}</small>
+                    <strong>{scoreVisibilityLabel(selectedTeam?.scoreVisibility)}</strong>
+                    <small>{teamStatusLabel(selectedTeam?.status)}</small>
                   </article>
                 </div>
                 <div className="activity-log">
@@ -1429,7 +1498,7 @@ export function App() {
                 <div className="ops-section-label">Arena Control</div>
                 {canViewOperationsOverview && competitionOverview ? (
                   <section className="panel ops-panel">
-                    <div className="panel-head"><h2>운영 개요</h2><span>{competitionOverview.competition.status}</span></div>
+                    <div className="panel-head"><h2>운영 개요</h2><span>{competitionStatusLabel(competitionOverview.competition.status)}</span></div>
                     <div className="ops-focus-grid">
                       <article>
                         <span>최상위 팀</span>
@@ -1444,7 +1513,7 @@ export function App() {
                     </div>
                     <div className="subgrid compact-stats">
                       <article><span>팀</span><strong>{competitionOverview.teams.total}</strong><small>활성 {competitionOverview.teams.active} / 비활성 {competitionOverview.teams.disabled}</small></article>
-                      <article><span>문제</span><strong>{competitionOverview.challenges.total}</strong><small>DRAFT {competitionOverview.challenges.draft} · OPEN {competitionOverview.challenges.open} · CLOSED {competitionOverview.challenges.closed}</small></article>
+                      <article><span>문제</span><strong>{competitionOverview.challenges.total}</strong><small>초안 {competitionOverview.challenges.draft} · 공개 {competitionOverview.challenges.open} · 종료 {competitionOverview.challenges.closed}</small></article>
                       <article><span>첨부</span><strong>{competitionOverview.attachments.total}</strong><small>업로드 {competitionOverview.attachments.uploaded} · 대기 {competitionOverview.attachments.pending}</small></article>
                       <article><span>제출</span><strong>{competitionOverview.activity.submissions}</strong><small>정답 {competitionOverview.activity.correctSubmissions} · 오답 {competitionOverview.activity.incorrectSubmissions}</small></article>
                     </div>
@@ -1463,10 +1532,10 @@ export function App() {
                       <label>
                         <span>다음 상태</span>
                         <select value={competitionTargetStatus} onChange={(e) => setCompetitionTargetStatus(e.target.value)}>
-                          <option value="READY">READY</option>
-                          <option value="RUNNING">RUNNING</option>
-                          <option value="FROZEN">FROZEN</option>
-                          <option value="FINISHED">FINISHED</option>
+                          <option value="READY">준비 완료</option>
+                          <option value="RUNNING">진행 중</option>
+                          <option value="FROZEN">동결 중</option>
+                          <option value="FINISHED">종료됨</option>
                         </select>
                       </label>
                       <button type="submit" disabled={!selectedCompetitionId || busyAction === "competition-transition"}>대회 상태 변경</button>
@@ -1542,8 +1611,8 @@ export function App() {
                     <label>
                       <span>문제 상태</span>
                       <select value={challengeTransitionStatus} onChange={(e) => setChallengeTransitionStatus(e.target.value)}>
-                        <option value="OPEN">OPEN</option>
-                        <option value="CLOSED">CLOSED</option>
+                        <option value="OPEN">공개</option>
+                        <option value="CLOSED">종료</option>
                       </select>
                     </label>
                     <button type="submit" disabled={!selectedChallenge || busyAction === "challenge-transition"}>문제 상태 변경</button>
@@ -1667,7 +1736,7 @@ export function App() {
                           <label><span>대상 Slug</span><input value={importTargetSlug} onChange={(e) => setImportTargetSlug(e.target.value)} /></label>
                           <label><span>대상 제목</span><input value={importTargetTitle} onChange={(e) => setImportTargetTitle(e.target.value)} /></label>
                           <button type="submit" disabled={!importTargetSlug || !importTargetTitle || !stagedImportJob.canApply || busyAction === "import-job-apply"}>
-                            {busyAction === "import-job-apply" ? "적용 중..." : "새 DRAFT 대회로 가져오기 적용"}
+                            {busyAction === "import-job-apply" ? "적용 중..." : "새 초안 대회로 가져오기 적용"}
                           </button>
                         </form>
                       </>
