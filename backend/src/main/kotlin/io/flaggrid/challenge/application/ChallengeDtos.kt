@@ -95,6 +95,7 @@ data class AttachmentUploadSessionResponse(
     val sessionId: UUID,
     val storageKey: String,
     val uploadUrl: String,
+    val completionUrl: String,
     val method: String,
     val expiresAt: Instant,
     val requiredHeaders: Map<String, String>,

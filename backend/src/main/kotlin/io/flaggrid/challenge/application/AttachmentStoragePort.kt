@@ -13,15 +13,11 @@ interface AttachmentStoragePort {
         sizeBytes: Long,
     ): AttachmentUploadSessionDraft
 
-    fun consumeUploadSession(sessionId: UUID): AttachmentUploadSessionDraft?
+    fun stageUploadContent(sessionId: UUID, body: ByteArray, contentType: String?)
 
-    fun storeAttachmentContent(
-        attachmentId: Long,
-        fileName: String,
-        contentType: String,
-        sizeBytes: Long,
-        bytes: ByteArray,
-    )
+    fun consumePendingUpload(sessionId: UUID): PendingAttachmentUpload?
+
+    fun persistCompletedUpload(attachmentId: Long, upload: PendingAttachmentUpload)
 
     fun hasAttachmentContent(attachmentId: Long): Boolean
 
@@ -55,4 +51,9 @@ data class StoredAttachmentContent(
     val contentType: String,
     val sizeBytes: Long,
     val bytes: ByteArray,
+)
+
+data class PendingAttachmentUpload(
+    val session: AttachmentUploadSessionDraft,
+    val bytes: ByteArray?,
 )

@@ -3,7 +3,10 @@ package io.flaggrid.challenge.infrastructure
 import io.flaggrid.challenge.application.AttachmentDownloadTicketDraft
 import io.flaggrid.challenge.application.AttachmentStoragePort
 import io.flaggrid.challenge.application.AttachmentUploadSessionDraft
+import io.flaggrid.challenge.application.PendingAttachmentUpload
 import io.flaggrid.challenge.application.StoredAttachmentContent
+import io.flaggrid.shared.domain.BadRequestException
+import io.flaggrid.shared.domain.ConflictException
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Component
 import java.nio.file.Files
@@ -19,6 +22,7 @@ class LocalAttachmentStorage(
     private val properties: AttachmentStorageProperties,
 ) : AttachmentStoragePort {
     private val uploadSessions = ConcurrentHashMap<UUID, AttachmentUploadSessionDraft>()
+    private val stagedUploads = ConcurrentHashMap<UUID, PendingAttachmentUpload>()
     private val downloadTickets = ConcurrentHashMap<UUID, AttachmentDownloadTicketDraft>()
     private val attachmentMetadata = ConcurrentHashMap<Long, AttachmentContentMetadata>()
     private val attachmentRoot: Path = Path.of(properties.localRoot).also { Files.createDirectories(it) }
@@ -48,22 +52,51 @@ class LocalAttachmentStorage(
         return session
     }
 
-    override fun consumeUploadSession(sessionId: UUID): AttachmentUploadSessionDraft? =
-        uploadSessions.remove(sessionId)
+    override fun stageUploadContent(sessionId: UUID, body: ByteArray, contentType: String?) {
+        val session = uploadSessions[sessionId]
+            ?: throw BadRequestException(
+                code = "ATTACHMENT-404",
+                title = "Attachment upload session not found",
+                message = "Attachment upload session $sessionId does not exist",
+            )
+        if (session.expiresAt.isBefore(Instant.now())) {
+            throw ConflictException(
+                code = "ATTACHMENT-002",
+                title = "Attachment upload session expired",
+                message = "Attachment upload session $sessionId has expired",
+            )
+        }
+        if (body.size.toLong() != session.sizeBytes) {
+            throw BadRequestException(
+                code = "ATTACHMENT-001",
+                title = "Attachment size mismatch",
+                message = "Expected ${session.sizeBytes} bytes but received ${body.size}",
+            )
+        }
+        val normalizedContentType = contentType?.substringBefore(";")?.trim()
+        if (normalizedContentType != null && normalizedContentType != session.contentType) {
+            throw BadRequestException(
+                code = "ATTACHMENT-003",
+                title = "Attachment content type mismatch",
+                message = "Expected content type ${session.contentType} but received $contentType",
+            )
+        }
+        stagedUploads[sessionId] = PendingAttachmentUpload(session = session, bytes = body)
+    }
 
-    override fun storeAttachmentContent(
-        attachmentId: Long,
-        fileName: String,
-        contentType: String,
-        sizeBytes: Long,
-        bytes: ByteArray,
-    ) {
+    override fun consumePendingUpload(sessionId: UUID): PendingAttachmentUpload? {
+        val session = uploadSessions.remove(sessionId) ?: return null
+        return stagedUploads.remove(sessionId) ?: PendingAttachmentUpload(session = session, bytes = null)
+    }
+
+    override fun persistCompletedUpload(attachmentId: Long, upload: PendingAttachmentUpload) {
+        val bytes = upload.bytes ?: return
         val localPath = attachmentRoot.resolve("$attachmentId.bin")
         Files.write(localPath, bytes)
         attachmentMetadata[attachmentId] = AttachmentContentMetadata(
-            fileName = fileName,
-            contentType = contentType,
-            sizeBytes = sizeBytes,
+            fileName = upload.session.fileName,
+            contentType = upload.session.contentType,
+            sizeBytes = upload.session.sizeBytes,
         )
     }
 

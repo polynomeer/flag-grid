@@ -916,10 +916,16 @@ class FlagGridApplicationTests {
             .contentAsString
 
         val uploadUrl = Regex("\"uploadUrl\":\"([^\"]+)\"").find(uploadSessionResponse)!!.groupValues[1]
-        val attachmentResponse = mockMvc.perform(
+        val completionUrl = Regex("\"completionUrl\":\"([^\"]+)\"").find(uploadSessionResponse)!!.groupValues[1]
+        mockMvc.perform(
             org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(uploadUrl)
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .content(byteArrayOf(1, 2, 3, 4))
+        )
+            .andExpect(status().isNoContent)
+
+        val attachmentResponse = mockMvc.perform(
+            post(completionUrl).session(adminSession)
         )
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.fileName", equalTo("trace.bin")))

@@ -109,6 +109,7 @@ type AttachmentUploadSessionResponse = {
   sessionId: string;
   storageKey: string;
   uploadUrl: string;
+  completionUrl: string;
   method: string;
   expiresAt: string;
   requiredHeaders: Record<string, string>;
@@ -682,6 +683,14 @@ export function App() {
       if (!uploadResponse.ok) {
         const problem = (await uploadResponse.json().catch(() => null)) as Problem | null;
         throw new Error(problem?.detail ?? `${uploadResponse.status} ${uploadResponse.statusText}`);
+      }
+      const completionResponse = await fetch(session.completionUrl, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!completionResponse.ok) {
+        const problem = (await completionResponse.json().catch(() => null)) as Problem | null;
+        throw new Error(problem?.detail ?? `${completionResponse.status} ${completionResponse.statusText}`);
       }
       setAttachmentFile(null);
       await refreshCompetitionData();

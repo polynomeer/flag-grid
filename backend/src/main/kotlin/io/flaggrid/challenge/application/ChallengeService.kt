@@ -173,44 +173,35 @@ class ChallengeService(
             sessionId = session.sessionId,
             storageKey = session.storageKey,
             uploadUrl = "/api/v1/attachment-upload-sessions/${session.sessionId}",
+            completionUrl = "/api/v1/attachment-upload-sessions/${session.sessionId}/complete",
             method = "PUT",
             expiresAt = session.expiresAt,
             requiredHeaders = mapOf("Content-Type" to request.contentType),
         )
     }
 
-    @Transactional
     fun uploadAttachmentContent(
         sessionId: UUID,
         body: ByteArray,
         contentType: String?,
-    ): AttachmentResponse {
-        val session = attachmentStorage.consumeUploadSession(sessionId)
+    ) {
+        attachmentStorage.stageUploadContent(sessionId, body, contentType)
+    }
+
+    @Transactional
+    fun completeAttachmentUpload(sessionId: UUID): AttachmentResponse {
+        val pendingUpload = attachmentStorage.consumePendingUpload(sessionId)
             ?: throw NotFoundException(
                 code = "ATTACHMENT-404",
                 title = "Attachment upload session not found",
                 message = "Attachment upload session $sessionId does not exist",
             )
+        val session = pendingUpload.session
         if (session.expiresAt.isBefore(Instant.now())) {
             throw ConflictException(
                 code = "ATTACHMENT-002",
                 title = "Attachment upload session expired",
                 message = "Attachment upload session $sessionId has expired",
-            )
-        }
-        if (body.size.toLong() != session.sizeBytes) {
-            throw BadRequestException(
-                code = "ATTACHMENT-001",
-                title = "Attachment size mismatch",
-                message = "Expected ${session.sizeBytes} bytes but received ${body.size}",
-            )
-        }
-        val normalizedContentType = contentType?.substringBefore(";")?.trim()
-        if (normalizedContentType != null && normalizedContentType != session.contentType) {
-            throw BadRequestException(
-                code = "ATTACHMENT-003",
-                title = "Attachment content type mismatch",
-                message = "Expected content type ${session.contentType} but received $contentType",
             )
         }
 
@@ -228,13 +219,7 @@ class ChallengeService(
             auditDetail = "competitionId=${session.competitionId}, fileName=${session.fileName}, storageKey=${session.storageKey}",
         )
         val attachmentId = savedAttachment.id ?: error("attachment id is required")
-        attachmentStorage.storeAttachmentContent(
-            attachmentId = attachmentId,
-            fileName = savedAttachment.fileName,
-            contentType = savedAttachment.contentType,
-            sizeBytes = savedAttachment.sizeBytes,
-            bytes = body,
-        )
+        attachmentStorage.persistCompletedUpload(attachmentId, pendingUpload)
         return savedAttachment.toResponse()
     }
 

@@ -415,7 +415,7 @@ paths:
     post:
       tags: [challenges]
       operationId: createAttachmentUploadSession
-      description: Create a short-lived draft upload session for one attachment file.
+      description: Create a short-lived draft upload session for one attachment file. Clients upload to `uploadUrl` first, then call `completionUrl` to finalize metadata.
       parameters:
         - $ref: "#/components/parameters/CompetitionId"
         - $ref: "#/components/parameters/ChallengeId"
@@ -436,6 +436,57 @@ paths:
           $ref: "#/components/responses/ProblemResponse"
         "403":
           $ref: "#/components/responses/ProblemResponse"
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
+        "409":
+          $ref: "#/components/responses/ProblemResponse"
+  /attachment-upload-sessions/{sessionId}:
+    put:
+      tags: [challenges]
+      operationId: uploadAttachmentContent
+      description: Upload attachment bytes to a previously issued upload session.
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "204":
+          description: Upload bytes accepted
+        "400":
+          $ref: "#/components/responses/ProblemResponse"
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
+        "409":
+          $ref: "#/components/responses/ProblemResponse"
+  /attachment-upload-sessions/{sessionId}/complete:
+    post:
+      tags: [challenges]
+      operationId: completeAttachmentUpload
+      description: Finalize a staged upload session and persist attachment metadata on the challenge.
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Attachment finalized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttachmentSummary"
         "404":
           $ref: "#/components/responses/ProblemResponse"
         "409":
@@ -1255,6 +1306,8 @@ components:
           type: string
         uploadUrl:
           type: string
+        completionUrl:
+          type: string
         method:
           type: string
         expiresAt:
@@ -1264,7 +1317,7 @@ components:
           type: object
           additionalProperties:
             type: string
-      required: [sessionId, storageKey, uploadUrl, method, expiresAt, requiredHeaders]
+      required: [sessionId, storageKey, uploadUrl, completionUrl, method, expiresAt, requiredHeaders]
     AttachmentDownloadTicket:
       type: object
       properties:

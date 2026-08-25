@@ -3,6 +3,7 @@ package io.flaggrid.challenge.infrastructure
 import io.flaggrid.challenge.application.AttachmentDownloadTicketDraft
 import io.flaggrid.challenge.application.AttachmentStoragePort
 import io.flaggrid.challenge.application.AttachmentUploadSessionDraft
+import io.flaggrid.challenge.application.PendingAttachmentUpload
 import io.flaggrid.challenge.application.StoredAttachmentContent
 import io.flaggrid.shared.domain.ConflictException
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
@@ -23,15 +24,13 @@ class S3AttachmentStorage(
         sizeBytes: Long,
     ): AttachmentUploadSessionDraft = notImplemented()
 
-    override fun consumeUploadSession(sessionId: UUID): AttachmentUploadSessionDraft? = notImplemented()
+    override fun stageUploadContent(sessionId: UUID, body: ByteArray, contentType: String?) {
+        notImplemented<Unit>()
+    }
 
-    override fun storeAttachmentContent(
-        attachmentId: Long,
-        fileName: String,
-        contentType: String,
-        sizeBytes: Long,
-        bytes: ByteArray,
-    ) {
+    override fun consumePendingUpload(sessionId: UUID): PendingAttachmentUpload? = notImplemented()
+
+    override fun persistCompletedUpload(attachmentId: Long, upload: PendingAttachmentUpload) {
         notImplemented<Unit>()
     }
 

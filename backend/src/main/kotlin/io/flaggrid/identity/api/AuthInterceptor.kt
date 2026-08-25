@@ -40,6 +40,9 @@ class AuthInterceptor : HandlerInterceptor {
         if (method == "PUT" && path.matches(Regex("/api/v1/attachment-upload-sessions/[0-9a-fA-F-]+"))) {
             return true
         }
+        if (method == "POST" && path.matches(Regex("/api/v1/attachment-upload-sessions/[0-9a-fA-F-]+/complete"))) {
+            return true
+        }
         if (path == "/api/v1/auth/login") {
             return true
         }

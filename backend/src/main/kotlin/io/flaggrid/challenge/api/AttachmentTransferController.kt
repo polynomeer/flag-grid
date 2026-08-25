@@ -7,6 +7,7 @@ import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
@@ -24,8 +25,16 @@ class AttachmentTransferController(
         @PathVariable sessionId: UUID,
         @RequestBody body: ByteArray,
         @RequestHeader(HttpHeaders.CONTENT_TYPE, required = false) contentType: String?,
-    ): AttachmentResponse =
+    ): ResponseEntity<Void> {
         challengeService.uploadAttachmentContent(sessionId, body, contentType)
+        return ResponseEntity.noContent().build()
+    }
+
+    @PostMapping("/attachment-upload-sessions/{sessionId}/complete")
+    fun completeAttachmentUpload(
+        @PathVariable sessionId: UUID,
+    ): AttachmentResponse =
+        challengeService.completeAttachmentUpload(sessionId)
 
     @GetMapping("/attachment-downloads/{ticketId}")
     fun downloadAttachment(
