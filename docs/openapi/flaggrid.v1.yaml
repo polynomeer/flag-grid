@@ -411,6 +411,60 @@ paths:
           $ref: "#/components/responses/ProblemResponse"
         "409":
           $ref: "#/components/responses/ProblemResponse"
+  /competitions/{competitionId}/challenges/{challengeId}/attachment-upload-sessions:
+    post:
+      tags: [challenges]
+      operationId: createAttachmentUploadSession
+      description: Create a short-lived draft upload session for one attachment file.
+      parameters:
+        - $ref: "#/components/parameters/CompetitionId"
+        - $ref: "#/components/parameters/ChallengeId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAttachmentUploadSessionRequest"
+      responses:
+        "200":
+          description: Upload session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttachmentUploadSession"
+        "401":
+          $ref: "#/components/responses/ProblemResponse"
+        "403":
+          $ref: "#/components/responses/ProblemResponse"
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
+        "409":
+          $ref: "#/components/responses/ProblemResponse"
+  /competitions/{competitionId}/challenges/{challengeId}/attachments/{attachmentId}/download-ticket:
+    get:
+      tags: [challenges]
+      operationId: createAttachmentDownloadTicket
+      description: Returns a short-lived download URL for locally uploaded attachment content.
+      parameters:
+        - $ref: "#/components/parameters/CompetitionId"
+        - $ref: "#/components/parameters/ChallengeId"
+        - name: attachmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Download ticket created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttachmentDownloadTicket"
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
+        "409":
+          $ref: "#/components/responses/ProblemResponse"
   /competitions/{competitionId}/challenges/{challengeId}/transitions:
     post:
       tags: [challenges]
@@ -1179,6 +1233,57 @@ components:
           format: int64
           minimum: 1
       required: [fileName, storageKey, contentType, sizeBytes]
+    CreateAttachmentUploadSessionRequest:
+      type: object
+      properties:
+        fileName:
+          type: string
+        contentType:
+          type: string
+        sizeBytes:
+          type: integer
+          format: int64
+          minimum: 1
+      required: [fileName, contentType, sizeBytes]
+    AttachmentUploadSession:
+      type: object
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+        storageKey:
+          type: string
+        uploadUrl:
+          type: string
+        method:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        requiredHeaders:
+          type: object
+          additionalProperties:
+            type: string
+      required: [sessionId, storageKey, uploadUrl, method, expiresAt, requiredHeaders]
+    AttachmentDownloadTicket:
+      type: object
+      properties:
+        attachmentId:
+          type: integer
+          format: int64
+        fileName:
+          type: string
+        contentType:
+          type: string
+        sizeBytes:
+          type: integer
+          format: int64
+        downloadUrl:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+      required: [attachmentId, fileName, contentType, sizeBytes, downloadUrl, expiresAt]
     CreateHintRequest:
       type: object
       properties:

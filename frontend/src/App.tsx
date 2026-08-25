@@ -105,6 +105,22 @@ type ApplyImportJobResponse = {
   announcementCount: number;
   attachmentCount: number;
 };
+type AttachmentUploadSessionResponse = {
+  sessionId: string;
+  storageKey: string;
+  uploadUrl: string;
+  method: string;
+  expiresAt: string;
+  requiredHeaders: Record<string, string>;
+};
+type AttachmentDownloadTicketResponse = {
+  attachmentId: number;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+  downloadUrl: string;
+  expiresAt: string;
+};
 type EventStreamState = "idle" | "connecting" | "live" | "retrying";
 type CompetitionEventType =
   | "announcement.created"
@@ -193,6 +209,7 @@ export function App() {
     contentType: "application/octet-stream",
     sizeBytes: "1024",
   });
+  const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
 
   const isAdmin = user?.role === "ADMIN";
   const selectedChallenge = challenges.find((item) => item.id === selectedChallengeId) ?? challenges[0] ?? null;
@@ -640,6 +657,56 @@ export function App() {
     }
   }
 
+  async function handleAttachmentUpload(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (selectedCompetitionId == null || selectedChallenge == null || attachmentFile == null) return;
+    setBusyAction("attachment-upload");
+    try {
+      const session = await api<AttachmentUploadSessionResponse>(
+        `/competitions/${selectedCompetitionId}/challenges/${selectedChallenge.id}/attachment-upload-sessions`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            fileName: attachmentFile.name,
+            contentType: attachmentFile.type || "application/octet-stream",
+            sizeBytes: attachmentFile.size,
+          }),
+        },
+      );
+      const uploadResponse = await fetch(session.uploadUrl, {
+        method: session.method,
+        credentials: "include",
+        headers: { "Content-Type": attachmentFile.type || "application/octet-stream" },
+        body: attachmentFile,
+      });
+      if (!uploadResponse.ok) {
+        const problem = (await uploadResponse.json().catch(() => null)) as Problem | null;
+        throw new Error(problem?.detail ?? `${uploadResponse.status} ${uploadResponse.statusText}`);
+      }
+      setAttachmentFile(null);
+      await refreshCompetitionData();
+    } catch (error) {
+      setPageError(error instanceof Error ? error.message : "첨부 업로드에 실패했습니다.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleAttachmentDownload(attachmentId: number) {
+    if (selectedCompetitionId == null || selectedChallenge == null) return;
+    setBusyAction(`attachment-download-${attachmentId}`);
+    try {
+      const ticket = await api<AttachmentDownloadTicketResponse>(
+        `/competitions/${selectedCompetitionId}/challenges/${selectedChallenge.id}/attachments/${attachmentId}/download-ticket`,
+      );
+      window.open(ticket.downloadUrl, "_blank", "noopener,noreferrer");
+    } catch (error) {
+      setPageError(error instanceof Error ? error.message : "첨부 다운로드 준비에 실패했습니다.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
   function statusTone(status: string) {
     switch (status) {
       case "RUNNING":
@@ -870,6 +937,14 @@ export function App() {
                             <span>{attachment.contentType}</span>
                             <code>{attachment.storageKey}</code>
                             <small>{attachment.sizeBytes.toLocaleString()} bytes</small>
+                            <button
+                              type="button"
+                              className="ghost-button"
+                              onClick={() => void handleAttachmentDownload(attachment.id)}
+                              disabled={busyAction === `attachment-download-${attachment.id}`}
+                            >
+                              {busyAction === `attachment-download-${attachment.id}` ? "준비 중..." : "다운로드 티켓 열기"}
+                            </button>
                           </article>
                         ))}
                       </div>
@@ -995,6 +1070,18 @@ export function App() {
                 <label><span>바이트 크기</span><input value={attachmentForm.sizeBytes} onChange={(e) => setAttachmentForm((current) => ({ ...current, sizeBytes: e.target.value }))} /></label>
                 <button type="submit" disabled={!selectedChallenge || selectedChallenge.status !== "DRAFT" || busyAction === "attachment-create"}>
                   {busyAction === "attachment-create" ? "등록 중..." : "첨부 메타데이터 등록"}
+                </button>
+              </form>
+              <form className="stack-form compact form-spacer" onSubmit={handleAttachmentUpload}>
+                <label>
+                  <span>로컬 파일 업로드</span>
+                  <input
+                    type="file"
+                    onChange={(e) => setAttachmentFile(e.target.files?.[0] ?? null)}
+                  />
+                </label>
+                <button type="submit" disabled={!selectedChallenge || selectedChallenge.status !== "DRAFT" || !attachmentFile || busyAction === "attachment-upload"}>
+                  {busyAction === "attachment-upload" ? "업로드 중..." : "업로드 세션으로 첨부 등록"}
                 </button>
               </form>
             </section>

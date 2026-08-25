@@ -30,10 +30,14 @@ class AuthInterceptor : HandlerInterceptor {
             (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/transitions"))) ||
             (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/challenges"))) ||
             (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/challenges/\\d+/attachments"))) ||
+            (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/challenges/\\d+/attachment-upload-sessions"))) ||
             (method == "PATCH" && path.matches(Regex("/api/v1/competitions/\\d+/challenges/\\d+"))) ||
             (method == "POST" && path.matches(Regex("/api/v1/competitions/\\d+/challenges/\\d+/transitions")))
 
         if (method == "GET" && path != "/api/v1/auth/me" && !adminOnly) {
+            return true
+        }
+        if (method == "PUT" && path.matches(Regex("/api/v1/attachment-upload-sessions/[0-9a-fA-F-]+"))) {
             return true
         }
         if (path == "/api/v1/auth/login") {

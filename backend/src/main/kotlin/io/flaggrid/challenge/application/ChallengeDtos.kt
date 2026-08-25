@@ -3,6 +3,7 @@ package io.flaggrid.challenge.application
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
 import java.time.Instant
+import java.util.UUID
 
 data class CreateChallengeRequest(
     @field:NotBlank val slug: String,
@@ -82,4 +83,28 @@ data class CreateAttachmentRequest(
     @field:NotBlank val storageKey: String,
     @field:NotBlank val contentType: String,
     @field:Min(1) val sizeBytes: Long,
+)
+
+data class CreateAttachmentUploadSessionRequest(
+    @field:NotBlank val fileName: String,
+    @field:NotBlank val contentType: String,
+    @field:Min(1) val sizeBytes: Long,
+)
+
+data class AttachmentUploadSessionResponse(
+    val sessionId: UUID,
+    val storageKey: String,
+    val uploadUrl: String,
+    val method: String,
+    val expiresAt: Instant,
+    val requiredHeaders: Map<String, String>,
+)
+
+data class AttachmentDownloadTicketResponse(
+    val attachmentId: Long,
+    val fileName: String,
+    val contentType: String,
+    val sizeBytes: Long,
+    val downloadUrl: String,
+    val expiresAt: Instant,
 )

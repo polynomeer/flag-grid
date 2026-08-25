@@ -882,6 +882,72 @@ class FlagGridApplicationTests {
     }
 
     @Test
+    fun `admin can upload attachment content and fetch it with a download ticket`() {
+        val adminSession = login("admin", "admin123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"attachment-bytes","title":"Attachment Bytes","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val challengeId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"pcap","title":"PCAP","category":"forensics","bodyMarkdown":"body","score":25,"flag":"FLAG{pcap}"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val uploadSessionResponse = mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$challengeId/attachment-upload-sessions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"fileName":"trace.bin","contentType":"application/octet-stream","sizeBytes":4}""")
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.method", equalTo("PUT")))
+            .andReturn()
+            .response
+            .contentAsString
+
+        val uploadUrl = Regex("\"uploadUrl\":\"([^\"]+)\"").find(uploadSessionResponse)!!.groupValues[1]
+        val attachmentResponse = mockMvc.perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(uploadUrl)
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .content(byteArrayOf(1, 2, 3, 4))
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.fileName", equalTo("trace.bin")))
+            .andExpect(jsonPath("$.sizeBytes", equalTo(4)))
+            .andReturn()
+            .response
+            .contentAsString
+
+        val attachmentId = Regex("\"id\":(\\d+)").find(attachmentResponse)!!.groupValues[1]
+        openChallenge(competitionId, challengeId, adminSession)
+
+        val downloadTicketResponse = mockMvc.perform(
+            get("/api/v1/competitions/$competitionId/challenges/$challengeId/attachments/$attachmentId/download-ticket")
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.fileName", equalTo("trace.bin")))
+            .andReturn()
+            .response
+            .contentAsString
+
+        val downloadUrl = Regex("\"downloadUrl\":\"([^\"]+)\"").find(downloadTicketResponse)!!.groupValues[1]
+        mockMvc.perform(get(downloadUrl))
+            .andExpect(status().isOk)
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().bytes(byteArrayOf(1, 2, 3, 4)))
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header().string("Content-Type", "application/octet-stream"))
+    }
+
+    @Test
     fun `published challenge rejects attachment metadata changes`() {
         val adminSession = login("admin", "admin123!")
 

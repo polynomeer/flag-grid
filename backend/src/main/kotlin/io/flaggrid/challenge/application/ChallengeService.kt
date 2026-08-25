@@ -18,9 +18,15 @@ import io.flaggrid.shared.domain.BadRequestException
 import io.flaggrid.shared.domain.ConflictException
 import io.flaggrid.shared.domain.NotFoundException
 import io.flaggrid.team.application.TeamService
+import org.springframework.http.ContentDisposition
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.nio.file.Files
+import java.nio.file.Path
 import java.time.Instant
+import java.time.temporal.ChronoUnit
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 @Service
 class ChallengeService(
@@ -33,6 +39,11 @@ class ChallengeService(
     private val scoreEventRepository: ScoreEventRepository,
     private val auditService: AuditService,
 ) {
+    private val uploadSessions = ConcurrentHashMap<UUID, AttachmentUploadSessionDraft>()
+    private val downloadTickets = ConcurrentHashMap<UUID, AttachmentDownloadTicketDraft>()
+    private val localAttachmentContents = ConcurrentHashMap<Long, StoredAttachmentContent>()
+    private val attachmentRoot: Path = Files.createTempDirectory("flaggrid-attachments-")
+
     fun list(
         competitionId: Long,
         includeDrafts: Boolean = false,
@@ -132,31 +143,187 @@ class ChallengeService(
         actorUsername: String,
     ): ChallengeResponse {
         val challenge = findEntity(competitionId, challengeId)
-        if (challenge.status != ChallengeStatus.DRAFT) {
-            throw ConflictException(
-                code = "CHALLENGE-004",
-                title = "Attachments locked after publish",
-                message = "Challenge $challengeId attachments can only be added while draft",
-            )
-        }
-        attachmentRepository.save(
-            AttachmentEntity(
-                challenge = challenge,
-                fileName = request.fileName,
-                storageKey = request.storageKey,
-                contentType = request.contentType,
-                sizeBytes = request.sizeBytes,
-                createdAt = Instant.now(),
-            )
+        registerAttachment(
+            challenge = challenge,
+            request = request,
+            actorUsername = actorUsername,
+            auditAction = "challenge.attachment.create",
+            auditDetail = "competitionId=$competitionId, fileName=${request.fileName}, storageKey=${request.storageKey}",
+        )
+        return challenge.toResponse(emptySet())
+    }
+
+    @Transactional
+    fun createAttachmentUploadSession(
+        competitionId: Long,
+        challengeId: Long,
+        request: CreateAttachmentUploadSessionRequest,
+        actorUsername: String,
+    ): AttachmentUploadSessionResponse {
+        val challenge = findEntity(competitionId, challengeId)
+        assertAttachmentDraft(challenge, challengeId)
+        val sessionId = UUID.randomUUID()
+        val expiresAt = Instant.now().plus(15, ChronoUnit.MINUTES)
+        val storageKey = "local-draft/$competitionId/$challengeId/$sessionId-${sanitizeFileName(request.fileName)}"
+        uploadSessions[sessionId] = AttachmentUploadSessionDraft(
+            competitionId = competitionId,
+            challengeId = challengeId,
+            actorUsername = actorUsername,
+            fileName = request.fileName,
+            contentType = request.contentType,
+            sizeBytes = request.sizeBytes,
+            storageKey = storageKey,
+            expiresAt = expiresAt,
         )
         auditService.record(
             actorUsername = actorUsername,
-            action = "challenge.attachment.create",
+            action = "challenge.attachment.upload-session.create",
             targetType = "challenge",
             targetId = challengeId.toString(),
-            detail = "competitionId=$competitionId, fileName=${request.fileName}, storageKey=${request.storageKey}",
+            detail = "competitionId=$competitionId, fileName=${request.fileName}, sizeBytes=${request.sizeBytes}",
         )
-        return challenge.toResponse(emptySet())
+        return AttachmentUploadSessionResponse(
+            sessionId = sessionId,
+            storageKey = storageKey,
+            uploadUrl = "/api/v1/attachment-upload-sessions/$sessionId",
+            method = "PUT",
+            expiresAt = expiresAt,
+            requiredHeaders = mapOf("Content-Type" to request.contentType),
+        )
+    }
+
+    @Transactional
+    fun uploadAttachmentContent(
+        sessionId: UUID,
+        body: ByteArray,
+        contentType: String?,
+    ): AttachmentResponse {
+        val session = uploadSessions.remove(sessionId)
+            ?: throw NotFoundException(
+                code = "ATTACHMENT-404",
+                title = "Attachment upload session not found",
+                message = "Attachment upload session $sessionId does not exist",
+            )
+        if (session.expiresAt.isBefore(Instant.now())) {
+            throw ConflictException(
+                code = "ATTACHMENT-002",
+                title = "Attachment upload session expired",
+                message = "Attachment upload session $sessionId has expired",
+            )
+        }
+        if (body.size.toLong() != session.sizeBytes) {
+            throw BadRequestException(
+                code = "ATTACHMENT-001",
+                title = "Attachment size mismatch",
+                message = "Expected ${session.sizeBytes} bytes but received ${body.size}",
+            )
+        }
+        val normalizedContentType = contentType?.substringBefore(";")?.trim()
+        if (normalizedContentType != null && normalizedContentType != session.contentType) {
+            throw BadRequestException(
+                code = "ATTACHMENT-003",
+                title = "Attachment content type mismatch",
+                message = "Expected content type ${session.contentType} but received $contentType",
+            )
+        }
+
+        val challenge = findEntity(session.competitionId, session.challengeId)
+        val savedAttachment = registerAttachment(
+            challenge = challenge,
+            request = CreateAttachmentRequest(
+                fileName = session.fileName,
+                storageKey = session.storageKey,
+                contentType = session.contentType,
+                sizeBytes = session.sizeBytes,
+            ),
+            actorUsername = session.actorUsername,
+            auditAction = "challenge.attachment.upload.complete",
+            auditDetail = "competitionId=${session.competitionId}, fileName=${session.fileName}, storageKey=${session.storageKey}",
+        )
+        val attachmentId = savedAttachment.id ?: error("attachment id is required")
+        val localPath = attachmentRoot.resolve("$attachmentId.bin")
+        Files.write(localPath, body)
+        localAttachmentContents[attachmentId] = StoredAttachmentContent(
+            path = localPath,
+            fileName = savedAttachment.fileName,
+            contentType = savedAttachment.contentType,
+            sizeBytes = savedAttachment.sizeBytes,
+        )
+        return savedAttachment.toResponse()
+    }
+
+    fun createAttachmentDownloadTicket(
+        competitionId: Long,
+        challengeId: Long,
+        attachmentId: Long,
+        includeDrafts: Boolean = false,
+    ): AttachmentDownloadTicketResponse {
+        val challenge = findEntity(competitionId, challengeId)
+        if (!includeDrafts && challenge.status == ChallengeStatus.DRAFT) {
+            throw NotFoundException(
+                code = "CHALLENGE-404",
+                title = "Challenge not found",
+                message = "Challenge $challengeId does not exist in competition $competitionId",
+            )
+        }
+        val attachment = attachmentRepository.findById(attachmentId)
+            .filter { it.challenge?.id == challenge.id }
+            .orElseThrow {
+                NotFoundException(
+                    code = "ATTACHMENT-404",
+                    title = "Attachment not found",
+                    message = "Attachment $attachmentId does not exist in challenge $challengeId",
+                )
+            }
+        if (!localAttachmentContents.containsKey(attachmentId)) {
+            throw ConflictException(
+                code = "ATTACHMENT-005",
+                title = "Attachment content unavailable",
+                message = "Attachment $attachmentId has metadata only and no local uploaded content",
+            )
+        }
+        val ticketId = UUID.randomUUID()
+        val expiresAt = Instant.now().plus(10, ChronoUnit.MINUTES)
+        downloadTickets[ticketId] = AttachmentDownloadTicketDraft(
+            attachmentId = attachmentId,
+            expiresAt = expiresAt,
+        )
+        return AttachmentDownloadTicketResponse(
+            attachmentId = attachmentId,
+            fileName = attachment.fileName,
+            contentType = attachment.contentType,
+            sizeBytes = attachment.sizeBytes,
+            downloadUrl = "/api/v1/attachment-downloads/$ticketId",
+            expiresAt = expiresAt,
+        )
+    }
+
+    fun downloadAttachment(ticketId: UUID): AttachmentDownloadPayload {
+        val ticket = downloadTickets.remove(ticketId)
+            ?: throw NotFoundException(
+                code = "ATTACHMENT-404",
+                title = "Attachment download ticket not found",
+                message = "Attachment download ticket $ticketId does not exist",
+            )
+        if (ticket.expiresAt.isBefore(Instant.now())) {
+            throw ConflictException(
+                code = "ATTACHMENT-006",
+                title = "Attachment download ticket expired",
+                message = "Attachment download ticket $ticketId has expired",
+            )
+        }
+        val stored = localAttachmentContents[ticket.attachmentId]
+            ?: throw ConflictException(
+                code = "ATTACHMENT-005",
+                title = "Attachment content unavailable",
+                message = "Attachment ${ticket.attachmentId} has metadata only and no local uploaded content",
+            )
+        return AttachmentDownloadPayload(
+            fileName = stored.fileName,
+            contentType = stored.contentType,
+            bytes = Files.readAllBytes(stored.path),
+            sizeBytes = stored.sizeBytes,
+        )
     }
 
     @Transactional
@@ -335,6 +502,16 @@ class ChallengeService(
             },
         )
 
+    private fun AttachmentEntity.toResponse(): AttachmentResponse =
+        AttachmentResponse(
+            id = id ?: error("attachment id is required"),
+            fileName = fileName,
+            storageKey = storageKey,
+            contentType = contentType,
+            sizeBytes = sizeBytes,
+            createdAt = createdAt,
+        )
+
     private fun enforceUpdatePolicy(challenge: ChallengeEntity, request: UpdateChallengeRequest) {
         if (challenge.status == ChallengeStatus.DRAFT) {
             return
@@ -358,6 +535,47 @@ class ChallengeService(
             ChallengeStatus.CLOSED -> false
         }
 
+    private fun registerAttachment(
+        challenge: ChallengeEntity,
+        request: CreateAttachmentRequest,
+        actorUsername: String,
+        auditAction: String,
+        auditDetail: String,
+    ): AttachmentEntity {
+        assertAttachmentDraft(challenge, challenge.id ?: "unknown")
+        val savedAttachment = attachmentRepository.save(
+            AttachmentEntity(
+                challenge = challenge,
+                fileName = request.fileName,
+                storageKey = request.storageKey,
+                contentType = request.contentType,
+                sizeBytes = request.sizeBytes,
+                createdAt = Instant.now(),
+            )
+        )
+        auditService.record(
+            actorUsername = actorUsername,
+            action = auditAction,
+            targetType = "challenge",
+            targetId = (challenge.id ?: error("challenge id is required")).toString(),
+            detail = auditDetail,
+        )
+        return savedAttachment
+    }
+
+    private fun assertAttachmentDraft(challenge: ChallengeEntity, challengeId: Any) {
+        if (challenge.status != ChallengeStatus.DRAFT) {
+            throw ConflictException(
+                code = "CHALLENGE-004",
+                title = "Attachments locked after publish",
+                message = "Challenge $challengeId attachments can only be added while draft",
+            )
+        }
+    }
+
+    private fun sanitizeFileName(fileName: String): String =
+        fileName.replace(Regex("[^a-zA-Z0-9._-]"), "-")
+
     private fun HintEntity.toUnlockResponse(team: io.flaggrid.team.infrastructure.TeamEntity): UnlockHintResponse =
         UnlockHintResponse(
             hintId = id ?: error("hint id is required"),
@@ -367,4 +585,37 @@ class ChallengeService(
             totalScore = team.totalScore,
             bodyMarkdown = bodyMarkdown,
         )
+
+    data class AttachmentDownloadPayload(
+        val fileName: String,
+        val contentType: String,
+        val bytes: ByteArray,
+        val sizeBytes: Long,
+    ) {
+        val contentDisposition: String =
+            ContentDisposition.attachment().filename(fileName).build().toString()
+    }
+
+    private data class AttachmentUploadSessionDraft(
+        val competitionId: Long,
+        val challengeId: Long,
+        val actorUsername: String,
+        val fileName: String,
+        val contentType: String,
+        val sizeBytes: Long,
+        val storageKey: String,
+        val expiresAt: Instant,
+    )
+
+    private data class AttachmentDownloadTicketDraft(
+        val attachmentId: Long,
+        val expiresAt: Instant,
+    )
+
+    private data class StoredAttachmentContent(
+        val path: Path,
+        val fileName: String,
+        val contentType: String,
+        val sizeBytes: Long,
+    )
 }

@@ -3,6 +3,7 @@ package io.flaggrid.challenge.api
 import io.flaggrid.challenge.application.ChallengeResponse
 import io.flaggrid.challenge.application.ChallengeService
 import io.flaggrid.challenge.application.CreateAttachmentRequest
+import io.flaggrid.challenge.application.CreateAttachmentUploadSessionRequest
 import io.flaggrid.challenge.application.CreateChallengeRequest
 import io.flaggrid.challenge.application.TransitionChallengeRequest
 import io.flaggrid.challenge.application.UpdateChallengeRequest
@@ -71,6 +72,32 @@ class ChallengeController(
         challengeId,
         request,
         authService.requireUser(session).username,
+    )
+
+    @PostMapping("/{challengeId}/attachment-upload-sessions")
+    fun createAttachmentUploadSession(
+        @PathVariable competitionId: Long,
+        @PathVariable challengeId: Long,
+        @Valid @RequestBody request: CreateAttachmentUploadSessionRequest,
+        session: HttpSession,
+    ) = challengeService.createAttachmentUploadSession(
+        competitionId = competitionId,
+        challengeId = challengeId,
+        request = request,
+        actorUsername = authService.requireUser(session).username,
+    )
+
+    @GetMapping("/{challengeId}/attachments/{attachmentId}/download-ticket")
+    fun createAttachmentDownloadTicket(
+        @PathVariable competitionId: Long,
+        @PathVariable challengeId: Long,
+        @PathVariable attachmentId: Long,
+        request: HttpServletRequest,
+    ) = challengeService.createAttachmentDownloadTicket(
+        competitionId = competitionId,
+        challengeId = challengeId,
+        attachmentId = attachmentId,
+        includeDrafts = request.isAdminRequest(),
     )
 
     @GetMapping("/{challengeId}")
