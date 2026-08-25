@@ -4,6 +4,7 @@ import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.test.fail
 
 class RedisCompetitionEventBrokerTests {
     private val objectMapper = jacksonObjectMapper()
@@ -74,5 +75,65 @@ class RedisCompetitionEventBrokerTests {
         broker.onRedisMessage("flaggrid:test-events:99", remoteEnvelope)
 
         assertEquals(listOf(event), receivedEvents)
+    }
+
+    @Test
+    fun `redis-backed broker keeps local subscribers alive when redis publish fails`() {
+        val receivedEvents = mutableListOf<CompetitionStreamEvent>()
+        val broker = RedisCompetitionEventBroker(
+            objectMapper = objectMapper,
+            channelPrefix = "flaggrid:test-events",
+            instanceId = "node-a",
+        ) { _, _ ->
+            throw IllegalStateException("redis unavailable")
+        }
+
+        broker.subscribe(7L) { event -> receivedEvents += event }
+
+        val event = CompetitionStreamEvent(
+            outboxId = 31L,
+            competitionId = 7L,
+            eventType = "announcement.created",
+            payload = """{"title":"Notice"}""",
+        )
+
+        broker.publish(event)
+
+        assertEquals(listOf(event), receivedEvents)
+    }
+
+    @Test
+    fun `redis-backed broker ignores malformed redis payload without breaking future delivery`() {
+        val receivedEvents = mutableListOf<CompetitionStreamEvent>()
+        val broker = RedisCompetitionEventBroker(
+            objectMapper = objectMapper,
+            channelPrefix = "flaggrid:test-events",
+            instanceId = "node-a",
+        ) { _, _ -> }
+
+        broker.subscribe(55L) { event -> receivedEvents += event }
+
+        broker.onRedisMessage("flaggrid:test-events:55", "{not-json")
+
+        if (receivedEvents.isNotEmpty()) {
+            fail("malformed payload should not be delivered to subscribers")
+        }
+
+        val remoteEvent = CompetitionStreamEvent(
+            outboxId = 44L,
+            competitionId = 55L,
+            eventType = "score.adjusted",
+            payload = """{"teamId":3,"points":5}""",
+        )
+        val remoteEnvelope = objectMapper.writeValueAsString(
+            RedisCompetitionEventEnvelope(
+                instanceId = "node-b",
+                event = remoteEvent,
+            )
+        )
+
+        broker.onRedisMessage("flaggrid:test-events:55", remoteEnvelope)
+
+        assertEquals(listOf(remoteEvent), receivedEvents)
     }
 }

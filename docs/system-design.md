@@ -139,6 +139,8 @@
 - 클라이언트는 `Last-Event-ID`를 사용해 재연결
 - 이벤트 공백 복구 실패 시 `resync-required`를 전송
 - `resync-required` 수신 클라이언트는 전체 작업공간 재조회로 상태를 복구합니다.
+- 단일 인스턴스 live SSE는 항상 in-memory broker로 먼저 전달하고, Redis fan-out 실패는 경고 로그로만 남기며 로컬 구독 전달은 유지합니다.
+- Redis fan-out 입력이 깨졌을 때는 해당 메시지만 버리고 이후 이벤트 처리는 계속합니다.
 
 ## 프런트엔드 규칙
 - Flag 입력값은 제출 후 즉시 비웁니다.
@@ -179,6 +181,7 @@
 - Outbox 적체 시 제출은 유지하고 실시간 반영만 지연
 - Object Storage 장애 시 첨부만 제한하고 핵심 게임 기능은 유지
 - SSE 대량 끊김 시 polling fallback 준비
+- Redis pub/sub 장애 시 현재 인스턴스 live SSE와 snapshot SSE 재조회 경로는 유지하고, 다중 인스턴스 간 fan-out만 저하됩니다.
 
 ## 테스트 전략
 - 단위: 상태 전이, 점수 정책, Flag 정책
