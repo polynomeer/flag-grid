@@ -413,6 +413,34 @@ export function App() {
     recentAnnouncements[0] ? { label: "브리핑", value: recentAnnouncements[0].title } : null,
     selectedLeaderboardEntry ? { label: "순위", value: `${selectedLeaderboardEntry.rank}위 · ${selectedLeaderboardEntry.totalScore}점` } : null,
   ].filter((item): item is { label: string; value: string } => item != null);
+  const announcementOpsChecks = [
+    {
+      label: "브리핑 상태",
+      headline: recentAnnouncements[0] ? "최근 공지 존재" : "초기 공지 필요",
+      detail: recentAnnouncements[0] ? recentAnnouncements[0].title : "시작 전 또는 상태 전이 전에 첫 공지를 준비하세요.",
+      tone: recentAnnouncements[0] ? "ops-check-ready" : "ops-check-missing",
+    },
+    {
+      label: "작성 길이",
+      headline: announcementTitle.trim() ? `${announcementTitle.trim().length}자 제목` : "제목 대기",
+      detail: announcementBody.trim() ? `${announcementBody.trim().length}자 본문` : "본문이 비어 있으면 피드 가독성이 떨어집니다.",
+      tone: announcementTitle.trim() && announcementBody.trim() ? "ops-check-ready" : "ops-check-watch",
+    },
+  ];
+  const scoreAdjustmentChecks = [
+    {
+      label: "대상 팀",
+      headline: selectedTeam ? selectedTeam.name : "선택 필요",
+      detail: selectedTeam ? `${selectedTeam.totalScore}점 · ${teamStatusLabel(selectedTeam.status)}` : "반영 전에 팀을 먼저 고르세요.",
+      tone: selectedTeam ? "ops-check-ready" : "ops-check-missing",
+    },
+    {
+      label: "점수 변화",
+      headline: adjustPoints.trim() ? `${adjustPoints.trim()}점` : "입력 필요",
+      detail: adjustReason.trim() ? adjustReason.trim() : "감사 로그용 사유를 구체적으로 남기세요.",
+      tone: adjustPoints.trim() && adjustReason.trim() ? "ops-check-ready" : "ops-check-watch",
+    },
+  ];
   const parsedImportBundle = parseImportBundle(exportBundleText);
   const refreshTimerRef = useRef<number | null>(null);
   const eventPulseTimerRef = useRef<number | null>(null);
@@ -2204,6 +2232,15 @@ export function App() {
                         <small>게시 후 전장 피드와 최근 브리핑 카드에서 같은 내용이 보이는지 확인합니다.</small>
                       </article>
                     </div>
+                    <div className="ops-check-strip ops-check-strip-compact">
+                      {announcementOpsChecks.map((item) => (
+                        <article key={item.label} className={`ops-check-card ${item.tone}`}>
+                          <span>{item.label}</span>
+                          <strong>{item.headline}</strong>
+                          <small>{item.detail}</small>
+                        </article>
+                      ))}
+                    </div>
                     <form className="stack-form compact" onSubmit={handleAnnouncementCreate}>
                       <label><span>제목</span><input value={announcementTitle} onChange={(e) => setAnnouncementTitle(e.target.value)} /></label>
                       <label><span>본문</span><textarea value={announcementBody} onChange={(e) => setAnnouncementBody(e.target.value)} /></label>
@@ -2227,6 +2264,15 @@ export function App() {
                         <strong>사유 남기기</strong>
                         <small>감사 로그에 남을 수 있도록 사유를 구체적으로 적어 둡니다.</small>
                       </article>
+                    </div>
+                    <div className="ops-check-strip ops-check-strip-compact">
+                      {scoreAdjustmentChecks.map((item) => (
+                        <article key={item.label} className={`ops-check-card ${item.tone}`}>
+                          <span>{item.label}</span>
+                          <strong>{item.headline}</strong>
+                          <small>{item.detail}</small>
+                        </article>
+                      ))}
                     </div>
                     <form className="stack-form compact" onSubmit={handleScoreAdjustment}>
                       <label><span>대상 팀</span><select value={selectedTeamId ?? ""} onChange={(e) => setSelectedTeamId(Number(e.target.value))}>
