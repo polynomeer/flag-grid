@@ -1,0 +1,10 @@
+.git
+.gitignore
+.DS_Store
+.m2
+backend/target
+frontend/node_modules
+frontend/dist
+docs/analysis
+docs/archive
+backend-data

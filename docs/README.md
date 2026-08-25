@@ -16,3 +16,8 @@
 ## ADR 운영 규칙
 - 구조, 인증, 저장소, 실시간, 운영 정책처럼 구현 경계에 영향을 주는 결정은 ADR로 남깁니다.
 - 앞으로도 이런 결정이 생기면 같은 작업 단위 안에서 ADR을 새로 추가하거나 기존 ADR을 갱신합니다.
+
+## 로컬 실행
+- 전체 스택은 루트에서 `./scripts/run_stack.sh up`으로 실행합니다.
+- 프런트엔드는 `http://localhost:5173`, 백엔드는 `http://localhost:8080`으로 노출됩니다.
+- 중지는 `./scripts/run_stack.sh down`, 로그 확인은 `./scripts/run_stack.sh logs`를 사용합니다.

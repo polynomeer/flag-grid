@@ -1,0 +1,22 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: flaggrid/backend:dev
+    container_name: flaggrid-backend
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./backend-data:/app/backend-data
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    image: flaggrid/frontend:dev
+    container_name: flaggrid-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
