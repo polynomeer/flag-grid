@@ -227,6 +227,8 @@ export function App() {
 
   const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [selectedChallengeId, setSelectedChallengeId] = useState<number | null>(null);
+  const [challengeStatusFilter, setChallengeStatusFilter] = useState<"ALL" | "OPEN" | "DRAFT" | "CLOSED">("ALL");
+  const [challengeCategoryFilter, setChallengeCategoryFilter] = useState("ALL");
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
@@ -271,6 +273,12 @@ export function App() {
   const openChallengeCount = challenges.filter((challenge) => challenge.status === "OPEN").length;
   const draftChallengeCount = challenges.filter((challenge) => challenge.status === "DRAFT").length;
   const closedChallengeCount = challenges.filter((challenge) => challenge.status === "CLOSED").length;
+  const challengeCategories = Array.from(new Set(challenges.map((challenge) => challenge.category))).sort();
+  const filteredChallenges = challenges.filter((challenge) => {
+    const statusMatched = challengeStatusFilter === "ALL" || challenge.status === challengeStatusFilter;
+    const categoryMatched = challengeCategoryFilter === "ALL" || challenge.category === challengeCategoryFilter;
+    return statusMatched && categoryMatched;
+  });
   const unlockedHintCount = selectedChallenge?.hints.filter((hint) => hint.unlocked).length ?? 0;
   const challengeCategorySummary = Array.from(
     challenges.reduce((map, challenge) => {
@@ -312,6 +320,12 @@ export function App() {
     if (selectedChallengeId != null) return;
     if (challenges.length > 0) setSelectedChallengeId(challenges[0].id);
   }, [challenges, selectedChallengeId]);
+
+  useEffect(() => {
+    if (filteredChallenges.length === 0) return;
+    if (filteredChallenges.some((challenge) => challenge.id === selectedChallengeId)) return;
+    setSelectedChallengeId(filteredChallenges[0].id);
+  }, [filteredChallenges, selectedChallengeId]);
 
   useEffect(() => {
     if (selectedCompetitionId == null || selectedTeamId == null) return;
@@ -1054,8 +1068,29 @@ export function App() {
                 <article><span>DRAFT</span><strong>{draftChallengeCount}</strong></article>
                 <article><span>CLOSED</span><strong>{closedChallengeCount}</strong></article>
               </div>
+              <div className="registry-filters">
+                <label>
+                  <span>상태 필터</span>
+                  <select value={challengeStatusFilter} onChange={(e) => setChallengeStatusFilter(e.target.value as "ALL" | "OPEN" | "DRAFT" | "CLOSED")}>
+                    <option value="ALL">ALL</option>
+                    <option value="OPEN">OPEN</option>
+                    <option value="DRAFT">DRAFT</option>
+                    <option value="CLOSED">CLOSED</option>
+                  </select>
+                </label>
+                <label>
+                  <span>카테고리 필터</span>
+                  <select value={challengeCategoryFilter} onChange={(e) => setChallengeCategoryFilter(e.target.value)}>
+                    <option value="ALL">ALL</option>
+                    {challengeCategories.map((category) => (
+                      <option key={category} value={category}>{category}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
               <div className="challenge-list" data-testid="challenge-list">
-                {challenges.map((challenge) => (
+                {filteredChallenges.length === 0 ? <p className="empty">현재 필터에 맞는 문제가 없습니다.</p> : null}
+                {filteredChallenges.map((challenge) => (
                   <button
                     key={challenge.id}
                     data-testid={`challenge-card-${challenge.id}`}
