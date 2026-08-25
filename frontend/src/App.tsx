@@ -287,6 +287,13 @@ export function App() {
     { label: "Freeze", value: formatDateTime(competition?.freezesAt ?? null), tone: competition?.status === "FROZEN" ? "is-warning" : "" },
     { label: "Finish", value: formatDateTime(competition?.endsAt ?? null), tone: competition?.status === "FINISHED" ? "is-muted" : "" },
   ];
+  const opsCapabilities = [
+    canOperateCompetition ? "Competition Control" : null,
+    canManageChallenges ? "Challenge Authoring" : null,
+    canAdjustScores ? "Score Adjustment" : null,
+    canReadAuditLogs ? "Audit Review" : null,
+    canUseImportExport ? "Import / Export" : null,
+  ].filter((value): value is string => value != null);
   const parsedImportBundle = parseImportBundle(exportBundleText);
   const refreshTimerRef = useRef<number | null>(null);
 
@@ -1178,6 +1185,25 @@ export function App() {
               <p className="rail-note">
                 참가자 전장과 분리된 운영 전용 레일입니다. 현재 로그인한 역할이 허용한 제어 패널만 노출됩니다.
               </p>
+              <div className="ops-summary-strip">
+                <article>
+                  <span>현재 역할</span>
+                  <strong>{user?.role ?? "GUEST"}</strong>
+                </article>
+                <article>
+                  <span>현재 대회</span>
+                  <strong>{competition?.slug ?? "미선택"}</strong>
+                </article>
+                <article>
+                  <span>즉시 액션</span>
+                  <strong>{opsCapabilities.length}</strong>
+                </article>
+              </div>
+              <div className="ops-capability-cloud">
+                {opsCapabilities.map((capability) => (
+                  <span key={capability} className="ops-capability-chip">{capability}</span>
+                ))}
+              </div>
             </section>
 
             {(canViewOperationsOverview || canOperateCompetition) ? (
@@ -1186,6 +1212,18 @@ export function App() {
                 {canViewOperationsOverview && competitionOverview ? (
                   <section className="panel ops-panel">
                     <div className="panel-head"><h2>운영 개요</h2><span>{competitionOverview.competition.status}</span></div>
+                    <div className="ops-focus-grid">
+                      <article>
+                        <span>최상위 팀</span>
+                        <strong>{competitionOverview.teams.topTeam ? competitionOverview.teams.topTeam.name : "없음"}</strong>
+                        <small>{competitionOverview.teams.topTeam ? `${competitionOverview.teams.topTeam.totalScore}점` : "리더 데이터 대기"}</small>
+                      </article>
+                      <article>
+                        <span>최근 제출</span>
+                        <strong>{formatDateTime(competitionOverview.activity.lastSubmissionAt)}</strong>
+                        <small>실시간 반영 기준</small>
+                      </article>
+                    </div>
                     <div className="subgrid compact-stats">
                       <article><span>팀</span><strong>{competitionOverview.teams.total}</strong><small>활성 {competitionOverview.teams.active} / 비활성 {competitionOverview.teams.disabled}</small></article>
                       <article><span>문제</span><strong>{competitionOverview.challenges.total}</strong><small>DRAFT {competitionOverview.challenges.draft} · OPEN {competitionOverview.challenges.open} · CLOSED {competitionOverview.challenges.closed}</small></article>
