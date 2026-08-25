@@ -351,6 +351,38 @@ export function App() {
       : selectedChallenge.score >= 300
         ? "고점 압박"
         : "안정 점수";
+  const challengeReadinessChecks = selectedChallenge == null ? [] : [
+    {
+      label: "식별자",
+      headline: challengeForm.slug.trim() ? "확인됨" : "누락",
+      detail: challengeForm.slug.trim() || "slug 입력 필요",
+      tone: challengeForm.slug.trim() ? "ops-check-ready" : "ops-check-missing",
+    },
+    {
+      label: "Flag",
+      headline: selectedChallenge.status === "DRAFT"
+        ? (challengeForm.flag.trim() ? "초안 보관" : "입력 필요")
+        : "고정",
+      detail: selectedChallenge.status === "DRAFT"
+        ? (challengeForm.flag.trim() ? "공개 전 변경 가능" : "공개 전 Flag 확인 필요")
+        : "공개 후 변경 불가",
+      tone: selectedChallenge.status === "DRAFT"
+        ? (challengeForm.flag.trim() ? "ops-check-ready" : "ops-check-missing")
+        : "ops-check-locked",
+    },
+    {
+      label: "힌트",
+      headline: challengeForm.hints.length > 0 ? `${challengeForm.hints.length}개` : "없음",
+      detail: challengeForm.hints.length > 0 ? "비용과 본문 재검토" : "필요 시 최소 1개 준비",
+      tone: challengeForm.hints.length > 0 ? "ops-check-ready" : "ops-check-watch",
+    },
+    {
+      label: "첨부",
+      headline: `${selectedChallenge.attachments.length}개`,
+      detail: selectedChallenge.attachments.length > 0 ? "다운로드 티켓 확인 가능" : "파일형 문제면 메타데이터 필요",
+      tone: selectedChallenge.attachments.length > 0 ? "ops-check-ready" : "ops-check-watch",
+    },
+  ];
   const challengeCategorySummary = Array.from(
     challenges.reduce((map, challenge) => {
       const current = map.get(challenge.category) ?? 0;
@@ -2070,6 +2102,23 @@ export function App() {
                       <strong>본문 중심 보정</strong>
                       <small>공개 이후에는 제목, 카테고리, 본문만 수정해 참가자 경험을 안정적으로 유지합니다.</small>
                     </article>
+                  </div>
+                  <div className="ops-check-strip">
+                    {challengeReadinessChecks.length > 0 ? (
+                      challengeReadinessChecks.map((item) => (
+                        <article key={item.label} className={`ops-check-card ${item.tone}`}>
+                          <span>{item.label}</span>
+                          <strong>{item.headline}</strong>
+                          <small>{item.detail}</small>
+                        </article>
+                      ))
+                    ) : (
+                      <article className="ops-check-card ops-check-watch">
+                        <span>문제 선택</span>
+                        <strong>대기</strong>
+                        <small>운영 체크를 보려면 문제를 선택하세요.</small>
+                      </article>
+                    )}
                   </div>
                   <form className="stack-form compact" onSubmit={handleChallengeUpdate}>
                     <label><span>식별자</span><input disabled={!isDraftChallenge} value={challengeForm.slug} onChange={(e) => setChallengeForm((c) => ({ ...c, slug: e.target.value }))} /></label>

@@ -1231,6 +1231,64 @@ textarea:disabled {
   margin-bottom: 14px;
 }
 
+.ops-check-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ops-check-card {
+  padding: 13px 14px;
+  border: 1px solid rgba(255, 183, 77, 0.18);
+  background: rgba(255, 255, 255, 0.03);
+  min-height: 112px;
+}
+
+.ops-check-card span,
+.ops-check-card small {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.74rem;
+}
+
+.ops-check-card span {
+  color: #ffb6a7;
+}
+
+.ops-check-card strong {
+  display: block;
+  margin: 8px 0 6px;
+  font-size: 1.02rem;
+  text-transform: uppercase;
+}
+
+.ops-check-card small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.ops-check-ready {
+  border-color: rgba(89, 240, 194, 0.22);
+  background: rgba(89, 240, 194, 0.07);
+}
+
+.ops-check-watch {
+  border-color: rgba(255, 183, 77, 0.22);
+  background: rgba(255, 183, 77, 0.07);
+}
+
+.ops-check-missing {
+  border-color: rgba(255, 91, 31, 0.28);
+  background: rgba(255, 91, 31, 0.08);
+}
+
+.ops-check-locked {
+  border-color: rgba(115, 161, 204, 0.2);
+  background: rgba(115, 161, 204, 0.07);
+}
+
 .ops-sequence-card {
   padding: 13px 14px;
   border: 1px solid rgba(255, 91, 31, 0.16);
@@ -1768,6 +1826,7 @@ textarea:disabled {
   .chase-grid,
   .podium-strip,
   .ops-action-queue,
+  .ops-check-strip,
   .ops-form-sequence,
   .ops-priority-strip,
   .ops-activity-strip,
