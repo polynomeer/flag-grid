@@ -14,6 +14,7 @@ import io.flaggrid.competition.application.CompetitionResponse
 import io.flaggrid.competition.domain.CompetitionStatus
 import io.flaggrid.competition.infrastructure.CompetitionEntity
 import io.flaggrid.competition.infrastructure.CompetitionRepository
+import io.flaggrid.shared.domain.ConflictException
 import io.flaggrid.shared.domain.NotFoundException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -31,7 +32,7 @@ class ImportExportService(
     private val auditService: AuditService,
 ) {
     private val nextJobId = AtomicLong(1)
-    private val stagedJobs = ConcurrentHashMap<Long, CompetitionExportBundle>()
+    private val stagedJobs = ConcurrentHashMap<Long, StagedImportJob>()
 
     fun exportCompetition(competitionId: Long, actorUsername: String): CompetitionExportBundle {
         val competition = competitionRepository.findById(competitionId).orElseThrow {
@@ -105,8 +106,9 @@ class ImportExportService(
     fun createImportJob(request: CreateImportJobRequest, actorUsername: String): ImportJobResponse {
         val bundle = request.bundle ?: error("bundle is required")
         val jobId = nextJobId.getAndIncrement()
-        stagedJobs[jobId] = bundle
-        val response = bundle.toJobResponse(jobId)
+        val stagedJob = validateBundle(jobId, bundle)
+        stagedJobs[jobId] = stagedJob
+        val response = stagedJob.toResponse()
         auditService.record(
             actorUsername = actorUsername,
             action = "import-job.create",
@@ -117,13 +119,29 @@ class ImportExportService(
         return response
     }
 
+    fun getImportJob(jobId: Long): ImportJobResponse =
+        stagedJobs[jobId]?.toResponse()
+            ?: throw NotFoundException(
+                code = "IMPORT-404",
+                title = "Import job not found",
+                message = "Import job $jobId does not exist",
+            )
+
     @Transactional
     fun applyImportJob(jobId: Long, request: ApplyImportJobRequest, actorUsername: String): ApplyImportJobResponse {
-        val bundle = stagedJobs[jobId] ?: throw NotFoundException(
+        val stagedJob = stagedJobs[jobId] ?: throw NotFoundException(
             code = "IMPORT-404",
             title = "Import job not found",
             message = "Import job $jobId does not exist",
         )
+        if (!stagedJob.canApply) {
+            throw ConflictException(
+                code = "IMPORT-001",
+                title = "Import job is not applicable",
+                message = "Import job $jobId has validation errors and cannot be applied",
+            )
+        }
+        val bundle = stagedJob.bundle
         val competition = competitionRepository.save(
             CompetitionEntity(
                 slug = request.targetSlug,
@@ -200,15 +218,64 @@ class ImportExportService(
         )
     }
 
-    private fun CompetitionExportBundle.toJobResponse(jobId: Long): ImportJobResponse =
+    private fun validateBundle(jobId: Long, bundle: CompetitionExportBundle): StagedImportJob {
+        val errors = mutableListOf<ImportValidationIssue>()
+        val warnings = mutableListOf<ImportValidationIssue>()
+
+        if (bundle.exportVersion != "v1") {
+            errors += ImportValidationIssue(
+                code = "IMPORT-VAL-001",
+                message = "Only exportVersion=v1 bundles are supported",
+            )
+        }
+
+        val duplicateChallengeSlugs = bundle.challenges.groupingBy { it.slug }.eachCount()
+            .filterValues { it > 1 }
+            .keys
+        duplicateChallengeSlugs.forEach { slug ->
+            errors += ImportValidationIssue(
+                code = "IMPORT-VAL-002",
+                message = "Challenge slug '$slug' appears more than once in the bundle",
+            )
+        }
+
+        val duplicateAttachmentKeys = bundle.challenges.flatMap { it.attachments }.groupingBy { it.storageKey }.eachCount()
+            .filterValues { it > 1 }
+            .keys
+        duplicateAttachmentKeys.forEach { storageKey ->
+            warnings += ImportValidationIssue(
+                code = "IMPORT-VAL-101",
+                message = "Attachment storageKey '$storageKey' appears more than once in the bundle",
+            )
+        }
+
+        if (bundle.challenges.isEmpty()) {
+            warnings += ImportValidationIssue(
+                code = "IMPORT-VAL-102",
+                message = "Bundle does not contain any challenges",
+            )
+        }
+
+        return StagedImportJob(
+            jobId = jobId,
+            bundle = bundle,
+            validationErrors = errors,
+            validationWarnings = warnings,
+        )
+    }
+
+    private fun StagedImportJob.toResponse(): ImportJobResponse =
         ImportJobResponse(
             jobId = jobId,
-            status = "STAGED",
-            sourceSlug = competition.slug,
-            sourceTitle = competition.title,
-            challengeCount = challenges.size,
-            announcementCount = announcements.size,
-            attachmentCount = challenges.sumOf { it.attachments.size },
+            status = if (validationErrors.isEmpty()) "STAGED" else "INVALID",
+            sourceSlug = bundle.competition.slug,
+            sourceTitle = bundle.competition.title,
+            challengeCount = bundle.challenges.size,
+            announcementCount = bundle.announcements.size,
+            attachmentCount = bundle.challenges.sumOf { it.attachments.size },
+            validationErrors = validationErrors,
+            validationWarnings = validationWarnings,
+            canApply = validationErrors.isEmpty(),
         )
 
     private fun CompetitionEntity.toResponse(): CompetitionResponse =
@@ -222,4 +289,13 @@ class ImportExportService(
             freezesAt = freezesAt,
             endsAt = endsAt,
         )
+
+    private data class StagedImportJob(
+        val jobId: Long,
+        val bundle: CompetitionExportBundle,
+        val validationErrors: List<ImportValidationIssue>,
+        val validationWarnings: List<ImportValidationIssue>,
+    ) {
+        val canApply: Boolean = validationErrors.isEmpty()
+    }
 }

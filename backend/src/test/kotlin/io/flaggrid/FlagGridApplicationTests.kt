@@ -1779,6 +1779,54 @@ class FlagGridApplicationTests {
     }
 
     @Test
+    fun `invalid import job exposes validation errors and cannot be applied`() {
+        val adminSession = login("admin", "admin123!")
+
+        val stagedResponse = mockMvc.perform(
+            post("/api/v1/admin/import-jobs")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """{
+                      "bundle":{
+                        "exportVersion":"v1",
+                        "exportedAt":"2026-08-25T00:00:00Z",
+                        "competition":{"slug":"dup-source","title":"Duplicate Source","mode":"JEOPARDY","startsAt":null,"freezesAt":null,"endsAt":null},
+                        "challenges":[
+                          {"slug":"dup","title":"One","category":"misc","bodyMarkdown":"body","score":10,"flag":"FLAG{one}","hints":[],"attachments":[]},
+                          {"slug":"dup","title":"Two","category":"misc","bodyMarkdown":"body","score":20,"flag":"FLAG{two}","hints":[],"attachments":[]}
+                        ],
+                        "announcements":[]
+                      }
+                    }"""
+                )
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.status", equalTo("INVALID")))
+            .andExpect(jsonPath("$.canApply", equalTo(false)))
+            .andExpect(jsonPath("$.validationErrors[0].code", equalTo("IMPORT-VAL-002")))
+            .andReturn()
+            .response
+            .contentAsString
+
+        val jobId = Regex("\"jobId\":(\\d+)").find(stagedResponse)!!.groupValues[1]
+
+        mockMvc.perform(get("/api/v1/admin/import-jobs/$jobId").session(adminSession))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.status", equalTo("INVALID")))
+            .andExpect(jsonPath("$.validationErrors[0].code", equalTo("IMPORT-VAL-002")))
+
+        mockMvc.perform(
+            post("/api/v1/admin/import-jobs/$jobId/apply")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetSlug":"dup-target","targetTitle":"Duplicate Target"}""")
+        )
+            .andExpect(status().isConflict)
+            .andExpect(jsonPath("$.code", equalTo("IMPORT-001")))
+    }
+
+    @Test
     fun `player cannot publish announcements`() {
         val adminSession = login("admin", "admin123!")
         val playerSession = login("player", "player123!")

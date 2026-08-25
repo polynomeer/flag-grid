@@ -163,6 +163,30 @@ paths:
           $ref: "#/components/responses/ProblemResponse"
         "403":
           $ref: "#/components/responses/ProblemResponse"
+  /admin/import-jobs/{jobId}:
+    get:
+      tags: [integration]
+      operationId: getImportJob
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Import job detail with validation summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportJobResponse"
+        "401":
+          $ref: "#/components/responses/ProblemResponse"
+        "403":
+          $ref: "#/components/responses/ProblemResponse"
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
   /admin/import-jobs/{jobId}/apply:
     post:
       tags: [integration]
@@ -192,6 +216,8 @@ paths:
         "403":
           $ref: "#/components/responses/ProblemResponse"
         "404":
+          $ref: "#/components/responses/ProblemResponse"
+        "409":
           $ref: "#/components/responses/ProblemResponse"
   /health:
     get:
@@ -1170,7 +1196,25 @@ components:
           type: integer
         attachmentCount:
           type: integer
-      required: [jobId, status, sourceSlug, sourceTitle, challengeCount, announcementCount, attachmentCount]
+        validationErrors:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImportValidationIssue"
+        validationWarnings:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImportValidationIssue"
+        canApply:
+          type: boolean
+      required: [jobId, status, sourceSlug, sourceTitle, challengeCount, announcementCount, attachmentCount, validationErrors, validationWarnings, canApply]
+    ImportValidationIssue:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+      required: [code, message]
     ApplyImportJobRequest:
       type: object
       properties:

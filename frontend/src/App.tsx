@@ -136,6 +136,9 @@ type ImportJobResponse = {
   challengeCount: number;
   announcementCount: number;
   attachmentCount: number;
+  validationErrors: Array<{ code: string; message: string }>;
+  validationWarnings: Array<{ code: string; message: string }>;
+  canApply: boolean;
 };
 type ApplyImportJobResponse = {
   jobId: number;
@@ -1235,12 +1238,22 @@ export function App() {
                 <>
                   <article className="import-job-card">
                     <strong>작업 #{stagedImportJob.jobId}</strong>
-                    <span>{stagedImportJob.sourceTitle} · {stagedImportJob.challengeCount}문제 · {stagedImportJob.attachmentCount}첨부</span>
+                    <span>{stagedImportJob.sourceTitle} · {stagedImportJob.challengeCount}문제 · {stagedImportJob.attachmentCount}첨부 · {stagedImportJob.status}</span>
                   </article>
+                  {stagedImportJob.validationErrors.map((issue) => (
+                    <p key={`import-error-${issue.code}-${issue.message}`} className="notice error">
+                      {issue.code}: {issue.message}
+                    </p>
+                  ))}
+                  {stagedImportJob.validationWarnings.map((issue) => (
+                    <p key={`import-warning-${issue.code}-${issue.message}`} className="notice">
+                      {issue.code}: {issue.message}
+                    </p>
+                  ))}
                   <form className="stack-form compact form-spacer" onSubmit={handleApplyImportJob}>
                     <label><span>대상 Slug</span><input value={importTargetSlug} onChange={(e) => setImportTargetSlug(e.target.value)} /></label>
                     <label><span>대상 제목</span><input value={importTargetTitle} onChange={(e) => setImportTargetTitle(e.target.value)} /></label>
-                    <button type="submit" disabled={!importTargetSlug || !importTargetTitle || busyAction === "import-job-apply"}>
+                    <button type="submit" disabled={!importTargetSlug || !importTargetTitle || !stagedImportJob.canApply || busyAction === "import-job-apply"}>
                       {busyAction === "import-job-apply" ? "적용 중..." : "새 DRAFT 대회로 가져오기 적용"}
                     </button>
                   </form>

@@ -67,6 +67,14 @@ data class ImportJobResponse(
     val challengeCount: Int,
     val announcementCount: Int,
     val attachmentCount: Int,
+    val validationErrors: List<ImportValidationIssue>,
+    val validationWarnings: List<ImportValidationIssue>,
+    val canApply: Boolean,
+)
+
+data class ImportValidationIssue(
+    val code: String,
+    val message: String,
 )
 
 data class ApplyImportJobRequest(

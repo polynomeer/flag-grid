@@ -102,8 +102,8 @@
   - 감사 로그
   - 첨부 업로드 플로우
   - 운영 조회 API
+  - Import/Export 검증 요약
 - 남은 범위:
-  - Import/Export 초안
   - 세분 권한 모델
 
 ### Phase 8. 실시간과 Outbox

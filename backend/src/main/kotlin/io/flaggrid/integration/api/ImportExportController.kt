@@ -36,6 +36,13 @@ class ImportExportController(
     ): ImportJobResponse =
         importExportService.createImportJob(request, authService.requireUser(session).username)
 
+    @GetMapping("/import-jobs/{jobId}")
+    fun getImportJob(
+        @PathVariable jobId: Long,
+        session: HttpSession,
+    ): ImportJobResponse =
+        importExportService.getImportJob(jobId)
+
     @PostMapping("/import-jobs/{jobId}/apply")
     fun applyImportJob(
         @PathVariable jobId: Long,
