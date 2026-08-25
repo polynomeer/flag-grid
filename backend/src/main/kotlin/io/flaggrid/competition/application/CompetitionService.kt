@@ -49,6 +49,7 @@ class CompetitionService(
             payload = mapOf(
                 "competitionId" to savedCompetition.id,
                 "slug" to savedCompetition.slug,
+                "title" to savedCompetition.title,
                 "status" to savedCompetition.status.name,
             ),
         )
@@ -110,6 +111,7 @@ class CompetitionService(
                 "competitionId" to competition.id,
                 "from" to previousStatus.name,
                 "to" to targetStatus.name,
+                "targetStatus" to targetStatus.name,
             ),
         )
         return competition.toResponse()

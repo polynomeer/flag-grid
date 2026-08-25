@@ -119,6 +119,7 @@ class SubmissionService(
                     "competitionId" to competitionId,
                     "submissionId" to submission.id,
                     "teamId" to teamId,
+                    "teamName" to team.name,
                     "challengeId" to challengeId,
                     "awardedScore" to challenge.score,
                 ),

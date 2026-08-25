@@ -89,6 +89,7 @@ class ScoreAdjustmentService(
             payload = mapOf(
                 "competitionId" to competitionId,
                 "teamId" to teamId,
+                "teamName" to team.name,
                 "points" to points,
                 "reason" to request.reason,
                 "totalScore" to team.totalScore,

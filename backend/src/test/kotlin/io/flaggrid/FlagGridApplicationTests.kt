@@ -1759,6 +1759,9 @@ class FlagGridApplicationTests {
                 check(body.contains("event: competition.created"))
                 check(body.contains("event: competition.transitioned"))
                 check(body.contains("event: score.adjusted"))
+                check(body.contains(""""title":"Event CTF""""))
+                check(body.contains(""""targetStatus":"READY""""))
+                check(body.contains(""""teamName":"events""""))
             }
             .andReturn()
             .response
