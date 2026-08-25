@@ -19,7 +19,10 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPat
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.time.Instant
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -225,6 +228,94 @@ class FlagGridApplicationTests {
         )
             .andExpect(status().isConflict)
             .andExpect(jsonPath("$.code", equalTo("SUBMISSION-003")))
+    }
+
+    @Test
+    fun `concurrent duplicate solve returns conflict instead of server error`() {
+        val adminSession = login("admin", "admin123!")
+        val playerSession = login("player", "player123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"race-ctf","title":"Race CTF","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"READY"}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"RUNNING"}""")
+        ).andExpect(status().isOk)
+
+        val teamId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/teams")
+                    .session(playerSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"race-team"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val challengeId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"race-flag","title":"Race Flag","category":"misc","bodyMarkdown":"body","score":75,"flag":"FLAG{race}"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+        openChallenge(competitionId, challengeId, adminSession)
+
+        val startLatch = CountDownLatch(1)
+        val executor = Executors.newFixedThreadPool(2)
+        try {
+            val futures = listOf(
+                executor.submit<Int> {
+                    startLatch.await(5, TimeUnit.SECONDS)
+                    mockMvc.perform(
+                        post("/api/v1/competitions/$competitionId/challenges/$challengeId/submissions")
+                            .session(playerSession)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .header("Idempotency-Key", "a13d9b5d-3d8a-4e61-a779-276e146d7d01")
+                            .content("""{"teamId":$teamId,"flag":"FLAG{race}"}""")
+                    ).andReturn().response.status
+                },
+                executor.submit<Int> {
+                    startLatch.await(5, TimeUnit.SECONDS)
+                    mockMvc.perform(
+                        post("/api/v1/competitions/$competitionId/challenges/$challengeId/submissions")
+                            .session(playerSession)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .header("Idempotency-Key", "4cb7e9d0-14c0-4e31-b753-f4dfd5f684f1")
+                            .content("""{"teamId":$teamId,"flag":"FLAG{race}"}""")
+                    ).andReturn().response.status
+                },
+            )
+            startLatch.countDown()
+
+            val statuses = futures.map { it.get(5, TimeUnit.SECONDS) }.sorted()
+            check(statuses == listOf(200, 409)) {
+                "expected one success and one conflict, but got $statuses"
+            }
+        } finally {
+            executor.shutdownNow()
+        }
+
+        mockMvc.perform(get("/api/v1/competitions/$competitionId/leaderboard"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.items[0].teamName", equalTo("race-team")))
+            .andExpect(jsonPath("$.items[0].totalScore", equalTo(75)))
     }
 
     @Test

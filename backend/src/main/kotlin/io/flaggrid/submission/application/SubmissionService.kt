@@ -15,6 +15,7 @@ import io.flaggrid.scoring.domain.ScoreEventType
 import io.flaggrid.scoring.infrastructure.ScoreEventEntity
 import io.flaggrid.scoring.infrastructure.ScoreEventRepository
 import io.flaggrid.team.application.TeamService
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
@@ -87,15 +88,23 @@ class SubmissionService(
         )
 
         if (result == SubmissionResult.CORRECT) {
-            challengeSolveRepository.save(
-                ChallengeSolveEntity(
-                    competition = competition,
-                    team = team,
-                    challenge = challenge,
-                    score = challenge.score,
-                    solvedAt = submission.submittedAt,
+            try {
+                challengeSolveRepository.saveAndFlush(
+                    ChallengeSolveEntity(
+                        competition = competition,
+                        team = team,
+                        challenge = challenge,
+                        score = challenge.score,
+                        solvedAt = submission.submittedAt,
+                    )
                 )
-            )
+            } catch (_: DataIntegrityViolationException) {
+                throw ConflictException(
+                    code = "SUBMISSION-003",
+                    title = "Already solved",
+                    message = "Team $teamId already solved challenge $challengeId",
+                )
+            }
             scoreEventRepository.save(
                 ScoreEventEntity(
                     competition = competition,
