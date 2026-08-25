@@ -367,6 +367,7 @@ export function App() {
     { label: "Finish", value: formatDateTime(competition?.endsAt ?? null), tone: competition?.status === "FINISHED" ? "is-muted" : "" },
   ];
   const competitionClock = buildCompetitionClock(competition, currentTime);
+  const opsActionQueue = buildOpsActionQueue(competitionOverview, canOperateCompetition, canManageChallenges, canAdjustScores);
   const opsCapabilities = [
     canOperateCompetition ? "대회 제어" : null,
     canManageChallenges ? "문제 운영" : null,
@@ -1176,6 +1177,77 @@ export function App() {
     };
   }
 
+  function buildOpsActionQueue(
+    overview: CompetitionOverview | null,
+    canOperate: boolean,
+    canManage: boolean,
+    canAdjust: boolean,
+  ) {
+    if (overview == null) {
+      return [
+        { label: "운영 큐", headline: "개요 대기", detail: "대회를 선택하면 즉시 대응 큐를 계산합니다.", tone: "ops-action-idle" },
+      ];
+    }
+
+    const items: Array<{ label: string; headline: string; detail: string; tone: string }> = [];
+
+    if (canOperate) {
+      if (overview.competition.status === "READY") {
+        items.push({
+          label: "즉시 제어",
+          headline: "진행 전 최종 점검",
+          detail: "상태 전이 전에 팀, 문제, 공지 기준 시각을 다시 확인하세요.",
+          tone: "ops-action-hot",
+        });
+      } else if (overview.competition.status === "RUNNING") {
+        items.push({
+          label: "실시간 감시",
+          headline: "진행 중 이벤트 주시",
+          detail: `최근 제출 ${formatDateTime(overview.activity.lastSubmissionAt)} · 공지 ${overview.activity.announcements}건`,
+          tone: "ops-action-live",
+        });
+      } else if (overview.competition.status === "FROZEN") {
+        items.push({
+          label: "동결 운영",
+          headline: "점수 동결 구간",
+          detail: "참가자 노출 점수와 내부 실점수 차이를 주의해서 공지와 판정을 관리하세요.",
+          tone: "ops-action-watch",
+        });
+      }
+    }
+
+    if (canManage) {
+      if (overview.challenges.draft > 0) {
+        items.push({
+          label: "문제 운영",
+          headline: `초안 ${overview.challenges.draft}건 확인`,
+          detail: "공개 전 Flag, 힌트, 첨부 메타데이터 누락 여부를 다시 점검하세요.",
+          tone: "ops-action-watch",
+        });
+      } else {
+        items.push({
+          label: "문제 운영",
+          headline: "공개 문제 세트 안정",
+          detail: `현재 공개 ${overview.challenges.open}문제 · 종료 ${overview.challenges.closed}문제`,
+          tone: "ops-action-idle",
+        });
+      }
+    }
+
+    if (canAdjust) {
+      const hasIncorrectPressure = overview.activity.incorrectSubmissions > overview.activity.correctSubmissions * 2
+        && overview.activity.incorrectSubmissions >= 4;
+      items.push({
+        label: "판정 압력",
+        headline: hasIncorrectPressure ? "오답 압력 높음" : "판정 흐름 안정",
+        detail: `정답 ${overview.activity.correctSubmissions}건 · 오답 ${overview.activity.incorrectSubmissions}건`,
+        tone: hasIncorrectPressure ? "ops-action-hot" : "ops-action-idle",
+      });
+    }
+
+    return items.slice(0, 3);
+  }
+
   function eventPulseToneForType(eventType: string): EventPulseTone {
     switch (eventType as CompetitionEventType) {
       case "announcement.created":
@@ -1844,6 +1916,15 @@ export function App() {
                 {canViewOperationsOverview && competitionOverview ? (
                   <section className="panel ops-panel">
                     <div className="panel-head"><h2>운영 개요</h2><span>{competitionStatusLabel(competitionOverview.competition.status)}</span></div>
+                    <div className="ops-action-queue">
+                      {opsActionQueue.map((item, index) => (
+                        <article key={`ops-action-${index}`} className={`ops-action-card ${item.tone}`}>
+                          <span>{item.label}</span>
+                          <strong>{item.headline}</strong>
+                          <small>{item.detail}</small>
+                        </article>
+                      ))}
+                    </div>
                     <div className="ops-priority-strip">
                       <article>
                         <span>현재 상태</span>
