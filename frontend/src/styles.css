@@ -56,6 +56,12 @@ textarea {
   resize: vertical;
 }
 
+.bundle-editor {
+  min-height: 220px;
+  font-family: "SFMono-Regular", "Menlo", "Monaco", monospace;
+  line-height: 1.55;
+}
+
 .app-shell {
   width: min(1440px, calc(100% - 32px));
   margin: 0 auto;
@@ -360,6 +366,7 @@ h1 {
 .attachment-card,
 .announcement-card,
 .audit-card,
+.import-job-card,
 .leaderboard-row,
 .last-result {
   padding: 14px;
@@ -400,6 +407,17 @@ h1 {
   display: block;
   margin-top: 8px;
   color: var(--muted);
+}
+
+.import-job-card strong,
+.import-job-card span {
+  display: block;
+}
+
+.import-job-card span {
+  margin-top: 8px;
+  color: var(--muted);
+  line-height: 1.6;
 }
 
 .notice {

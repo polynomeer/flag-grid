@@ -60,6 +60,50 @@ type AuditLog = {
   detail: string;
   occurredAt: string;
 };
+type CompetitionExportBundle = {
+  exportVersion: string;
+  exportedAt: string;
+  competition: {
+    slug: string;
+    title: string;
+    mode: string;
+    startsAt: string | null;
+    freezesAt: string | null;
+    endsAt: string | null;
+  };
+  challenges: Array<{
+    slug: string;
+    title: string;
+    category: string;
+    bodyMarkdown: string;
+    score: number;
+    flag: string;
+    hints: Array<{ title: string; bodyMarkdown: string; cost: number }>;
+    attachments: Array<{ fileName: string; storageKey: string; contentType: string; sizeBytes: number }>;
+  }>;
+  announcements: Array<{
+    title: string;
+    bodyMarkdown: string;
+    authorUsername: string;
+    createdAt: string;
+  }>;
+};
+type ImportJobResponse = {
+  jobId: number;
+  status: string;
+  sourceSlug: string;
+  sourceTitle: string;
+  challengeCount: number;
+  announcementCount: number;
+  attachmentCount: number;
+};
+type ApplyImportJobResponse = {
+  jobId: number;
+  importedCompetition: Competition;
+  challengeCount: number;
+  announcementCount: number;
+  attachmentCount: number;
+};
 type EventStreamState = "idle" | "connecting" | "live" | "retrying";
 type CompetitionEventType =
   | "announcement.created"
@@ -137,6 +181,10 @@ export function App() {
   const [announcementBody, setAnnouncementBody] = useState("");
   const [adjustPoints, setAdjustPoints] = useState("10");
   const [adjustReason, setAdjustReason] = useState("");
+  const [exportBundleText, setExportBundleText] = useState("");
+  const [stagedImportJob, setStagedImportJob] = useState<ImportJobResponse | null>(null);
+  const [importTargetSlug, setImportTargetSlug] = useState("");
+  const [importTargetTitle, setImportTargetTitle] = useState("");
 
   const isAdmin = user?.role === "ADMIN";
   const selectedChallenge = challenges.find((item) => item.id === selectedChallengeId) ?? challenges[0] ?? null;
@@ -488,6 +536,60 @@ export function App() {
     }
   }
 
+  async function handleCompetitionExport() {
+    if (selectedCompetitionId == null) return;
+    setBusyAction("competition-export");
+    try {
+      const bundle = await api<CompetitionExportBundle>(`/admin/competitions/${selectedCompetitionId}/export`);
+      setExportBundleText(JSON.stringify(bundle, null, 2));
+      setImportTargetSlug(`${bundle.competition.slug}-copy`);
+      setImportTargetTitle(`${bundle.competition.title} 복제본`);
+    } catch (error) {
+      setPageError(error instanceof Error ? error.message : "대회 내보내기에 실패했습니다.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleCreateImportJob(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusyAction("import-job-create");
+    try {
+      const bundle = JSON.parse(exportBundleText) as CompetitionExportBundle;
+      const response = await api<ImportJobResponse>("/admin/import-jobs", {
+        method: "POST",
+        body: JSON.stringify({ bundle }),
+      });
+      setStagedImportJob(response);
+      setImportTargetSlug((current) => current || `${response.sourceSlug}-copy`);
+      setImportTargetTitle((current) => current || `${response.sourceTitle} 복제본`);
+    } catch (error) {
+      setPageError(error instanceof Error ? error.message : "가져오기 작업 생성에 실패했습니다.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleApplyImportJob(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (stagedImportJob == null) return;
+    setBusyAction("import-job-apply");
+    try {
+      const response = await api<ApplyImportJobResponse>(`/admin/import-jobs/${stagedImportJob.jobId}/apply`, {
+        method: "POST",
+        body: JSON.stringify({ targetSlug: importTargetSlug, targetTitle: importTargetTitle }),
+      });
+      setSelectedCompetitionId(response.importedCompetition.id);
+      setStagedImportJob(null);
+      await loadCompetitions();
+      await loadCompetitionWorkspace(response.importedCompetition.id);
+    } catch (error) {
+      setPageError(error instanceof Error ? error.message : "가져오기 적용에 실패했습니다.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
   function statusTone(status: string) {
     switch (status) {
       case "RUNNING":
@@ -810,6 +912,44 @@ export function App() {
                   </article>
                 ))}
               </div>
+            </section>
+
+            <section className="panel">
+              <div className="panel-head"><h2>가져오기·내보내기</h2></div>
+              <div className="stack-form compact">
+                <button type="button" onClick={() => void handleCompetitionExport()} disabled={!selectedCompetitionId || busyAction === "competition-export"}>
+                  {busyAction === "competition-export" ? "내보내는 중..." : "현재 대회 JSON 내보내기"}
+                </button>
+                <label>
+                  <span>번들 JSON</span>
+                  <textarea
+                    className="bundle-editor"
+                    placeholder="내보낸 JSON을 붙여넣으면 스테이징 후 새 대회로 적용할 수 있습니다."
+                    value={exportBundleText}
+                    onChange={(e) => setExportBundleText(e.target.value)}
+                  />
+                </label>
+              </div>
+              <form className="stack-form compact form-spacer" onSubmit={handleCreateImportJob}>
+                <button type="submit" disabled={!exportBundleText.trim() || busyAction === "import-job-create"}>
+                  {busyAction === "import-job-create" ? "스테이징 중..." : "가져오기 작업 생성"}
+                </button>
+              </form>
+              {stagedImportJob ? (
+                <>
+                  <article className="import-job-card">
+                    <strong>작업 #{stagedImportJob.jobId}</strong>
+                    <span>{stagedImportJob.sourceTitle} · {stagedImportJob.challengeCount}문제 · {stagedImportJob.attachmentCount}첨부</span>
+                  </article>
+                  <form className="stack-form compact form-spacer" onSubmit={handleApplyImportJob}>
+                    <label><span>대상 Slug</span><input value={importTargetSlug} onChange={(e) => setImportTargetSlug(e.target.value)} /></label>
+                    <label><span>대상 제목</span><input value={importTargetTitle} onChange={(e) => setImportTargetTitle(e.target.value)} /></label>
+                    <button type="submit" disabled={!importTargetSlug || !importTargetTitle || busyAction === "import-job-apply"}>
+                      {busyAction === "import-job-apply" ? "적용 중..." : "새 DRAFT 대회로 가져오기 적용"}
+                    </button>
+                  </form>
+                </>
+              ) : null}
             </section>
           </aside>
         ) : null}
