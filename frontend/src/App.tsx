@@ -884,16 +884,16 @@ export function App() {
     <main className="app-shell">
       <section className="masthead">
         <div>
-          <p className="eyebrow">FLAGGRID CONTROL SURFACE</p>
-          <h1>참가와 운영을 한 화면에서 검증하는 웹 작업면</h1>
+          <p className="eyebrow">FLAGGRID // FBCTF PORTING TRACK</p>
+          <h1>FBCTF 감각을 기준으로 다시 세우는 FlagGrid Arena</h1>
           <p className="lede">
-            참가자 흐름과 관리자 흐름을 모두 현재 백엔드 API에 연결했습니다. 관리자 계정은
-            `admin / admin123!`, 참가자 기본 계정은 `player / player123!`입니다.
-            운영 검증용 계정은 `author / author123!`, `operator / operator123!`를 사용합니다.
+            현재 화면은 FBCTF 포팅 방향으로 참가 흐름, 리더보드, 운영 제어를 하나의 전장형 인터페이스로
+            재구성하는 단계입니다. 관리자 계정은 `admin / admin123!`, 참가자 기본 계정은
+            `player / player123!`이며 운영 검증용 계정은 `author / author123!`, `operator / operator123!`를 사용합니다.
           </p>
         </div>
         <div className="session-card">
-          <p className="session-label">세션 상태</p>
+          <p className="session-label">OPS LINK</p>
           {user ? (
             <>
               <strong>{user.username}</strong>
