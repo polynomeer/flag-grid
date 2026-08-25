@@ -10,4 +10,11 @@ class AttachmentStorageProperties {
     var localRoot: String = "./backend-data/attachments"
     var uploadSessionTtlSeconds: Long = 900
     var downloadTicketTtlSeconds: Long = 600
+    var s3: S3Properties = S3Properties()
+
+    class S3Properties {
+        var bucket: String = "flaggrid-attachments"
+        var region: String = "ap-northeast-2"
+        var endpoint: String? = null
+    }
 }

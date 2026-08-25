@@ -25,3 +25,7 @@ flaggrid:
     local-root: ./backend-data/attachments
     upload-session-ttl-seconds: 900
     download-ticket-ttl-seconds: 600
+    s3:
+      bucket: flaggrid-attachments
+      region: ap-northeast-2
+      endpoint:

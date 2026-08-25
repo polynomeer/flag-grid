@@ -146,6 +146,7 @@
 - 파일은 격리 버킷에 저장
 - 현재 초안 구현은 `flaggrid.attachments.local-root` 아래 로컬 스토리지를 사용하고, 이후 S3 호환 어댑터로 교체 가능하도록 포트를 분리합니다.
 - 저장소 구현 선택은 `flaggrid.attachments.provider`로 분리하며 현재 값은 `local`입니다.
+- `provider=s3` 설정 키와 스켈레톤 구현은 준비되어 있으나, 2026-08-25 기준 실제 SDK 연동과 Presigned URL 발급은 아직 미구현입니다.
 - 서버는 크기, MIME, 해시, 업로드 주체를 검증
 - 필요 시 악성코드 검사를 비동기로 수행
 - 다운로드는 짧은 만료의 서명 URL 사용
