@@ -989,6 +989,55 @@ textarea:disabled {
   margin-bottom: 14px;
 }
 
+.ops-priority-strip,
+.ops-activity-strip {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ops-priority-strip {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ops-activity-strip {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ops-priority-strip article,
+.ops-activity-strip article {
+  padding: 13px 14px;
+  border: 1px solid rgba(255, 91, 31, 0.18);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ops-priority-strip span,
+.ops-activity-strip span {
+  display: block;
+  color: #ffb6a7;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.76rem;
+}
+
+.ops-priority-strip strong,
+.ops-activity-strip strong {
+  display: block;
+  margin-top: 8px;
+}
+
+.ops-priority-strip strong {
+  font-size: 1.08rem;
+}
+
+.ops-priority-strip small,
+.ops-activity-strip small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
 .ops-focus-grid small {
   display: block;
   margin-top: 8px;
@@ -1351,6 +1400,8 @@ textarea:disabled {
   .submission-notes,
   .team-intel-grid,
   .podium-strip,
+  .ops-priority-strip,
+  .ops-activity-strip,
   .ops-summary-strip,
   .ops-focus-grid,
   .admin-rail {

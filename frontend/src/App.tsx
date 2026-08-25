@@ -1548,6 +1548,28 @@ export function App() {
                 {canViewOperationsOverview && competitionOverview ? (
                   <section className="panel ops-panel">
                     <div className="panel-head"><h2>운영 개요</h2><span>{competitionStatusLabel(competitionOverview.competition.status)}</span></div>
+                    <div className="ops-priority-strip">
+                      <article>
+                        <span>현재 상태</span>
+                        <strong>{competitionStatusLabel(competitionOverview.competition.status)}</strong>
+                        <small>{competitionOverview.competition.title}</small>
+                      </article>
+                      <article>
+                        <span>활성 팀</span>
+                        <strong>{competitionOverview.teams.active}</strong>
+                        <small>전체 {competitionOverview.teams.total}팀</small>
+                      </article>
+                      <article>
+                        <span>진행 문제</span>
+                        <strong>{competitionOverview.challenges.open}</strong>
+                        <small>전체 {competitionOverview.challenges.total}문제</small>
+                      </article>
+                      <article>
+                        <span>최근 공지</span>
+                        <strong>{formatDateTime(competitionOverview.activity.lastAnnouncementAt)}</strong>
+                        <small>운영 브리핑 기준</small>
+                      </article>
+                    </div>
                     <div className="ops-focus-grid">
                       <article>
                         <span>최상위 팀</span>
@@ -1560,17 +1582,25 @@ export function App() {
                         <small>실시간 반영 기준</small>
                       </article>
                     </div>
+                    <div className="ops-activity-strip">
+                      <article>
+                        <span>최근 제출</span>
+                        <strong>{formatDateTime(competitionOverview.activity.lastSubmissionAt)}</strong>
+                      </article>
+                      <article>
+                        <span>최근 공지</span>
+                        <strong>{formatDateTime(competitionOverview.activity.lastAnnouncementAt)}</strong>
+                      </article>
+                      <article>
+                        <span>최근 점수 이벤트</span>
+                        <strong>{formatDateTime(competitionOverview.activity.lastScoreEventAt)}</strong>
+                      </article>
+                    </div>
                     <div className="subgrid compact-stats">
                       <article><span>팀</span><strong>{competitionOverview.teams.total}</strong><small>활성 {competitionOverview.teams.active} / 비활성 {competitionOverview.teams.disabled}</small></article>
                       <article><span>문제</span><strong>{competitionOverview.challenges.total}</strong><small>초안 {competitionOverview.challenges.draft} · 공개 {competitionOverview.challenges.open} · 종료 {competitionOverview.challenges.closed}</small></article>
                       <article><span>첨부</span><strong>{competitionOverview.attachments.total}</strong><small>업로드 {competitionOverview.attachments.uploaded} · 대기 {competitionOverview.attachments.pending}</small></article>
                       <article><span>제출</span><strong>{competitionOverview.activity.submissions}</strong><small>정답 {competitionOverview.activity.correctSubmissions} · 오답 {competitionOverview.activity.incorrectSubmissions}</small></article>
-                    </div>
-                    <div className="stack-form compact form-spacer">
-                      <p className="form-note">최상위 팀: {competitionOverview.teams.topTeam ? `${competitionOverview.teams.topTeam.name} (${competitionOverview.teams.topTeam.totalScore}점)` : "없음"}</p>
-                      <p className="form-note">최근 제출: {formatDateTime(competitionOverview.activity.lastSubmissionAt)}</p>
-                      <p className="form-note">최근 공지: {formatDateTime(competitionOverview.activity.lastAnnouncementAt)}</p>
-                      <p className="form-note">최근 점수 이벤트: {formatDateTime(competitionOverview.activity.lastScoreEventAt)}</p>
                     </div>
                   </section>
                 ) : null}
