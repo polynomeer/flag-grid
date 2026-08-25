@@ -369,6 +369,30 @@ export function App() {
       tone: selectedChallenge.attachments.length > 0 ? "resource-ready" : "resource-idle",
     },
   ];
+  const submissionGuidanceCards = selectedChallenge == null ? [] : [
+    {
+      label: "최근 판정",
+      headline: lastSubmission?.result ?? "대기 중",
+      detail: lastSubmission?.result === "CORRECT"
+        ? "정답 처리 완료입니다. 다음 고점 문제나 추격 문제로 넘어갈 수 있습니다."
+        : lastSubmission?.result === "INCORRECT"
+          ? (lockedHintCount > 0
+            ? "반복 오답이면 힌트 비용과 현재 점수 차를 비교해 해제를 검토하세요."
+            : "힌트보다 본문과 첨부 단서를 다시 정리하는 편이 우선입니다.")
+          : "첫 제출 전에는 힌트 비용과 첨부 분석 순서를 먼저 정리하세요.",
+      tone: lastSubmission?.result === "CORRECT" ? "guidance-success" : lastSubmission?.result === "INCORRECT" ? "guidance-warning" : "guidance-idle",
+    },
+    {
+      label: "다음 액션",
+      headline: lockedHintCount > 0 ? "힌트 해제 가능" : selectedChallenge.attachments.length > 0 ? "첨부 재검토" : "즉시 재시도",
+      detail: lockedHintCount > 0
+        ? `${lockedHintCount}개 잠긴 힌트 · 해제 전 점수 압력 ${selectedChallengePressure}`
+        : selectedChallenge.attachments.length > 0
+          ? "다운로드 티켓을 열어 로컬 분석 결과를 다시 확인하세요."
+          : "보조 자원 소진 없이 바로 다음 시도를 이어갈 수 있습니다.",
+      tone: lockedHintCount > 0 ? "guidance-live" : "guidance-idle",
+    },
+  ];
   const challengeReadinessChecks = selectedChallenge == null ? [] : [
     {
       label: "식별자",
@@ -1777,6 +1801,15 @@ export function App() {
                         <div className="detail-block-head">
                           <h3>제출 콘솔</h3>
                           <span>{selectedChallenge.score}점</span>
+                        </div>
+                        <div className="submission-guidance-strip">
+                          {submissionGuidanceCards.map((item) => (
+                            <article key={item.label} className={`submission-guidance-card ${item.tone}`}>
+                              <span>{item.label}</span>
+                              <strong>{item.headline}</strong>
+                              <small>{item.detail}</small>
+                            </article>
+                          ))}
                         </div>
                         <form className="stack-form" onSubmit={handleSubmitFlag} data-testid="flag-submit-form">
                           <label><span>Flag 제출</span><input data-testid="flag-input" placeholder="FLAG{...}" value={flagInput} onChange={(e) => setFlagInput(e.target.value)} /></label>
