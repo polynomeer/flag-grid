@@ -173,6 +173,7 @@ type CompetitionEventType =
   | "score.adjusted"
   | "submission.correct";
 type EventPulseTone = "idle" | "announcement" | "score" | "system";
+type OpsNoticeTone = "success" | "error";
 
 const teamStorageKey = (competitionId: number) => `flaggrid.team.${competitionId}`;
 const competitionEventTypes: CompetitionEventType[] = [
@@ -214,6 +215,7 @@ export function App() {
   const [pageError, setPageError] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [submissionState, setSubmissionState] = useState<string | null>(null);
+  const [opsNotice, setOpsNotice] = useState<{ tone: OpsNoticeTone; message: string } | null>(null);
 
   const [loginUsername, setLoginUsername] = useState("player");
   const [loginPassword, setLoginPassword] = useState("player123!");
@@ -586,14 +588,17 @@ export function App() {
     event.preventDefault();
     if (selectedCompetitionId == null) return;
     setBusyAction("competition-transition");
+    setOpsNotice(null);
     try {
       await api(`/competitions/${selectedCompetitionId}/transitions`, {
         method: "POST",
         body: JSON.stringify({ targetStatus: competitionTargetStatus }),
       });
       await refreshCompetitionData();
+      setOpsNotice({ tone: "success", message: `대회 상태를 ${competitionStatusLabel(competitionTargetStatus)}로 변경했습니다.` });
     } catch (error) {
       setPageError(error instanceof Error ? error.message : "대회 상태 변경에 실패했습니다.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "대회 상태 변경에 실패했습니다." });
     } finally {
       setBusyAction(null);
     }
@@ -603,6 +608,7 @@ export function App() {
     event.preventDefault();
     if (selectedCompetitionId == null) return;
     setBusyAction("challenge-create");
+    setOpsNotice(null);
     try {
       await api<Challenge>(`/competitions/${selectedCompetitionId}/challenges`, {
         method: "POST",
@@ -618,8 +624,10 @@ export function App() {
       });
       setChallengeForm(emptyChallengeForm);
       await refreshCompetitionData();
+      setOpsNotice({ tone: "success", message: "새 문제를 생성했습니다." });
     } catch (error) {
       setPageError(error instanceof Error ? error.message : "문제 생성에 실패했습니다.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "문제 생성에 실패했습니다." });
     } finally {
       setBusyAction(null);
     }
@@ -629,6 +637,7 @@ export function App() {
     event.preventDefault();
     if (selectedCompetitionId == null || selectedChallenge == null) return;
     setBusyAction("challenge-update");
+    setOpsNotice(null);
     try {
       await api<Challenge>(`/competitions/${selectedCompetitionId}/challenges/${selectedChallenge.id}`, {
         method: "PATCH",
@@ -644,8 +653,10 @@ export function App() {
         }),
       });
       await refreshCompetitionData();
+      setOpsNotice({ tone: "success", message: `문제 "${selectedChallenge.title}" 정보를 저장했습니다.` });
     } catch (error) {
       setPageError(error instanceof Error ? error.message : "문제 수정에 실패했습니다.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "문제 수정에 실패했습니다." });
     } finally {
       setBusyAction(null);
     }
@@ -655,14 +666,17 @@ export function App() {
     event.preventDefault();
     if (selectedCompetitionId == null || selectedChallenge == null) return;
     setBusyAction("challenge-transition");
+    setOpsNotice(null);
     try {
       await api(`/competitions/${selectedCompetitionId}/challenges/${selectedChallenge.id}/transitions`, {
         method: "POST",
         body: JSON.stringify({ targetStatus: challengeTransitionStatus }),
       });
       await refreshCompetitionData();
+      setOpsNotice({ tone: "success", message: `문제 상태를 ${challengeStatusLabel(challengeTransitionStatus)}로 변경했습니다.` });
     } catch (error) {
       setPageError(error instanceof Error ? error.message : "문제 상태 변경에 실패했습니다.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "문제 상태 변경에 실패했습니다." });
     } finally {
       setBusyAction(null);
     }
@@ -672,6 +686,7 @@ export function App() {
     event.preventDefault();
     if (selectedCompetitionId == null) return;
     setBusyAction("announcement-create");
+    setOpsNotice(null);
     try {
       await api(`/competitions/${selectedCompetitionId}/announcements`, {
         method: "POST",
@@ -680,8 +695,10 @@ export function App() {
       setAnnouncementTitle("");
       setAnnouncementBody("");
       await refreshCompetitionData();
+      setOpsNotice({ tone: "success", message: "공지를 게시했습니다." });
     } catch (error) {
       setPageError(error instanceof Error ? error.message : "공지 작성에 실패했습니다.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "공지 작성에 실패했습니다." });
     } finally {
       setBusyAction(null);
     }
@@ -691,6 +708,7 @@ export function App() {
     event.preventDefault();
     if (selectedCompetitionId == null || selectedTeamId == null) return;
     setBusyAction("score-adjustment");
+    setOpsNotice(null);
     try {
       await api("/admin/score-adjustments", {
         method: "POST",
@@ -705,8 +723,10 @@ export function App() {
       setAdjustReason("");
       setAdjustPoints("10");
       await refreshCompetitionData();
+      setOpsNotice({ tone: "success", message: "점수 조정을 반영했습니다." });
     } catch (error) {
       setPageError(error instanceof Error ? error.message : "점수 조정에 실패했습니다.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "점수 조정에 실패했습니다." });
     } finally {
       setBusyAction(null);
     }
@@ -715,13 +735,16 @@ export function App() {
   async function handleCompetitionExport() {
     if (selectedCompetitionId == null) return;
     setBusyAction("competition-export");
+    setOpsNotice(null);
     try {
       const bundle = await api<CompetitionExportBundle>(`/admin/competitions/${selectedCompetitionId}/export`);
       setExportBundleText(JSON.stringify(bundle, null, 2));
       setImportTargetSlug(`${bundle.competition.slug}-copy`);
       setImportTargetTitle(`${bundle.competition.title} 복제본`);
+      setOpsNotice({ tone: "success", message: "대회 번들을 준비했습니다." });
     } catch (error) {
       setPageError(error instanceof Error ? error.message : "대회 내보내기에 실패했습니다.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "대회 내보내기에 실패했습니다." });
     } finally {
       setBusyAction(null);
     }
@@ -730,6 +753,7 @@ export function App() {
   async function handleCreateImportJob(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusyAction("import-job-create");
+    setOpsNotice(null);
     try {
       const bundle = JSON.parse(exportBundleText) as CompetitionExportBundle;
       const response = await api<ImportJobResponse>("/admin/import-jobs", {
@@ -739,8 +763,10 @@ export function App() {
       setStagedImportJob(response);
       setImportTargetSlug((current) => current || `${response.sourceSlug}-copy`);
       setImportTargetTitle((current) => current || `${response.sourceTitle} 복제본`);
+      setOpsNotice({ tone: "success", message: `가져오기 작업 #${response.jobId}을(를) 생성했습니다.` });
     } catch (error) {
       setPageError(error instanceof Error ? error.message : "가져오기 작업 생성에 실패했습니다.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "가져오기 작업 생성에 실패했습니다." });
     } finally {
       setBusyAction(null);
     }
@@ -750,6 +776,7 @@ export function App() {
     event.preventDefault();
     if (stagedImportJob == null) return;
     setBusyAction("import-job-apply");
+    setOpsNotice(null);
     try {
       const response = await api<ApplyImportJobResponse>(`/admin/import-jobs/${stagedImportJob.jobId}/apply`, {
         method: "POST",
@@ -759,8 +786,10 @@ export function App() {
       setStagedImportJob(null);
       await loadCompetitions();
       await loadCompetitionWorkspace(response.importedCompetition.id);
+      setOpsNotice({ tone: "success", message: `새 대회 "${response.importedCompetition.title}"로 가져오기를 적용했습니다.` });
     } catch (error) {
       setPageError(error instanceof Error ? error.message : "가져오기 적용에 실패했습니다.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "가져오기 적용에 실패했습니다." });
     } finally {
       setBusyAction(null);
     }
@@ -770,6 +799,7 @@ export function App() {
     event.preventDefault();
     if (selectedCompetitionId == null || selectedChallenge == null) return;
     setBusyAction("attachment-create");
+    setOpsNotice(null);
     try {
       await api<Challenge>(`/competitions/${selectedCompetitionId}/challenges/${selectedChallenge.id}/attachments`, {
         method: "POST",
@@ -787,8 +817,10 @@ export function App() {
         sizeBytes: "1024",
       });
       await refreshCompetitionData();
+      setOpsNotice({ tone: "success", message: "첨부 메타데이터를 등록했습니다." });
     } catch (error) {
       setPageError(error instanceof Error ? error.message : "첨부 등록에 실패했습니다.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "첨부 등록에 실패했습니다." });
     } finally {
       setBusyAction(null);
     }
@@ -798,6 +830,7 @@ export function App() {
     event.preventDefault();
     if (selectedCompetitionId == null || selectedChallenge == null || attachmentFile == null) return;
     setBusyAction("attachment-upload");
+    setOpsNotice(null);
     try {
       const session = await api<AttachmentUploadSessionResponse>(
         `/competitions/${selectedCompetitionId}/challenges/${selectedChallenge.id}/attachment-upload-sessions`,
@@ -830,8 +863,10 @@ export function App() {
       }
       setAttachmentFile(null);
       await refreshCompetitionData();
+      setOpsNotice({ tone: "success", message: "첨부 업로드를 완료했습니다." });
     } catch (error) {
       setPageError(error instanceof Error ? error.message : "첨부 업로드에 실패했습니다.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "첨부 업로드에 실패했습니다." });
     } finally {
       setBusyAction(null);
     }
@@ -1472,6 +1507,7 @@ export function App() {
               <p className="rail-note">
                 참가자 전장과 분리된 운영 전용 레일입니다. 현재 로그인한 역할이 허용한 제어 패널만 노출됩니다.
               </p>
+              {opsNotice ? <p className={`notice ${opsNotice.tone === "error" ? "error" : "success"}`}>{opsNotice.message}</p> : null}
               <div className="ops-summary-strip">
                 <article>
                   <span>현재 역할</span>
