@@ -19,5 +19,6 @@
 
 ## 로컬 실행
 - 전체 스택은 루트에서 `./scripts/run_stack.sh up`으로 실행합니다.
-- 프런트엔드는 `http://localhost:5173`, 백엔드는 `http://localhost:8080`으로 노출됩니다.
+- 기본 포트는 프런트엔드 `5173`, 백엔드 `8080`이며 이미 점유 중이면 다음 빈 포트로 자동 변경됩니다.
 - 중지는 `./scripts/run_stack.sh down`, 로그 확인은 `./scripts/run_stack.sh logs`를 사용합니다.
+- 고정 포트를 강제하고 싶으면 `BACKEND_PORT=18080 FRONTEND_PORT=15173 ./scripts/run_stack.sh up`처럼 실행합니다.
