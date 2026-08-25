@@ -1138,16 +1138,44 @@ export function App() {
                       <strong>{selectedTeam ? "Ready to attack" : "팀 필요"}</strong>
                     </article>
                   </div>
-                  <p className="markdown-block">{selectedChallenge.bodyMarkdown}</p>
-                  <form className="stack-form" onSubmit={handleSubmitFlag} data-testid="flag-submit-form">
-                    <label><span>Flag 제출</span><input data-testid="flag-input" placeholder="FLAG{...}" value={flagInput} onChange={(e) => setFlagInput(e.target.value)} /></label>
-                    <button data-testid="flag-submit-button" type="submit" disabled={!user || !selectedTeamId || busyAction === "submit-flag" || !flagInput}>
-                      {busyAction === "submit-flag" ? "제출 중..." : "정답 제출"}
-                    </button>
-                  </form>
-                  <div className="subgrid">
-                    <section>
-                      <h3>힌트</h3>
+                  <div className="detail-flow">
+                    <section className="detail-column detail-column-main">
+                      <div className="detail-block">
+                        <div className="detail-block-head">
+                          <h3>문제 브리프</h3>
+                          <span>{selectedChallenge.category}</span>
+                        </div>
+                        <p className="markdown-block">{selectedChallenge.bodyMarkdown}</p>
+                      </div>
+                      <div className="detail-block submission-block">
+                        <div className="detail-block-head">
+                          <h3>Submission Console</h3>
+                          <span>{selectedChallenge.score} pts</span>
+                        </div>
+                        <form className="stack-form" onSubmit={handleSubmitFlag} data-testid="flag-submit-form">
+                          <label><span>Flag 제출</span><input data-testid="flag-input" placeholder="FLAG{...}" value={flagInput} onChange={(e) => setFlagInput(e.target.value)} /></label>
+                          <button data-testid="flag-submit-button" type="submit" disabled={!user || !selectedTeamId || busyAction === "submit-flag" || !flagInput}>
+                            {busyAction === "submit-flag" ? "제출 중..." : "정답 제출"}
+                          </button>
+                        </form>
+                        <div className="submission-notes">
+                          <article>
+                            <span>선택 팀</span>
+                            <strong>{selectedTeam?.name ?? "팀 필요"}</strong>
+                          </article>
+                          <article>
+                            <span>최근 결과</span>
+                            <strong>{lastSubmission?.result ?? "대기 중"}</strong>
+                          </article>
+                        </div>
+                      </div>
+                    </section>
+                    <section className="detail-column detail-column-side">
+                      <div className="detail-block">
+                        <div className="detail-block-head">
+                          <h3>힌트</h3>
+                          <span>{selectedChallenge.hints.length}개</span>
+                        </div>
                       <div className="hint-list">
                         {selectedChallenge.hints.length === 0 ? <p className="empty">등록된 힌트 없음</p> : null}
                         {selectedChallenge.hints.map((hint) => (
@@ -1157,27 +1185,31 @@ export function App() {
                           </article>
                         ))}
                       </div>
-                    </section>
-                    <section>
-                      <h3>첨부 메타데이터</h3>
-                      <div className="attachment-list">
-                        {selectedChallenge.attachments.length === 0 ? <p className="empty">등록된 첨부 없음</p> : null}
-                        {selectedChallenge.attachments.map((attachment) => (
-                          <article key={attachment.id} className="attachment-card">
-                            <strong>{attachment.fileName}</strong>
-                            <span>{attachment.contentType}</span>
-                            <code>{attachment.storageKey}</code>
-                            <small>{attachment.sizeBytes.toLocaleString()} bytes</small>
-                            <button
-                              type="button"
-                              className="ghost-button"
-                              onClick={() => void handleAttachmentDownload(attachment.id)}
-                              disabled={busyAction === `attachment-download-${attachment.id}`}
-                            >
-                              {busyAction === `attachment-download-${attachment.id}` ? "준비 중..." : "다운로드 티켓 열기"}
-                            </button>
-                          </article>
-                        ))}
+                      </div>
+                      <div className="detail-block">
+                        <div className="detail-block-head">
+                          <h3>첨부 메타데이터</h3>
+                          <span>{selectedChallenge.attachments.length}개</span>
+                        </div>
+                        <div className="attachment-list">
+                          {selectedChallenge.attachments.length === 0 ? <p className="empty">등록된 첨부 없음</p> : null}
+                          {selectedChallenge.attachments.map((attachment) => (
+                            <article key={attachment.id} className="attachment-card">
+                              <strong>{attachment.fileName}</strong>
+                              <span>{attachment.contentType}</span>
+                              <code>{attachment.storageKey}</code>
+                              <small>{attachment.sizeBytes.toLocaleString()} bytes</small>
+                              <button
+                                type="button"
+                                className="ghost-button"
+                                onClick={() => void handleAttachmentDownload(attachment.id)}
+                                disabled={busyAction === `attachment-download-${attachment.id}`}
+                              >
+                                {busyAction === `attachment-download-${attachment.id}` ? "준비 중..." : "다운로드 티켓 열기"}
+                              </button>
+                            </article>
+                          ))}
+                        </div>
                       </div>
                     </section>
                   </div>

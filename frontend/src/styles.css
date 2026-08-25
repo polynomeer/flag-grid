@@ -773,6 +773,66 @@ textarea:disabled {
   margin-bottom: 16px;
 }
 
+.detail-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  gap: 16px;
+}
+
+.detail-column,
+.detail-block,
+.submission-notes {
+  display: grid;
+  gap: 14px;
+}
+
+.detail-block {
+  padding: 16px;
+  border: 1px solid rgba(115, 161, 204, 0.12);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.detail-block-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.detail-block-head h3 {
+  margin: 0;
+}
+
+.detail-block-head span,
+.submission-notes span {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.76rem;
+}
+
+.submission-block {
+  border-color: rgba(89, 240, 194, 0.18);
+  background:
+    linear-gradient(180deg, rgba(6, 18, 24, 0.95), rgba(8, 22, 28, 0.94)),
+    radial-gradient(circle at top right, rgba(89, 240, 194, 0.08), transparent 30%);
+}
+
+.submission-notes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.submission-notes article {
+  padding: 12px 14px;
+  border: 1px solid rgba(115, 161, 204, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.submission-notes strong {
+  display: block;
+  margin-top: 8px;
+}
+
 .markdown-block {
   margin: 0;
   padding: 18px;
@@ -1049,6 +1109,7 @@ textarea:disabled {
   .content-grid,
   .masthead,
   .subgrid,
+  .detail-flow,
   .hero-metrics,
   .hero-statusbar,
   .arena-ribbon,
@@ -1056,6 +1117,7 @@ textarea:disabled {
   .registry-summary,
   .registry-filters,
   .challenge-command-bar,
+  .submission-notes,
   .podium-strip,
   .ops-summary-strip,
   .ops-focus-grid,
