@@ -1160,6 +1160,21 @@ textarea:disabled {
   line-height: 1.6;
 }
 
+.audit-card-head,
+.import-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.audit-card-head small,
+.import-card-head small,
+.import-bundle-summary small,
+.import-job-flags span {
+  color: var(--muted);
+}
+
 .feed-signal {
   margin-bottom: 14px;
 }
@@ -1217,6 +1232,12 @@ textarea:disabled {
   line-height: 1.6;
 }
 
+.import-bundle-summary small {
+  display: block;
+  margin-top: 8px;
+  line-height: 1.45;
+}
+
 .attachment-card code {
   display: block;
   overflow-wrap: anywhere;
@@ -1231,6 +1252,25 @@ textarea:disabled {
 .import-bundle-summary span,
 .import-job-card span {
   color: var(--muted);
+}
+
+.import-job-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.import-job-flags span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 6px 9px;
+  border: 1px solid rgba(255, 91, 31, 0.16);
+  background: rgba(255, 91, 31, 0.06);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .notice {

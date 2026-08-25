@@ -972,6 +972,19 @@ export function App() {
     }
   }
 
+  function importJobStatusLabel(value: string) {
+    switch (value) {
+      case "STAGED":
+        return "스테이징 완료";
+      case "APPLIED":
+        return "적용 완료";
+      case "FAILED":
+        return "실패";
+      default:
+        return value;
+    }
+  }
+
   function eventStreamLabel(state: EventStreamState) {
     switch (state) {
       case "live":
@@ -1713,7 +1726,10 @@ export function App() {
                     <div className="audit-list">
                       {auditLogs.map((log) => (
                         <article key={log.id} className="audit-card">
-                          <strong>{log.action}</strong>
+                          <div className="audit-card-head">
+                            <strong>{log.action}</strong>
+                            <small>{new Date(log.occurredAt).toLocaleString()}</small>
+                          </div>
                           <span>{log.actorUsername} · {log.targetType} #{log.targetId}</span>
                           <small>{log.detail}</small>
                         </article>
@@ -1731,8 +1747,12 @@ export function App() {
                       </button>
                       {parsedImportBundle ? (
                         <article className="import-bundle-summary">
-                          <strong>{parsedImportBundle.competition.title}</strong>
+                          <div className="import-card-head">
+                            <strong>{parsedImportBundle.competition.title}</strong>
+                            <small>{parsedImportBundle.exportVersion}</small>
+                          </div>
                           <span>{parsedImportBundle.competition.slug} · {parsedImportBundle.challenges.length}문제 · {parsedImportBundle.announcements.length}공지</span>
+                          <small>{new Date(parsedImportBundle.exportedAt).toLocaleString()}</small>
                         </article>
                       ) : exportBundleText.trim() ? (
                         <p className="notice error">번들 형식이 올바르지 않아 가져오기 작업을 만들 수 없습니다.</p>
@@ -1755,8 +1775,16 @@ export function App() {
                     {stagedImportJob ? (
                       <>
                         <article className="import-job-card">
-                          <strong>작업 #{stagedImportJob.jobId}</strong>
-                          <span>{stagedImportJob.sourceTitle} · {stagedImportJob.challengeCount}문제 · {stagedImportJob.attachmentCount}첨부 · {stagedImportJob.status}</span>
+                          <div className="import-card-head">
+                            <strong>작업 #{stagedImportJob.jobId}</strong>
+                            <small>{importJobStatusLabel(stagedImportJob.status)}</small>
+                          </div>
+                          <span>{stagedImportJob.sourceTitle} · {stagedImportJob.challengeCount}문제 · {stagedImportJob.attachmentCount}첨부</span>
+                          <div className="import-job-flags">
+                            <span>{stagedImportJob.canApply ? "적용 가능" : "적용 불가"}</span>
+                            <span>경고 {stagedImportJob.validationWarnings.length}</span>
+                            <span>오류 {stagedImportJob.validationErrors.length}</span>
+                          </div>
                         </article>
                         {stagedImportJob.validationErrors.map((issue) => (
                           <p key={`import-error-${issue.code}-${issue.message}`} className="notice error">
