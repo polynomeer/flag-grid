@@ -916,10 +916,10 @@ export function App() {
         <aside className="rail">
           <section className="panel">
             <div className="panel-head"><h2>접속 링크</h2></div>
-            <form className="stack-form" onSubmit={handleLogin}>
-              <label><span>아이디</span><input value={loginUsername} onChange={(e) => setLoginUsername(e.target.value)} /></label>
-              <label><span>비밀번호</span><input type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} /></label>
-              <button type="submit" disabled={busyAction === "login"}>{busyAction === "login" ? "로그인 중..." : "세션 시작"}</button>
+            <form className="stack-form" onSubmit={handleLogin} data-testid="login-form">
+              <label><span>아이디</span><input data-testid="login-username" value={loginUsername} onChange={(e) => setLoginUsername(e.target.value)} /></label>
+              <label><span>비밀번호</span><input data-testid="login-password" type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} /></label>
+              <button data-testid="login-submit" type="submit" disabled={busyAction === "login"}>{busyAction === "login" ? "로그인 중..." : "세션 시작"}</button>
               {authError ? <p className="notice error">{authError}</p> : null}
             </form>
           </section>
@@ -927,9 +927,15 @@ export function App() {
           <section className="panel">
             <div className="panel-head"><h2>아레나</h2><span>{competitions.length}개</span></div>
             <p className="rail-note">진입할 경기장을 선택합니다. 실시간 피드와 문제 보드는 현재 선택된 대회를 기준으로 동기화됩니다.</p>
-            <div className="competition-list">
+            <div className="competition-list" data-testid="competition-list">
               {competitions.map((item) => (
-                <button key={item.id} className={`competition-chip ${item.id === selectedCompetitionId ? "active" : ""}`} onClick={() => setSelectedCompetitionId(item.id)} type="button">
+                <button
+                  key={item.id}
+                  data-testid={`competition-chip-${item.id}`}
+                  className={`competition-chip ${item.id === selectedCompetitionId ? "active" : ""}`}
+                  onClick={() => setSelectedCompetitionId(item.id)}
+                  type="button"
+                >
                   <strong>{item.title}</strong>
                   <span>{item.mode}</span>
                   <em className={statusTone(item.status)}>{item.status}</em>
@@ -940,15 +946,15 @@ export function App() {
 
           <section className="panel">
             <div className="panel-head"><h2>스쿼드</h2><span>{selectedTeamId ? `선택 #${selectedTeamId}` : "미선택"}</span></div>
-            <form className="stack-form compact" onSubmit={handleCreateTeam}>
-              <label><span>새 팀 이름</span><input placeholder="red-team" value={teamName} onChange={(e) => setTeamName(e.target.value)} /></label>
-              <button type="submit" disabled={!user || !selectedCompetitionId || busyAction === "create-team"}>
+            <form className="stack-form compact" onSubmit={handleCreateTeam} data-testid="team-create-form">
+              <label><span>새 팀 이름</span><input data-testid="team-name-input" placeholder="red-team" value={teamName} onChange={(e) => setTeamName(e.target.value)} /></label>
+              <button data-testid="team-create-submit" type="submit" disabled={!user || !selectedCompetitionId || busyAction === "create-team"}>
                 {busyAction === "create-team" ? "생성 중..." : "내 팀 만들기"}
               </button>
             </form>
-            <div className="team-list">
+            <div className="team-list" data-testid="team-list">
               {teams.map((team) => (
-                <button key={team.id} className={`team-row ${team.id === selectedTeamId ? "active" : ""}`} type="button" onClick={() => setSelectedTeamId(team.id)}>
+                <button key={team.id} data-testid={`team-row-${team.id}`} className={`team-row ${team.id === selectedTeamId ? "active" : ""}`} type="button" onClick={() => setSelectedTeamId(team.id)}>
                   <strong>{team.name}</strong><span>{team.totalScore} pts</span>
                 </button>
               ))}
@@ -959,7 +965,7 @@ export function App() {
         <section className="main-stage">
           <section className="panel hero-panel">
             <div className="panel-head">
-              <h2>{competition?.title ?? "대회를 선택하세요"}</h2>
+              <h2 data-testid="competition-title">{competition?.title ?? "대회를 선택하세요"}</h2>
               {competition ? <span className={statusTone(competition.status)}>{competition.status}</span> : null}
             </div>
             <div className="hero-banner">
@@ -985,17 +991,23 @@ export function App() {
               <strong>{eventStreamLabel(eventStreamState)}</strong>
               <span>{lastEventLabel ?? "새 이벤트가 들어오면 작업공간을 자동으로 다시 불러옵니다."}</span>
             </div>
-            {pageError ? <p className="notice error">{pageError}</p> : null}
-            {submissionState ? <p className="notice success">{submissionState}</p> : null}
+            {pageError ? <p className="notice error" data-testid="page-error">{pageError}</p> : null}
+            {submissionState ? <p className="notice success" data-testid="submission-state">{submissionState}</p> : null}
           </section>
 
           <section className="content-grid">
             <div className="panel">
               <div className="panel-head"><h2>문제 레지스트리</h2><span>{selectedChallenge ? `선택 #${selectedChallenge.id}` : "선택 없음"}</span></div>
               <p className="rail-note">카테고리와 점수를 기준으로 현재 열려 있는 전장을 훑고, 우측 보드에서 바로 풀이 흐름을 이어갑니다.</p>
-              <div className="challenge-list">
+              <div className="challenge-list" data-testid="challenge-list">
                 {challenges.map((challenge) => (
-                  <button key={challenge.id} className={`challenge-card ${challenge.id === selectedChallenge?.id ? "active" : ""}`} type="button" onClick={() => setSelectedChallengeId(challenge.id)}>
+                  <button
+                    key={challenge.id}
+                    data-testid={`challenge-card-${challenge.id}`}
+                    className={`challenge-card ${challenge.id === selectedChallenge?.id ? "active" : ""}`}
+                    type="button"
+                    onClick={() => setSelectedChallengeId(challenge.id)}
+                  >
                     <div className="challenge-card-body">
                       <strong>{challenge.title}</strong>
                       <p>{challenge.category}</p>
@@ -1017,9 +1029,9 @@ export function App() {
                     <article><span>첨부 수</span><strong>{selectedChallenge.attachments.length}</strong></article>
                   </div>
                   <p className="markdown-block">{selectedChallenge.bodyMarkdown}</p>
-                  <form className="stack-form" onSubmit={handleSubmitFlag}>
-                    <label><span>Flag 제출</span><input placeholder="FLAG{...}" value={flagInput} onChange={(e) => setFlagInput(e.target.value)} /></label>
-                    <button type="submit" disabled={!user || !selectedTeamId || busyAction === "submit-flag" || !flagInput}>
+                  <form className="stack-form" onSubmit={handleSubmitFlag} data-testid="flag-submit-form">
+                    <label><span>Flag 제출</span><input data-testid="flag-input" placeholder="FLAG{...}" value={flagInput} onChange={(e) => setFlagInput(e.target.value)} /></label>
+                    <button data-testid="flag-submit-button" type="submit" disabled={!user || !selectedTeamId || busyAction === "submit-flag" || !flagInput}>
                       {busyAction === "submit-flag" ? "제출 중..." : "정답 제출"}
                     </button>
                   </form>
@@ -1066,9 +1078,9 @@ export function App() {
             <div className="side-stack">
               <section className="panel board-panel">
                 <div className="panel-head"><h2>리더보드</h2><span>{leaderboard.length}팀</span></div>
-                <div className="leaderboard">
+                <div className="leaderboard" data-testid="leaderboard">
                   {leaderboard.map((entry) => (
-                    <article key={entry.teamId} className={`leaderboard-row ${entry.teamId === selectedTeamId ? "active" : ""}`}>
+                    <article key={entry.teamId} data-testid={`leaderboard-row-${entry.teamId}`} className={`leaderboard-row ${entry.teamId === selectedTeamId ? "active" : ""}`}>
                       <strong>#{entry.rank}</strong><span>{entry.teamName}</span><em>{entry.totalScore} pts</em>
                     </article>
                   ))}

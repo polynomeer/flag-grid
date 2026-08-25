@@ -67,6 +67,7 @@
 4. 실제 노출 포트 기준으로 `BASE_URL=http://localhost:<backend-port> ./scripts/smoke_run.sh`
 5. 운영자 계정과 참가자 계정으로 UI 권한 경계를 수동 확인
 6. 반복 검증 시 `./scripts/tools_health.sh`로 1~4단계를 묶어 실행
+7. 브라우저 회귀 검증 시 `./scripts/play_e2e.sh`로 참가자 핵심 흐름 확인
 
 ## 후속 자동화 예정
 - Playwright 기반 브라우저 E2E

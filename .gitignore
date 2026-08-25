@@ -5,6 +5,8 @@ FlagGrid_상세설계서.docx
 backend/target/
 frontend/node_modules/
 frontend/dist/
+frontend/playwright-report/
+frontend/test-results/
 .m2/
 frontend/*.tsbuildinfo
 backend-data/
