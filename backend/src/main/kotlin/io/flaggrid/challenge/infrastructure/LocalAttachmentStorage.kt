@@ -46,6 +46,8 @@ class LocalAttachmentStorage(
             contentType = contentType,
             sizeBytes = sizeBytes,
             storageKey = "local-draft/$competitionId/$challengeId/$sessionId-${sanitizeFileName(fileName)}",
+            uploadUrl = "/api/v1/attachment-upload-sessions/$sessionId",
+            requiredHeaders = mapOf("Content-Type" to contentType),
             expiresAt = expiresAt,
         )
         uploadSessions[sessionId] = session
@@ -108,6 +110,7 @@ class LocalAttachmentStorage(
         val ticket = AttachmentDownloadTicketDraft(
             ticketId = ticketId,
             attachmentId = attachmentId,
+            downloadUrl = "/api/v1/attachment-downloads/$ticketId",
             expiresAt = Instant.now().plus(properties.downloadTicketTtlSeconds, ChronoUnit.SECONDS),
         )
         downloadTickets[ticketId] = ticket

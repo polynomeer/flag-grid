@@ -172,11 +172,11 @@ class ChallengeService(
         return AttachmentUploadSessionResponse(
             sessionId = session.sessionId,
             storageKey = session.storageKey,
-            uploadUrl = "/api/v1/attachment-upload-sessions/${session.sessionId}",
+            uploadUrl = session.uploadUrl,
             completionUrl = "/api/v1/attachment-upload-sessions/${session.sessionId}/complete",
             method = "PUT",
             expiresAt = session.expiresAt,
-            requiredHeaders = mapOf("Content-Type" to request.contentType),
+            requiredHeaders = session.requiredHeaders,
         )
     }
 
@@ -259,7 +259,7 @@ class ChallengeService(
             fileName = attachment.fileName,
             contentType = attachment.contentType,
             sizeBytes = attachment.sizeBytes,
-            downloadUrl = "/api/v1/attachment-downloads/${ticket.ticketId}",
+            downloadUrl = ticket.downloadUrl,
             expiresAt = ticket.expiresAt,
         )
     }

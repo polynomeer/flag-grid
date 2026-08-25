@@ -37,12 +37,15 @@ data class AttachmentUploadSessionDraft(
     val contentType: String,
     val sizeBytes: Long,
     val storageKey: String,
+    val uploadUrl: String,
+    val requiredHeaders: Map<String, String> = emptyMap(),
     val expiresAt: Instant,
 )
 
 data class AttachmentDownloadTicketDraft(
     val ticketId: UUID,
     val attachmentId: Long,
+    val downloadUrl: String,
     val expiresAt: Instant,
 )
 

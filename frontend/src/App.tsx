@@ -677,8 +677,8 @@ export function App() {
       );
       const uploadResponse = await fetch(session.uploadUrl, {
         method: session.method,
-        credentials: "include",
-        headers: { "Content-Type": attachmentFile.type || "application/octet-stream" },
+        credentials: session.uploadUrl.startsWith("/") ? "include" : "omit",
+        headers: session.requiredHeaders,
         body: attachmentFile,
       });
       if (!uploadResponse.ok) {

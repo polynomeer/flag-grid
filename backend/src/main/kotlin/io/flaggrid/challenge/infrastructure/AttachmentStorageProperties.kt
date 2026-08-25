@@ -16,5 +16,9 @@ class AttachmentStorageProperties {
         var bucket: String = "flaggrid-attachments"
         var region: String = "ap-northeast-2"
         var endpoint: String? = null
+        var accessKey: String? = null
+        var secretKey: String? = null
+        var pathStyleAccess: Boolean = true
+        var keyPrefix: String = "attachments"
     }
 }
