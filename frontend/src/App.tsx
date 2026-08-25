@@ -1942,19 +1942,37 @@ export function App() {
                   <strong>최근 브리핑</strong>
                   <span>{recentAnnouncements[0] ? recentAnnouncements[0].title : "아직 공지가 없습니다."}</span>
                 </div>
-                <div className="feed-ticker">
-                  {liveEvents.map((event, index) => (
-                    <article key={`live-event-${event.receivedAt}-${index}`} className={`feed-ticker-item feed-ticker-item-${event.tone}`}>
-                      <strong>{event.label}</strong>
-                      <small>{new Date(event.receivedAt).toLocaleTimeString()}</small>
-                    </article>
-                  ))}
-                  {recentAnnouncements.map((announcement) => (
-                    <article key={`ticker-${announcement.id}`} className="feed-ticker-item">
-                      <strong>{announcement.title}</strong>
-                      <small>{new Date(announcement.createdAt).toLocaleString()}</small>
-                    </article>
-                  ))}
+                <div className="feed-lanes">
+                  <section className="feed-lane">
+                    <div className="feed-lane-head">
+                      <h3>라이브 텔레메트리</h3>
+                      <span>{liveEvents.length}개</span>
+                    </div>
+                    <div className="feed-ticker">
+                      {liveEvents.length === 0 ? <p className="empty">실시간 이벤트 대기 중</p> : null}
+                      {liveEvents.map((event, index) => (
+                        <article key={`live-event-${event.receivedAt}-${index}`} className={`feed-ticker-item feed-ticker-item-${event.tone}`}>
+                          <strong>{event.label}</strong>
+                          <small>{new Date(event.receivedAt).toLocaleTimeString()}</small>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                  <section className="feed-lane">
+                    <div className="feed-lane-head">
+                      <h3>운영 브리핑</h3>
+                      <span>{recentAnnouncements.length}개</span>
+                    </div>
+                    <div className="feed-ticker feed-ticker-briefing">
+                      {recentAnnouncements.length === 0 ? <p className="empty">브리핑 대기 중</p> : null}
+                      {recentAnnouncements.map((announcement) => (
+                        <article key={`ticker-${announcement.id}`} className="feed-ticker-item feed-ticker-item-announcement">
+                          <strong>{announcement.title}</strong>
+                          <small>{new Date(announcement.createdAt).toLocaleString()}</small>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
                 </div>
                 <div className="announcement-list">
                   {announcements.map((announcement) => (
