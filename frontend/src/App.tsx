@@ -291,6 +291,35 @@ export function App() {
   });
   const podiumEntries = leaderboard.slice(0, 3);
   const unlockedHintCount = selectedChallenge?.hints.filter((hint) => hint.unlocked).length ?? 0;
+  const lockedHintCount = selectedChallenge ? selectedChallenge.hints.length - unlockedHintCount : 0;
+  const selectedChallengePriority = selectedChallenge == null
+    ? null
+    : selectedChallenge.score >= 400
+      ? "고점 타격"
+      : selectedChallenge.score >= 200
+        ? "중간 점수 회수"
+        : "빠른 점수 확보";
+  const selectedChallengeAccessLabel = selectedChallenge == null
+    ? "문제 선택 필요"
+    : selectedChallenge.attachments.length > 0
+      ? "파일 분석 진입"
+      : selectedChallenge.hints.length > 0
+        ? "힌트 관리형"
+        : "직접 공략형";
+  const selectedChallengeTacticalNote = selectedChallenge == null
+    ? "문제를 선택하면 공략 우선도와 진입 조건을 계산합니다."
+    : selectedChallenge.attachments.length > 0
+      ? "첨부 파일을 먼저 확보하고 로컬 분석 동선을 여는 편이 유리합니다."
+      : lockedHintCount > 0
+        ? "막히는 구간을 대비해 힌트 비용과 현재 추격 격차를 함께 보세요."
+        : "추가 자원 없이 바로 풀이를 밀어붙일 수 있는 구조입니다.";
+  const selectedChallengePressure = selectedChallenge == null
+    ? "전장 대기"
+    : leadingGap != null && leadingGap > 0 && selectedChallenge.score >= leadingGap
+      ? "역전 사거리"
+      : selectedChallenge.score >= 300
+        ? "고점 압박"
+        : "안정 점수";
   const challengeCategorySummary = Array.from(
     challenges.reduce((map, challenge) => {
       const current = map.get(challenge.category) ?? 0;
@@ -1465,6 +1494,29 @@ export function App() {
                     <article>
                       <span>전장 접근</span>
                       <strong>{selectedTeam ? "공격 준비 완료" : "팀 필요"}</strong>
+                    </article>
+                  </div>
+                  <div className="tactical-strip">
+                    <article className="tactical-card">
+                      <span>공략 우선도</span>
+                      <strong>{selectedChallengePriority ?? "대기"}</strong>
+                      <small>{selectedChallengeTacticalNote}</small>
+                    </article>
+                    <article className="tactical-card">
+                      <span>진입 방식</span>
+                      <strong>{selectedChallengeAccessLabel}</strong>
+                      <small>{selectedChallenge?.attachments.length ?? 0}개 첨부 · 잠긴 힌트 {lockedHintCount}개</small>
+                    </article>
+                    <article className="tactical-card">
+                      <span>득점 압력</span>
+                      <strong>{selectedChallengePressure}</strong>
+                      <small>
+                        {selectedChallenge == null
+                          ? "리더보드와 연계한 압력 판단 대기"
+                          : leadingGap != null
+                            ? `선두와 ${leadingGap}점 차`
+                            : "리더보드 기준 대기"}
+                      </small>
                     </article>
                   </div>
                   <div className="detail-flow">
