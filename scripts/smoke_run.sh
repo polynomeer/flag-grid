@@ -6,6 +6,7 @@ TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/flaggrid-smoke.XXXXXX")"
 ADMIN_COOKIE="$TMP_DIR/admin.cookie"
 PLAYER_COOKIE="$TMP_DIR/player.cookie"
 LAST_BODY_FILE=""
+LAST_STATUS=""
 
 cleanup() {
   rm -rf "$TMP_DIR"
@@ -34,6 +35,7 @@ request() {
   local path="$2"
   local cookie_file="${3:-}"
   local body="${4:-}"
+  local idempotency_key="${5:-}"
   local output_file
   output_file="$TMP_DIR/response-$(date +%s%N).json"
 
@@ -53,10 +55,19 @@ request() {
     args+=(-d "$body")
   fi
 
+  if [[ -n "$idempotency_key" ]]; then
+    args+=(-H "Idempotency-Key: $idempotency_key")
+  fi
+
   local status
-  status="$(curl "${args[@]}" "$BASE_URL$path")"
+  if ! status="$(curl "${args[@]}" "$BASE_URL$path" 2>"$TMP_DIR/curl.stderr")"; then
+    cat "$TMP_DIR/curl.stderr" >&2
+    LAST_BODY_FILE=""
+    LAST_STATUS="000"
+    return 0
+  fi
   LAST_BODY_FILE="$output_file"
-  echo "$status"
+  LAST_STATUS="$status"
 }
 
 expect_status() {
@@ -65,7 +76,9 @@ expect_status() {
   local context="$3"
   if [[ "$actual" != "$expected" ]]; then
     echo "[$context] expected HTTP $expected but got $actual" >&2
-    cat "$LAST_BODY_FILE" >&2
+    if [[ -n "${LAST_BODY_FILE:-}" && -f "$LAST_BODY_FILE" ]]; then
+      cat "$LAST_BODY_FILE" >&2
+    fi
     exit 1
   fi
 }
@@ -111,13 +124,28 @@ main() {
 
   echo "Smoke target: $BASE_URL"
 
-  local status run_id competition_slug challenge_slug team_name
+  local health_attempt=1
+  while [[ $health_attempt -le 20 ]]; do
+    request GET /api/v1/health
+    status="$LAST_STATUS"
+    if [[ "$status" == "200" ]]; then
+      break
+    fi
+    sleep 1
+    health_attempt=$((health_attempt + 1))
+  done
+
+  local run_id competition_slug challenge_slug team_name submission_key
   run_id="$(random_slug)"
   competition_slug="smoke-$run_id"
   challenge_slug="challenge-$run_id"
   team_name="team-$run_id"
+  submission_key="$(python3 - <<'PY'
+import uuid
+print(uuid.uuid4())
+PY
+)"
 
-  status="$(request GET /api/v1/health)"
   expect_status "$status" "200" "health"
   [[ "$(json_field status)" == "UP" ]] || {
     echo "[health] expected status=UP" >&2
@@ -125,45 +153,55 @@ main() {
     exit 1
   }
 
-  status="$(request POST /api/v1/auth/login "$ADMIN_COOKIE" "{\"username\":\"admin\",\"password\":\"admin123!\"}")"
+  request POST /api/v1/auth/login "$ADMIN_COOKIE" "{\"username\":\"admin\",\"password\":\"admin123!\"}"
+  status="$LAST_STATUS"
   expect_status "$status" "200" "admin login"
 
-  status="$(request POST /api/v1/auth/login "$PLAYER_COOKIE" "{\"username\":\"player\",\"password\":\"player123!\"}")"
+  request POST /api/v1/auth/login "$PLAYER_COOKIE" "{\"username\":\"player\",\"password\":\"player123!\"}"
+  status="$LAST_STATUS"
   expect_status "$status" "200" "player login"
 
-  status="$(request POST /api/v1/competitions "$ADMIN_COOKIE" "{\"slug\":\"$competition_slug\",\"title\":\"Smoke $run_id\",\"mode\":\"JEOPARDY\"}")"
+  request POST /api/v1/competitions "$ADMIN_COOKIE" "{\"slug\":\"$competition_slug\",\"title\":\"Smoke $run_id\",\"mode\":\"JEOPARDY\"}"
+  status="$LAST_STATUS"
   expect_status "$status" "201" "competition create"
   local competition_id
   competition_id="$(json_field id)"
 
-  status="$(request POST "/api/v1/competitions/$competition_id/challenges" "$ADMIN_COOKIE" "{\"slug\":\"$challenge_slug\",\"title\":\"Smoke Challenge\",\"category\":\"misc\",\"bodyMarkdown\":\"Solve me\",\"score\":100,\"flag\":\"FLAG{$run_id}\"}")"
+  request POST "/api/v1/competitions/$competition_id/challenges" "$ADMIN_COOKIE" "{\"slug\":\"$challenge_slug\",\"title\":\"Smoke Challenge\",\"category\":\"misc\",\"bodyMarkdown\":\"Solve me\",\"score\":100,\"flag\":\"FLAG{$run_id}\"}"
+  status="$LAST_STATUS"
   expect_status "$status" "201" "challenge create"
   local challenge_id
   challenge_id="$(json_field id)"
 
-  status="$(request POST "/api/v1/competitions/$competition_id/transitions" "$ADMIN_COOKIE" '{"targetStatus":"READY"}')"
+  request POST "/api/v1/competitions/$competition_id/transitions" "$ADMIN_COOKIE" '{"targetStatus":"READY"}'
+  status="$LAST_STATUS"
   expect_status "$status" "200" "competition ready"
 
-  status="$(request POST "/api/v1/competitions/$competition_id/transitions" "$ADMIN_COOKIE" '{"targetStatus":"RUNNING"}')"
+  request POST "/api/v1/competitions/$competition_id/transitions" "$ADMIN_COOKIE" '{"targetStatus":"RUNNING"}'
+  status="$LAST_STATUS"
   expect_status "$status" "200" "competition running"
 
-  status="$(request POST "/api/v1/competitions/$competition_id/challenges/$challenge_id/transitions" "$ADMIN_COOKIE" '{"targetStatus":"OPEN"}')"
+  request POST "/api/v1/competitions/$competition_id/challenges/$challenge_id/transitions" "$ADMIN_COOKIE" '{"targetStatus":"OPEN"}'
+  status="$LAST_STATUS"
   expect_status "$status" "200" "challenge open"
 
-  status="$(request POST "/api/v1/competitions/$competition_id/teams" "$PLAYER_COOKIE" "{\"name\":\"$team_name\"}")"
+  request POST "/api/v1/competitions/$competition_id/teams" "$PLAYER_COOKIE" "{\"name\":\"$team_name\"}"
+  status="$LAST_STATUS"
   expect_status "$status" "201" "team create"
   local team_id
   team_id="$(json_field id)"
 
-  status="$(request POST "/api/v1/competitions/$competition_id/challenges/$challenge_id/submissions" "$PLAYER_COOKIE" "{\"flag\":\"FLAG{$run_id}\"}")"
+  request POST "/api/v1/competitions/$competition_id/challenges/$challenge_id/submissions" "$PLAYER_COOKIE" "{\"teamId\":$team_id,\"flag\":\"FLAG{$run_id}\"}" "$submission_key"
+  status="$LAST_STATUS"
   expect_status "$status" "200" "flag submit"
-  [[ "$(json_field correct)" == "true" ]] || {
-    echo "[flag submit] expected correct=true" >&2
+  [[ "$(json_field result)" == "CORRECT" ]] || {
+    echo "[flag submit] expected result=CORRECT" >&2
     cat "$LAST_BODY_FILE" >&2
     exit 1
   }
 
-  status="$(request GET "/api/v1/competitions/$competition_id/leaderboard" "$PLAYER_COOKIE")"
+  request GET "/api/v1/competitions/$competition_id/leaderboard" "$PLAYER_COOKIE"
+  status="$LAST_STATUS"
   expect_status "$status" "200" "leaderboard"
   [[ "$(json_field items.0.teamId)" == "$team_id" ]] || {
     echo "[leaderboard] expected first teamId=$team_id" >&2
