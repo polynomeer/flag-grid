@@ -995,6 +995,18 @@ export function App() {
         <aside className="rail">
           <section className="panel">
             <div className="panel-head"><h2>접속 링크</h2></div>
+            <div className="entry-hero">
+              <article>
+                <span>세션</span>
+                <strong>{user?.username ?? "Guest"}</strong>
+                <small>{user ? user.role : "로그인 후 쓰기 가능"}</small>
+              </article>
+              <article>
+                <span>Live</span>
+                <strong>{eventStreamLabel(eventStreamState)}</strong>
+                <small>{selectedCompetitionId ? `Arena #${selectedCompetitionId}` : "대회 선택 대기"}</small>
+              </article>
+            </div>
             <form className="stack-form" onSubmit={handleLogin} data-testid="login-form">
               <label><span>아이디</span><input data-testid="login-username" value={loginUsername} onChange={(e) => setLoginUsername(e.target.value)} /></label>
               <label><span>비밀번호</span><input data-testid="login-password" type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} /></label>
@@ -1006,6 +1018,18 @@ export function App() {
           <section className="panel">
             <div className="panel-head"><h2>아레나</h2><span>{competitions.length}개</span></div>
             <p className="rail-note">진입할 경기장을 선택합니다. 실시간 피드와 문제 보드는 현재 선택된 대회를 기준으로 동기화됩니다.</p>
+            <div className="arena-entry-summary">
+              <article>
+                <span>선택 경기장</span>
+                <strong>{competition?.title ?? "미선택"}</strong>
+                <small>{competition ? `${competition.slug} · ${competition.mode}` : "경기장을 고르면 전장이 열립니다."}</small>
+              </article>
+              <article>
+                <span>상태</span>
+                <strong className={statusTone(competition?.status ?? "")}>{competition?.status ?? "-"}</strong>
+                <small>{competition ? `${openChallengeCount} open challenges` : "문제 대기"}</small>
+              </article>
+            </div>
             <div className="competition-list" data-testid="competition-list">
               {competitions.map((item) => (
                 <button

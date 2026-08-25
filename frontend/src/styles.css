@@ -473,6 +473,49 @@ textarea:disabled {
   color: var(--muted);
 }
 
+.entry-hero,
+.arena-entry-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.entry-hero article,
+.arena-entry-summary article {
+  padding: 12px 14px;
+  border: 1px solid rgba(115, 161, 204, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.entry-hero span,
+.arena-entry-summary span {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.74rem;
+}
+
+.entry-hero strong,
+.entry-hero small,
+.arena-entry-summary strong,
+.arena-entry-summary small {
+  display: block;
+}
+
+.entry-hero strong,
+.entry-hero small,
+.arena-entry-summary strong,
+.arena-entry-summary small {
+  margin-top: 8px;
+}
+
+.entry-hero small,
+.arena-entry-summary small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
 .squad-hero {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1259,6 +1302,8 @@ textarea:disabled {
   .hero-statusbar,
   .arena-ribbon,
   .timeline-strip,
+  .entry-hero,
+  .arena-entry-summary,
   .squad-hero,
   .registry-summary,
   .registry-filters,
