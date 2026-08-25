@@ -7,6 +7,7 @@
 - `system-design.md`: 아키텍처, 도메인, 데이터, API, 보안, 운영 설계
 - `codex-work-plan.md`: Codex 기준 구현 순서, 산출물, 완료 조건
 - `runbook.md`: 로컬/운영 기준 기동, 점검, 장애 대응 절차
+- `security-checklist.md`: MVP 릴리스 전 보안 점검과 차단 기준
 - `adr/`: 핵심 아키텍처 및 운영 결정 기록
 
 ## 원본 문서
