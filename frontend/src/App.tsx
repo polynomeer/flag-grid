@@ -61,6 +61,45 @@ type AuditLog = {
   detail: string;
   occurredAt: string;
 };
+type CompetitionOverview = {
+  competition: {
+    id: number;
+    slug: string;
+    title: string;
+    mode: string;
+    status: string;
+    startsAt: string | null;
+    freezesAt: string | null;
+    endsAt: string | null;
+  };
+  teams: {
+    total: number;
+    active: number;
+    disabled: number;
+    topTeam: { id: number; name: string; totalScore: number } | null;
+  };
+  challenges: {
+    total: number;
+    draft: number;
+    open: number;
+    closed: number;
+  };
+  attachments: {
+    total: number;
+    uploaded: number;
+    pending: number;
+  };
+  activity: {
+    announcements: number;
+    submissions: number;
+    correctSubmissions: number;
+    incorrectSubmissions: number;
+    scoreEvents: number;
+    lastSubmissionAt: string | null;
+    lastAnnouncementAt: string | null;
+    lastScoreEventAt: string | null;
+  };
+};
 type CompetitionExportBundle = {
   exportVersion: string;
   exportedAt: string;
@@ -187,6 +226,7 @@ export function App() {
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+  const [competitionOverview, setCompetitionOverview] = useState<CompetitionOverview | null>(null);
   const [eventStreamState, setEventStreamState] = useState<EventStreamState>("idle");
   const [lastEventLabel, setLastEventLabel] = useState<string | null>(null);
 
@@ -353,10 +393,15 @@ export function App() {
         challengeData.items.some((challenge) => challenge.id === current) ? current : challengeData.items[0]?.id ?? null,
       );
       if (isAdmin) {
-        const auditData = await api<{ items: AuditLog[] }>("/admin/audit-logs");
+        const [auditData, overviewData] = await Promise.all([
+          api<{ items: AuditLog[] }>("/admin/audit-logs"),
+          api<CompetitionOverview>(`/admin/competitions/${competitionId}/overview`),
+        ]);
         setAuditLogs(auditData.items.slice(0, 10));
+        setCompetitionOverview(overviewData);
       } else {
         setAuditLogs([]);
+        setCompetitionOverview(null);
       }
     } catch (error) {
       setPageError(error instanceof Error ? error.message : "대회 작업공간을 불러오지 못했습니다.");
@@ -746,6 +791,10 @@ export function App() {
     }
   }
 
+  function formatDateTime(value: string | null) {
+    return value ? new Date(value).toLocaleString() : "없음";
+  }
+
   function describeCompetitionEvent(eventType: string, payloadText: string) {
     let payload: Record<string, unknown> | null = null;
     try {
@@ -993,6 +1042,23 @@ export function App() {
 
         {isAdmin ? (
           <aside className="admin-rail">
+            {competitionOverview ? (
+              <section className="panel">
+                <div className="panel-head"><h2>운영 개요</h2><span>{competitionOverview.competition.status}</span></div>
+                <div className="subgrid compact-stats">
+                  <article><span>팀</span><strong>{competitionOverview.teams.total}</strong><small>활성 {competitionOverview.teams.active} / 비활성 {competitionOverview.teams.disabled}</small></article>
+                  <article><span>문제</span><strong>{competitionOverview.challenges.total}</strong><small>DRAFT {competitionOverview.challenges.draft} · OPEN {competitionOverview.challenges.open} · CLOSED {competitionOverview.challenges.closed}</small></article>
+                  <article><span>첨부</span><strong>{competitionOverview.attachments.total}</strong><small>업로드 {competitionOverview.attachments.uploaded} · 대기 {competitionOverview.attachments.pending}</small></article>
+                  <article><span>제출</span><strong>{competitionOverview.activity.submissions}</strong><small>정답 {competitionOverview.activity.correctSubmissions} · 오답 {competitionOverview.activity.incorrectSubmissions}</small></article>
+                </div>
+                <div className="stack-form compact form-spacer">
+                  <p className="form-note">최상위 팀: {competitionOverview.teams.topTeam ? `${competitionOverview.teams.topTeam.name} (${competitionOverview.teams.topTeam.totalScore}점)` : "없음"}</p>
+                  <p className="form-note">최근 제출: {formatDateTime(competitionOverview.activity.lastSubmissionAt)}</p>
+                  <p className="form-note">최근 공지: {formatDateTime(competitionOverview.activity.lastAnnouncementAt)}</p>
+                  <p className="form-note">최근 점수 이벤트: {formatDateTime(competitionOverview.activity.lastScoreEventAt)}</p>
+                </div>
+              </section>
+            ) : null}
             <section className="panel">
               <div className="panel-head"><h2>대회 제어</h2></div>
               <form className="stack-form compact" onSubmit={handleCompetitionTransition}>

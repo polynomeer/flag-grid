@@ -1260,6 +1260,141 @@ class FlagGridApplicationTests {
     }
 
     @Test
+    fun `admin can read competition operations overview`() {
+        val adminSession = login("admin", "admin123!")
+        val playerSession = login("player", "player123!")
+
+        val competitionId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"ops-overview","title":"Ops Overview","mode":"JEOPARDY"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val teamId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/teams")
+                    .session(playerSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"delta"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val openChallengeId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"ops-open","title":"Ops Open","category":"misc","bodyMarkdown":"body","score":50,"flag":"FLAG{ops-open}"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        val uploadSessionResponse = mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$openChallengeId/attachment-upload-sessions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"fileName":"open.bin","contentType":"application/octet-stream","sizeBytes":4}""")
+        ).andExpect(status().isOk).andReturn().response.contentAsString
+        val uploadSessionId = Regex("\"sessionId\":\"([^\"]+)\"").find(uploadSessionResponse)!!.groupValues[1]
+
+        mockMvc.perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/api/v1/attachment-upload-sessions/$uploadSessionId")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .content(byteArrayOf(1, 2, 3, 4))
+        ).andExpect(status().isNoContent)
+
+        mockMvc.perform(
+            post("/api/v1/attachment-upload-sessions/$uploadSessionId/complete")
+                .session(adminSession)
+        ).andExpect(status().isOk)
+
+        val draftChallengeId = Regex("\"id\":(\\d+)").find(
+            mockMvc.perform(
+                post("/api/v1/competitions/$competitionId/challenges")
+                    .session(adminSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"slug":"ops-draft","title":"Ops Draft","category":"misc","bodyMarkdown":"body","score":25,"flag":"FLAG{ops-draft}"}""")
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )!!.groupValues[1]
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$draftChallengeId/attachments")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"fileName":"pending.bin","storageKey":"pending/$draftChallengeId.bin","contentType":"application/octet-stream","sizeBytes":8}""")
+        ).andExpect(status().isOk)
+
+        openChallenge(competitionId, openChallengeId, adminSession)
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"READY"}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/transitions")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"targetStatus":"RUNNING"}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/challenges/$openChallengeId/submissions")
+                .session(playerSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Idempotency-Key", "a7fe54f7-7d55-4ffd-ae31-62151aa9b9d8")
+                .content("""{"teamId":$teamId,"flag":"FLAG{ops-open}"}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(
+            post("/api/v1/competitions/$competitionId/announcements")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"title":"Ops Notice","bodyMarkdown":"summary"}""")
+        ).andExpect(status().isCreated)
+
+        mockMvc.perform(
+            post("/api/v1/admin/score-adjustments")
+                .session(adminSession)
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Idempotency-Key", "d98fe29f-708e-4ed9-b1bd-47aa4e87a379")
+                .content("""{"competitionId":$competitionId,"teamId":$teamId,"points":15,"reason":"ops bonus"}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(get("/api/v1/admin/competitions/$competitionId/overview").session(adminSession))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.competition.slug", equalTo("ops-overview")))
+            .andExpect(jsonPath("$.teams.total", equalTo(1)))
+            .andExpect(jsonPath("$.teams.active", equalTo(1)))
+            .andExpect(jsonPath("$.teams.topTeam.name", equalTo("delta")))
+            .andExpect(jsonPath("$.teams.topTeam.totalScore", equalTo(65)))
+            .andExpect(jsonPath("$.challenges.total", equalTo(2)))
+            .andExpect(jsonPath("$.challenges.draft", equalTo(1)))
+            .andExpect(jsonPath("$.challenges.open", equalTo(1)))
+            .andExpect(jsonPath("$.attachments.total", equalTo(2)))
+            .andExpect(jsonPath("$.attachments.uploaded", equalTo(1)))
+            .andExpect(jsonPath("$.attachments.pending", equalTo(1)))
+            .andExpect(jsonPath("$.activity.announcements", equalTo(1)))
+            .andExpect(jsonPath("$.activity.submissions", equalTo(1)))
+            .andExpect(jsonPath("$.activity.correctSubmissions", equalTo(1)))
+            .andExpect(jsonPath("$.activity.incorrectSubmissions", equalTo(0)))
+            .andExpect(jsonPath("$.activity.scoreEvents", equalTo(2)))
+    }
+
+    @Test
+    fun `player cannot read competition operations overview`() {
+        val playerSession = login("player", "player123!")
+
+        mockMvc.perform(get("/api/v1/admin/competitions/1/overview").session(playerSession))
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code", equalTo("AUTH-003")))
+    }
+
+    @Test
     fun `admin can apply score adjustment idempotently`() {
         val adminSession = login("admin", "admin123!")
         val playerSession = login("player", "player123!")

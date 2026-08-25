@@ -404,6 +404,28 @@ textarea:disabled {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.compact-stats article {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.56);
+}
+
+.compact-stats span,
+.compact-stats small {
+  display: block;
+}
+
+.compact-stats strong {
+  display: block;
+  margin: 8px 0 6px;
+  font-size: 1.6rem;
+}
+
+.compact-stats small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
 .hint-card,
 .attachment-card,
 .announcement-card,

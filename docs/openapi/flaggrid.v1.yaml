@@ -123,6 +123,25 @@ paths:
           $ref: "#/components/responses/ProblemResponse"
         "404":
           $ref: "#/components/responses/ProblemResponse"
+  /admin/competitions/{competitionId}/overview:
+    get:
+      tags: [competition]
+      operationId: getCompetitionOverview
+      parameters:
+        - $ref: "#/components/parameters/CompetitionId"
+      responses:
+        "200":
+          description: Competition operations overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompetitionOverview"
+        "401":
+          $ref: "#/components/responses/ProblemResponse"
+        "403":
+          $ref: "#/components/responses/ProblemResponse"
+        "404":
+          $ref: "#/components/responses/ProblemResponse"
   /admin/import-jobs:
     post:
       tags: [integration]
@@ -842,6 +861,92 @@ components:
             mode:
               type: string
           required: [mode]
+    CompetitionOverview:
+      type: object
+      properties:
+        competition:
+          $ref: "#/components/schemas/CompetitionDetail"
+        teams:
+          $ref: "#/components/schemas/CompetitionOverviewTeams"
+        challenges:
+          $ref: "#/components/schemas/CompetitionOverviewChallenges"
+        attachments:
+          $ref: "#/components/schemas/CompetitionOverviewAttachments"
+        activity:
+          $ref: "#/components/schemas/CompetitionOverviewActivity"
+      required: [competition, teams, challenges, attachments, activity]
+    CompetitionOverviewTeams:
+      type: object
+      properties:
+        total:
+          type: integer
+        active:
+          type: integer
+        disabled:
+          type: integer
+        topTeam:
+          $ref: "#/components/schemas/CompetitionOverviewTopTeam"
+      required: [total, active, disabled]
+    CompetitionOverviewTopTeam:
+      type: object
+      nullable: true
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        totalScore:
+          type: integer
+      required: [id, name, totalScore]
+    CompetitionOverviewChallenges:
+      type: object
+      properties:
+        total:
+          type: integer
+        draft:
+          type: integer
+        open:
+          type: integer
+        closed:
+          type: integer
+      required: [total, draft, open, closed]
+    CompetitionOverviewAttachments:
+      type: object
+      properties:
+        total:
+          type: integer
+        uploaded:
+          type: integer
+        pending:
+          type: integer
+      required: [total, uploaded, pending]
+    CompetitionOverviewActivity:
+      type: object
+      properties:
+        announcements:
+          type: integer
+        submissions:
+          type: integer
+        correctSubmissions:
+          type: integer
+        incorrectSubmissions:
+          type: integer
+        scoreEvents:
+          type: integer
+        lastSubmissionAt:
+          type: string
+          format: date-time
+          nullable: true
+        lastAnnouncementAt:
+          type: string
+          format: date-time
+          nullable: true
+        lastScoreEventAt:
+          type: string
+          format: date-time
+          nullable: true
+      required: [announcements, submissions, correctSubmissions, incorrectSubmissions, scoreEvents]
     CreateCompetitionRequest:
       type: object
       properties:

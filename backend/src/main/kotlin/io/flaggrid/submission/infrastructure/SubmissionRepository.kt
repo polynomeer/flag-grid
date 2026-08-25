@@ -6,4 +6,5 @@ import java.util.UUID
 
 interface SubmissionRepository : JpaRepository<SubmissionEntity, Long> {
     fun findByCompetitionIdAndRequestId(competitionId: Long, requestId: UUID): Optional<SubmissionEntity>
+    fun findAllByCompetitionIdOrderBySubmittedAtDescIdDesc(competitionId: Long): List<SubmissionEntity>
 }
