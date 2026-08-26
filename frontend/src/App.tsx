@@ -1764,11 +1764,11 @@ export function App() {
         {publicPage === "rules" ? (
           <section className="public-page-shell">
             <main className="public-page-main public-rules-page">
-              <header className="public-section-header">
+              <header className="public-section-header fb-container">
                 <h1 className="public-glitch-title">OFFICIAL CTF RULES</h1>
-                <p className="public-typed-text">Following actions are prohibited, unless explicitly told otherwise by event Admins.</p>
+                <p className="inner-container public-typed-text">Following actions are prohibited, unless explicitly told otherwise by event Admins.</p>
               </header>
-              <div className="public-rules-grid">
+              <div className="fb-rules">
                 {[
                   ["Rule 1", "Cooperation", "No cooperation between teams with independent accounts. Sharing keys or revealing hints to other teams is prohibited."],
                   ["Rule 2", "Attacking Scoreboard", "Do not attack the competition infrastructure. If you find a bug, report it to organizers immediately."],
@@ -1795,15 +1795,26 @@ export function App() {
         {publicPage === "login" ? (
           <section className="public-page-shell">
             <main className="public-page-main public-form-page">
-              <header className="public-section-header">
+              <header className="public-section-header fb-container">
                 <h1 className="public-glitch-title">TEAM LOGIN</h1>
-                <p className="public-typed-text">Please login here with username and password. If you have not registered, you may do so by clicking Sign Up below.</p>
+                <p className="inner-container public-typed-text">Please login here with username and password. If you have not registered, you may do so by clicking Sign Up below.</p>
               </header>
-              <div className="public-login-box">
-                <form className="stack-form guest-login-form" onSubmit={handleLogin} data-testid="login-form">
-                  <label><span>TEAM NAME</span><input data-testid="login-username" value={loginUsername} onChange={(e) => setLoginUsername(e.target.value)} /></label>
-                  <label><span>PASSWORD</span><input data-testid="login-password" type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} /></label>
-                  <div className="public-actions">
+              <header className="public-section-header fb-container public-form-subheader">
+                <p className="inner-container public-typed-text">Or register to use username and password here. Once you have registered, you will be logged in.</p>
+              </header>
+              <div className="fb-registration public-login-box">
+                <form className="fb-form" onSubmit={handleLogin} data-testid="login-form">
+                  <fieldset className="form-set fb-container container--small">
+                    <div className="form-el el--text">
+                      <label>Team Name</label>
+                      <input data-testid="login-username" name="team_name" autoComplete="off" value={loginUsername} onChange={(e) => setLoginUsername(e.target.value)} />
+                    </div>
+                    <div className="form-el el--text">
+                      <label>Password</label>
+                      <input data-testid="login-password" name="password" autoComplete="off" type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} />
+                    </div>
+                  </fieldset>
+                  <div className="form-el--actions fb-container container--small public-actions public-actions-centered">
                     <button data-testid="login-submit" type="submit" className="guest-play-button" disabled={busyAction === "login"}>{busyAction === "login" ? "LOGGING IN" : "LOGIN"}</button>
                     <button type="button" className="public-secondary-cta" onClick={() => navigatePublicPage("registration")}>SIGN UP</button>
                   </div>
@@ -1817,27 +1828,44 @@ export function App() {
         {publicPage === "registration" ? (
           <section className="public-page-shell">
             <main className="public-page-main public-form-page">
-              <header className="public-section-header">
+              <header className="public-section-header fb-container">
                 <h1 className="public-glitch-title">TEAM REGISTRATION</h1>
-                <p className="public-typed-text">Register your squad in the original FBCTF layout. FlagGrid backend currently opens arena access through login-enabled sessions.</p>
               </header>
-              <div className="public-registration-box">
-                <form className="stack-form">
-                  <fieldset className="public-member-list">
+              <header className="public-section-header fb-container public-form-subheader">
+                <p className="inner-container public-typed-text">Or register to use username and password here. Once you have registered, you will be logged in.</p>
+              </header>
+              <div className="fb-registration public-registration-box">
+                <form className="fb-form">
+                  <fieldset className="form-set multiple-registration-list public-member-list">
                     {registrationDraft.members.map((member, index) => (
-                      <div key={`member-${index}`} className="public-member-row">
-                        <label><span>NAME</span><input value={member.name} onChange={(e) => updateRegistrationMember(index, "name", e.target.value)} /></label>
-                        <label><span>EMAIL</span><input type="email" value={member.email} onChange={(e) => updateRegistrationMember(index, "email", e.target.value)} /></label>
+                      <div key={`member-${index}`} className="public-member-row fb-container container--small">
+                        <div className="form-el el--text registration-name">
+                          <label>Name</label>
+                          <input name={`registration_name_${index}`} autoComplete="off" value={member.name} onChange={(e) => updateRegistrationMember(index, "name", e.target.value)} />
+                        </div>
+                        <div className="form-el el--text registration-email">
+                          <label>Email</label>
+                          <input name={`registration_email_${index}`} autoComplete="off" type="email" value={member.email} onChange={(e) => updateRegistrationMember(index, "email", e.target.value)} />
+                        </div>
                       </div>
                     ))}
                   </fieldset>
-                  <div className="public-registration-fields">
-                    <label><span>TEAM NAME</span><input value={registrationDraft.teamName} onChange={(e) => setRegistrationDraft((current) => ({ ...current, teamName: e.target.value }))} /></label>
-                    <label><span>PASSWORD</span><input type="password" value={registrationDraft.password} onChange={(e) => setRegistrationDraft((current) => ({ ...current, password: e.target.value }))} /></label>
-                    <label><span>TOKEN</span><input value={registrationDraft.token} onChange={(e) => setRegistrationDraft((current) => ({ ...current, token: e.target.value }))} /></label>
-                  </div>
-                  <p className="form-note">현재 저장소의 실제 참가 생성은 로그인 후 대회 내부에서 팀 생성으로 연결됩니다. 이 페이지는 원본 FBCTF의 공개 등록 화면 구조를 우선 이식한 상태입니다.</p>
-                  <div className="public-actions">
+                  <fieldset className="form-set fb-container container--small public-registration-fields">
+                    <div className="form-el el--text">
+                      <label>Team Name</label>
+                      <input name="team_name" autoComplete="off" value={registrationDraft.teamName} onChange={(e) => setRegistrationDraft((current) => ({ ...current, teamName: e.target.value }))} />
+                    </div>
+                    <div className="form-el el--text">
+                      <label>Password</label>
+                      <input name="password" autoComplete="off" type="password" value={registrationDraft.password} onChange={(e) => setRegistrationDraft((current) => ({ ...current, password: e.target.value }))} />
+                    </div>
+                    <div className="form-el el--text">
+                      <label>Token</label>
+                      <input name="token" autoComplete="off" value={registrationDraft.token} onChange={(e) => setRegistrationDraft((current) => ({ ...current, token: e.target.value }))} />
+                    </div>
+                  </fieldset>
+                  <p className="form-note public-form-note">Current backend onboarding still creates playable teams after login inside the arena. This page now mirrors the original FBCTF registration structure first.</p>
+                  <div className="form-el--actions fb-container container--small public-actions public-actions-centered">
                     <button type="button" className="guest-play-button" onClick={() => navigatePublicPage("login")}>SIGN UP</button>
                   </div>
                 </form>

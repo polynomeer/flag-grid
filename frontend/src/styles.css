@@ -3925,27 +3925,35 @@ button[type="submit"]:hover {
 
 .public-rules-page {
   display: grid;
-  gap: 26px;
+  gap: 18px;
 }
 
-.public-rules-grid {
-  display: grid;
-  gap: 18px;
-  width: min(980px, 100%);
+.public-form-subheader {
+  margin-top: -10px;
+}
+
+.fb-rules {
+  width: min(1120px, calc(100% - 40px));
   margin: 0 auto;
+  padding-top: 34px;
+  border-top: 1px solid rgba(126, 208, 224, 0.2);
+}
+
+.fb-rules section + section {
+  margin-top: 30px;
 }
 
 .public-rule-section {
-  display: grid;
-  grid-template-columns: 180px minmax(0, 1fr);
-  gap: 20px;
-  padding: 18px 0;
-  border-top: 1px solid rgba(126, 208, 224, 0.2);
+  display: block;
 }
 
 .rule-section-header h3,
 .rule-section-header h6 {
   margin: 0;
+}
+
+.rule-section-header {
+  margin-bottom: 12px;
 }
 
 .rule-section-header h3 {
@@ -3965,27 +3973,43 @@ button[type="submit"]:hover {
 .rule-main p {
   margin: 0;
   color: #c0d7de;
-  line-height: 1.75;
+  line-height: 1.72;
 }
 
 .public-form-page {
   display: grid;
-  gap: 28px;
+  gap: 16px;
 }
 
 .public-login-box,
 .public-registration-box {
-  width: min(920px, 100%);
+  width: min(1120px, 100%);
   margin: 0 auto;
-  padding: 26px 28px 30px;
-  border-top: 1px solid rgba(126, 208, 224, 0.24);
-  border-bottom: 1px solid rgba(126, 208, 224, 0.24);
-  background: rgba(9, 20, 29, 0.24);
+  padding: 0 0 28px;
+  border-top: 0;
+  border-bottom: 0;
+  background: transparent;
+}
+
+.public-login-box .fb-form,
+.public-registration-box .fb-form {
+  padding-top: 0;
+  padding-bottom: 24px;
+}
+
+.public-login-box .form-set,
+.public-registration-box .form-set {
+  margin: 0;
+  padding: 0 20px;
+}
+
+.public-registration-box .form-set + .form-set {
+  margin-top: 24px;
 }
 
 .public-member-list {
   display: grid;
-  gap: 16px;
+  gap: 14px;
   margin: 0;
   padding: 0;
   border: 0;
@@ -3994,7 +4018,7 @@ button[type="submit"]:hover {
 .public-member-row,
 .public-registration-fields {
   display: grid;
-  gap: 16px;
+  gap: 10px;
 }
 
 .public-member-row {
@@ -4002,19 +4026,46 @@ button[type="submit"]:hover {
 }
 
 .public-registration-fields {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 24px;
+  grid-template-columns: 1fr;
 }
 
-.public-login-box .stack-form span,
-.public-registration-box .stack-form span {
-  color: #7ed0e0;
+.public-login-box .el--text,
+.public-registration-box .el--text {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+
+.public-login-box .el--text label,
+.public-registration-box .el--text label {
+  padding-right: 0;
+  text-align: right;
+  color: #b3dce4;
 }
 
 .public-login-box input,
 .public-registration-box input {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
   background: rgba(8, 17, 27, 0.82);
   border-color: rgba(126, 208, 224, 0.22);
+}
+
+.public-actions-centered {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.public-form-note {
+  width: min(640px, calc(100% - 40px));
+  margin: 18px auto 0;
+  text-align: center;
+  color: rgba(179, 220, 228, 0.72);
+  line-height: 1.55;
 }
 
 @keyframes warMapFloat {
@@ -4080,8 +4131,15 @@ button[type="submit"]:hover {
   .public-countdown,
   .public-member-row,
   .public-registration-fields,
-  .public-rule-section {
+  .public-rule-section,
+  .public-login-box .el--text,
+  .public-registration-box .el--text {
     grid-template-columns: 1fr;
+  }
+
+  .public-login-box .el--text label,
+  .public-registration-box .el--text label {
+    text-align: left;
   }
 }
 
