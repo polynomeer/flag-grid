@@ -2946,8 +2946,8 @@ export function App() {
         </section>
 
         {hasStaffWorkspace ? (
-          <aside className="admin-rail">
-            <section id="ops-console" className="panel ops-console-head">
+          <aside className="admin-rail admin-sections-shell">
+            <section id="ops-console" className="panel ops-console-head admin-page-header">
               <p className="eyebrow">OPERATIONS</p>
               <h2>운영 콘솔</h2>
               <p className="rail-note">
@@ -2976,11 +2976,11 @@ export function App() {
             </section>
 
             {(canViewOperationsOverview || canOperateCompetition) ? (
-              <section id="admin-controls" className="ops-cluster">
-                <div className="ops-section-label">대회 제어 레일</div>
+              <section id="admin-controls" className="ops-cluster admin-sections">
+                <div className="ops-section-label admin-section-heading">대회 제어 레일</div>
                 {canViewOperationsOverview && competitionOverview ? (
-                  <section id="admin-configuration" className="panel ops-panel">
-                    <div className="panel-head"><h2>운영 개요</h2><span>{competitionStatusLabel(competitionOverview.competition.status)}</span></div>
+                  <section id="admin-configuration" className="panel ops-panel admin-box">
+                    <div className="panel-head admin-box-header"><h2>운영 개요</h2><span>{competitionStatusLabel(competitionOverview.competition.status)}</span></div>
                     <div className="ops-action-queue">
                       {opsActionQueue.map((item, index) => (
                         <article key={`ops-action-${index}`} className={`ops-action-card ${item.tone}`}>
@@ -3047,8 +3047,8 @@ export function App() {
                   </section>
                 ) : null}
                 {canOperateCompetition ? (
-                  <section className="panel ops-panel">
-                    <div className="panel-head"><h2>대회 제어</h2></div>
+                  <section className="panel ops-panel admin-box">
+                    <div className="panel-head admin-box-header"><h2>대회 제어</h2></div>
                     <div className="ops-form-sequence">
                       <article className="ops-sequence-card">
                         <span>1단계</span>
@@ -3096,10 +3096,10 @@ export function App() {
             ) : null}
 
             {canManageChallenges ? (
-              <section id="admin-teams" className="ops-cluster">
-                <div className="ops-section-label">문제 운영 베이</div>
-                <section className="panel ops-panel">
-                  <div className="panel-head"><h2>문제 생성</h2></div>
+              <section id="admin-teams" className="ops-cluster admin-sections">
+                <div className="ops-section-label admin-section-heading">문제 운영 베이</div>
+                <section className="panel ops-panel admin-box">
+                  <div className="panel-head admin-box-header"><h2>문제 생성</h2></div>
                   <div className="ops-form-sequence">
                     <article className="ops-sequence-card">
                       <span>1단계</span>
@@ -3138,8 +3138,8 @@ export function App() {
                   </form>
                 </section>
 
-                <section className="panel ops-panel">
-                  <div className="panel-head"><h2>문제 운영</h2></div>
+                <section className="panel ops-panel admin-box">
+                  <div className="panel-head admin-box-header"><h2>문제 운영</h2></div>
                   <div className="ops-form-sequence">
                     <article className="ops-sequence-card">
                       <span>편집</span>
@@ -3236,11 +3236,11 @@ export function App() {
             ) : null}
 
             {(canOperateCompetition || canAdjustScores || canReadAuditLogs || canUseImportExport) ? (
-              <section className="ops-cluster">
-                <div className="ops-section-label">운영 제어실</div>
+              <section className="ops-cluster admin-sections">
+                <div className="ops-section-label admin-section-heading">운영 제어실</div>
                 {canOperateCompetition ? (
-                  <section id="admin-announcements" className="panel ops-panel">
-                    <div className="panel-head"><h2>공지 작성</h2></div>
+                  <section id="admin-announcements" className="panel ops-panel admin-box">
+                    <div className="panel-head admin-box-header"><h2>공지 작성</h2></div>
                     <div className="ops-form-sequence">
                       <article className="ops-sequence-card">
                         <span>작성</span>
@@ -3272,8 +3272,8 @@ export function App() {
                 ) : null}
 
                 {canAdjustScores ? (
-                  <section className="panel ops-panel">
-                    <div className="panel-head"><h2>점수 조정</h2></div>
+                  <section className="panel ops-panel admin-box">
+                    <div className="panel-head admin-box-header"><h2>점수 조정</h2></div>
                     <div className="ops-form-sequence">
                       <article className="ops-sequence-card">
                         <span>대상</span>
@@ -3309,8 +3309,8 @@ export function App() {
                 ) : null}
 
                 {canReadAuditLogs ? (
-                  <section id="admin-logs" ref={auditPanelRef} className="panel ops-panel">
-                    <div className="panel-head"><h2>감사 로그</h2></div>
+                  <section id="admin-logs" ref={auditPanelRef} className="panel ops-panel admin-box">
+                    <div className="panel-head admin-box-header"><h2>감사 로그</h2></div>
                     <div className="audit-summary-strip">
                       {auditSummaryCards.map((item) => (
                         <article key={item.label} className="audit-summary-card">
@@ -3360,8 +3360,8 @@ export function App() {
                 ) : null}
 
                 {canUseImportExport ? (
-                  <section ref={importPanelRef} className="panel ops-panel">
-                    <div className="panel-head"><h2>가져오기·내보내기</h2></div>
+                  <section ref={importPanelRef} className="panel ops-panel admin-box">
+                    <div className="panel-head admin-box-header"><h2>가져오기·내보내기</h2></div>
                     <div className="ops-form-sequence">
                       <article className="ops-sequence-card">
                         <span>내보내기</span>

@@ -27,3 +27,4 @@
 - `ADR-020`: 로그인 후 화면은 `game`과 `viewmode`를 분리
 - `ADR-021`: 운영 콘솔은 별도 `admin` 페이지 셸로 분리
 - `ADR-022`: `admin` 페이지는 FBCTF 원본 내비게이션 축으로 재매핑
+- `ADR-023`: `admin` 내부 패널은 `admin-box` 계층으로 정렬

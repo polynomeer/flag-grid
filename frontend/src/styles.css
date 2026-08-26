@@ -3138,6 +3138,84 @@ button[type="submit"]:hover {
   display: block;
 }
 
+.admin-sections-shell {
+  display: grid;
+  gap: 28px;
+}
+
+.admin-page-shell .admin-page-header {
+  padding: 24px 26px;
+  border: 1px solid rgba(126, 208, 224, 0.24);
+  border-bottom-width: 2px;
+  border-bottom-color: rgba(126, 208, 224, 0.54);
+  background: linear-gradient(180deg, rgba(10, 24, 38, 0.96), rgba(8, 18, 30, 0.92));
+}
+
+.admin-page-shell .admin-page-header h2 {
+  color: #ead44d;
+}
+
+.admin-page-shell .admin-sections {
+  display: grid;
+  gap: 18px;
+}
+
+.admin-page-shell .admin-section-heading {
+  padding: 0 4px 10px;
+  border-bottom: 2px solid rgba(126, 208, 224, 0.42);
+  color: #ead44d;
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.admin-page-shell .admin-box {
+  margin-top: 0;
+  border-radius: 12px;
+  border: 1px solid rgba(126, 208, 224, 0.18);
+  background: linear-gradient(180deg, rgba(18, 41, 60, 0.88), rgba(10, 24, 37, 0.94));
+  box-shadow: inset 0 1px 0 rgba(216, 251, 255, 0.03);
+}
+
+.admin-page-shell .admin-box-header {
+  padding: 18px 20px;
+  border-bottom: 1px solid rgba(126, 208, 224, 0.24);
+}
+
+.admin-page-shell .admin-box-header h2 {
+  color: var(--accent-strong);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.admin-page-shell .ops-panel > :not(.admin-box-header) {
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+.admin-page-shell .ops-panel > .stack-form:last-child,
+.admin-page-shell .ops-panel > .audit-list:last-child,
+.admin-page-shell .ops-panel > .leaderboard:last-child {
+  padding-bottom: 20px;
+}
+
+.admin-page-shell .ops-form-sequence,
+.admin-page-shell .ops-check-strip,
+.admin-page-shell .audit-summary-strip,
+.admin-page-shell .audit-import-bridge,
+.admin-page-shell .ops-audit-bridge,
+.admin-page-shell .ops-priority-strip,
+.admin-page-shell .ops-focus-grid,
+.admin-page-shell .ops-activity-strip,
+.admin-page-shell .subgrid.compact-stats,
+.admin-page-shell .ops-action-queue {
+  margin-top: 18px;
+}
+
+.admin-page-shell .stack-form.compact {
+  margin-top: 18px;
+}
+
 .admin-nav-shell {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr) 180px;

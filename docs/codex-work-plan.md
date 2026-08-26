@@ -239,6 +239,7 @@
 3. 필요 시 KOTH, LiveSync, 고급 운영 자동화를 후속 단계로 분리합니다.
 
 ## 최근 진행 메모
+- 2026-08-26: 관리자 소개 영역과 각 운영 패널에 `admin-page-header`, `admin-box`, `admin-box-header`, `admin-sections` 계층을 적용해 원본 FBCTF admin 카드 구조에 더 가깝게 정렬했습니다.
 - 2026-08-26: `admin` 페이지 상단에 FBCTF `admin-nav` 계열 내비게이션을 추가하고 `Configuration`/`Controls`/`Announcements`/`Teams`/`Game Logs` 축으로 현재 운영 패널을 연결했습니다.
 - 2026-08-26: 로그인 후 `p=admin` 상태를 도입해 참가자 보드를 숨기고 운영 레일만 전면 노출하는 `admin` 페이지 셸 1차 분리를 적용했습니다.
 - 2026-08-26: 로그인 후 화면에 `p=viewmode` 분기를 추가하고, 원본 FBCTF처럼 월드맵 + `Leaderboard`/`Activity`/`Game Clock` 중심의 관전자 페이지를 분리했습니다.
