@@ -199,6 +199,10 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+function normalizeSearchText(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9가-힣]+/g, " ").trim();
+}
+
 const emptyChallengeForm = {
   slug: "",
   title: "",
@@ -509,6 +513,24 @@ export function App() {
     .sort((left, right) => right[1] - left[1])
     .slice(0, 4);
   const recentAnnouncements = announcements.slice(0, 3);
+  const challengeByFeedText = (text: string) => {
+    const normalizedText = normalizeSearchText(text);
+    if (!normalizedText) return null;
+    return challenges.find((challenge) => {
+      const normalizedTitle = normalizeSearchText(challenge.title);
+      const normalizedSlug = normalizeSearchText(challenge.slug);
+      return normalizedTitle.length > 0 && normalizedText.includes(normalizedTitle)
+        || normalizedSlug.length > 0 && normalizedText.includes(normalizedSlug);
+    }) ?? null;
+  };
+  const liveEventCards = liveEvents.map((event) => ({
+    ...event,
+    relatedChallenge: challengeByFeedText(event.label),
+  }));
+  const briefingCards = recentAnnouncements.map((announcement) => ({
+    ...announcement,
+    relatedChallenge: challengeByFeedText(`${announcement.title} ${announcement.bodyMarkdown}`),
+  }));
   const arenaTimeline = [
     { label: "Ready", value: formatDateTime(competition?.startsAt ?? null), tone: statusTone(competition?.status ?? "") },
     { label: "Freeze", value: formatDateTime(competition?.freezesAt ?? null), tone: competition?.status === "FROZEN" ? "is-warning" : "" },
@@ -1506,7 +1528,7 @@ export function App() {
       case "score.adjusted":
         return `점수 조정: ${stringValue(payload?.teamName) ?? "팀"} ${numberValue(payload?.points) ?? 0}점`;
       case "submission.correct":
-        return `정답 반영: ${stringValue(payload?.teamName) ?? "팀"} +${numberValue(payload?.awardedScore) ?? 0}점`;
+        return `정답 반영: ${stringValue(payload?.teamName) ?? "팀"} · ${stringValue(payload?.challengeTitle) ?? "문제"} +${numberValue(payload?.awardedScore) ?? 0}점`;
       default:
         return "대회 이벤트 수신";
     }
@@ -2176,11 +2198,25 @@ export function App() {
                       <span>{liveEvents.length}개</span>
                     </div>
                     <div className="feed-ticker">
-                      {liveEvents.length === 0 ? <p className="empty">실시간 이벤트 대기 중</p> : null}
-                      {liveEvents.map((event, index) => (
+                      {liveEventCards.length === 0 ? <p className="empty">실시간 이벤트 대기 중</p> : null}
+                      {liveEventCards.map((event, index) => (
                         <article key={`live-event-${event.receivedAt}-${index}`} className={`feed-ticker-item feed-ticker-item-${event.tone}`}>
                           <strong>{event.label}</strong>
                           <small>{new Date(event.receivedAt).toLocaleTimeString()}</small>
+                          <div className="feed-ticker-actions">
+                            <button
+                              type="button"
+                              className="ghost-button"
+                              onClick={() => setSelectedChallengeId((event.relatedChallenge ?? selectedChallenge ?? nextChallengeCandidate)?.id ?? null)}
+                              disabled={event.relatedChallenge == null && selectedChallenge == null && nextChallengeCandidate == null}
+                            >
+                              {event.relatedChallenge
+                                ? `${event.relatedChallenge.title} 열기`
+                                : nextChallengeCandidate
+                                  ? `${nextChallengeCandidate.title} 추천`
+                                  : "문제 대기"}
+                            </button>
+                          </div>
                         </article>
                       ))}
                     </div>
@@ -2191,11 +2227,25 @@ export function App() {
                       <span>{recentAnnouncements.length}개</span>
                     </div>
                     <div className="feed-ticker feed-ticker-briefing">
-                      {recentAnnouncements.length === 0 ? <p className="empty">브리핑 대기 중</p> : null}
-                      {recentAnnouncements.map((announcement) => (
+                      {briefingCards.length === 0 ? <p className="empty">브리핑 대기 중</p> : null}
+                      {briefingCards.map((announcement) => (
                         <article key={`ticker-${announcement.id}`} className="feed-ticker-item feed-ticker-item-announcement">
                           <strong>{announcement.title}</strong>
                           <small>{new Date(announcement.createdAt).toLocaleString()}</small>
+                          <div className="feed-ticker-actions">
+                            <button
+                              type="button"
+                              className="ghost-button"
+                              onClick={() => setSelectedChallengeId((announcement.relatedChallenge ?? priorityChallenge?.challenge ?? nextChallengeCandidate)?.id ?? null)}
+                              disabled={announcement.relatedChallenge == null && priorityChallenge == null && nextChallengeCandidate == null}
+                            >
+                              {announcement.relatedChallenge
+                                ? `${announcement.relatedChallenge.title} 열기`
+                                : priorityChallenge
+                                  ? `${priorityChallenge.challenge.title} 우선 검토`
+                                  : "문제 대기"}
+                            </button>
+                          </div>
                         </article>
                       ))}
                     </div>

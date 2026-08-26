@@ -2097,6 +2097,17 @@ textarea:disabled {
   margin-bottom: 6px;
 }
 
+.feed-ticker-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 10px;
+}
+
+.feed-ticker-actions .ghost-button {
+  padding: 7px 10px;
+  font-size: 0.78rem;
+}
+
 .audit-card span {
   display: block;
   margin-top: 8px;
