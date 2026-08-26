@@ -2071,6 +2071,32 @@ export function App() {
                     </article>
                   ))}
                 </div>
+                <div className="leader-impact-actions">
+                  <button
+                    type="button"
+                    className="ghost-button"
+                    disabled={!teamAheadEntry}
+                    onClick={() => teamAheadEntry && setSelectedTeamId(teamAheadEntry.teamId)}
+                  >
+                    {teamAheadEntry ? `${teamAheadEntry.teamName} 추격 보기` : "추격 팀 대기"}
+                  </button>
+                  <button
+                    type="button"
+                    className="ghost-button"
+                    disabled={!selectedChallenge}
+                    onClick={() => selectedChallenge && setSelectedChallengeId(selectedChallenge.id)}
+                  >
+                    {selectedChallenge ? `${selectedChallenge.title} 유지` : "문제 선택 대기"}
+                  </button>
+                  <button
+                    type="button"
+                    className="ghost-button"
+                    disabled={!nextChallengeCandidate}
+                    onClick={() => nextChallengeCandidate && setSelectedChallengeId(nextChallengeCandidate.id)}
+                  >
+                    {nextChallengeCandidate ? `${nextChallengeCandidate.title} 전환` : "다음 후보 없음"}
+                  </button>
+                </div>
                 <div className="leaderboard-snapshot">
                   {leaderboardWindow.length > 0 ? (
                     leaderboardWindow.map((entry) => {

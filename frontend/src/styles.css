@@ -1610,6 +1610,17 @@ textarea:disabled {
   line-height: 1.45;
 }
 
+.leader-impact-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.leader-impact-actions .ghost-button {
+  min-height: 42px;
+}
+
 .leader-impact-up {
   border-color: rgba(89, 240, 194, 0.24);
   background: rgba(89, 240, 194, 0.08);
@@ -2157,6 +2168,7 @@ textarea:disabled {
   .chase-grid,
   .podium-strip,
   .leader-impact-strip,
+  .leader-impact-actions,
   .feed-lanes,
   .audit-summary-strip,
   .ops-action-queue,
