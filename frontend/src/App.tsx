@@ -2017,8 +2017,8 @@ export function App() {
           <h1>{isAdminPage ? "FlagGrid Admin" : "FlagGrid"}</h1>
           <p className="lede">
             {isAdminPage
-              ? "FBCTF 원본 admin 페이지처럼 운영 제어 레일을 별도 페이지 상태로 분리하고 있습니다."
-              : "FBCTF 원본 보드 감각을 기준으로 경기장, 문제, 리더보드, 운영 레일을 같은 전장 화면으로 포팅 중입니다."}
+              ? "Admin controls are separated into their own page state to match the original FBCTF flow."
+              : "Gameboard, challenges, leaderboard, and operations are being ported toward the original FBCTF layout and rhythm."}
           </p>
           <div className="brand-status">
             <span>{competition?.title ?? "Arena Pending"}</span>
@@ -2960,23 +2960,23 @@ export function App() {
           <aside className="admin-rail admin-sections-shell">
             <section id="ops-console" className="panel ops-console-head admin-page-header">
               <p className="eyebrow">OPERATIONS</p>
-              <h2>운영 콘솔</h2>
+              <h2>Game Admin Console</h2>
               <span className="admin-section-status">status <strong>OK</strong></span>
               <p className="rail-note">
-                참가자 전장과 분리된 운영 전용 레일입니다. 현재 로그인한 역할이 허용한 제어 패널만 노출됩니다.
+                Dedicated operator rail separated from the player gameboard. Only controls allowed by the current role are shown.
               </p>
               {opsNotice ? <p className={`notice ${opsNotice.tone === "error" ? "error" : "success"}`}>{opsNotice.message}</p> : null}
               <div className="ops-summary-strip">
                 <article>
-                  <span>현재 역할</span>
+                  <span>Role</span>
                   <strong>{roleLabel(user?.role) ?? "게스트"}</strong>
                 </article>
                 <article>
-                  <span>현재 대회</span>
+                  <span>Competition</span>
                   <strong>{competition?.slug ?? "미선택"}</strong>
                 </article>
                 <article>
-                  <span>즉시 액션</span>
+                  <span>Actions</span>
                   <strong>{opsCapabilities.length}</strong>
                 </article>
               </div>
@@ -2989,7 +2989,7 @@ export function App() {
 
             {(canViewOperationsOverview || canOperateCompetition) ? (
               <section id="admin-controls" className="ops-cluster admin-sections">
-                <div className="ops-section-label admin-section-heading">대회 제어 레일</div>
+                <div className="ops-section-label admin-section-heading">Controls Rail</div>
                 {canViewOperationsOverview && competitionOverview ? (
                   <section id="admin-configuration" className="panel ops-panel admin-box">
                     <div className="panel-head admin-box-header"><h2>Configuration Overview</h2><span>{competitionStatusLabel(competitionOverview.competition.status)}</span></div>
@@ -3004,57 +3004,57 @@ export function App() {
                     </div>
                     <div className="ops-priority-strip">
                       <article>
-                        <span>현재 상태</span>
+                        <span>Status</span>
                         <strong>{competitionStatusLabel(competitionOverview.competition.status)}</strong>
                         <small>{competitionOverview.competition.title}</small>
                       </article>
                       <article>
-                        <span>활성 팀</span>
+                        <span>Active Teams</span>
                         <strong>{competitionOverview.teams.active}</strong>
-                        <small>전체 {competitionOverview.teams.total}팀</small>
+                        <small>{competitionOverview.teams.total} total teams</small>
                       </article>
                       <article>
-                        <span>진행 문제</span>
+                        <span>Open Challenges</span>
                         <strong>{competitionOverview.challenges.open}</strong>
-                        <small>전체 {competitionOverview.challenges.total}문제</small>
+                        <small>{competitionOverview.challenges.total} total challenges</small>
                       </article>
                       <article>
-                        <span>최근 공지</span>
+                        <span>Latest Announcement</span>
                         <strong>{formatDateTime(competitionOverview.activity.lastAnnouncementAt)}</strong>
-                        <small>운영 브리핑 기준</small>
+                        <small>operations briefing feed</small>
                       </article>
                     </div>
                     <div className="ops-focus-grid">
                       <article>
-                        <span>최상위 팀</span>
-                        <strong>{competitionOverview.teams.topTeam ? competitionOverview.teams.topTeam.name : "없음"}</strong>
-                        <small>{competitionOverview.teams.topTeam ? `${competitionOverview.teams.topTeam.totalScore}점` : "리더 데이터 대기"}</small>
+                        <span>Top Team</span>
+                        <strong>{competitionOverview.teams.topTeam ? competitionOverview.teams.topTeam.name : "none"}</strong>
+                        <small>{competitionOverview.teams.topTeam ? `${competitionOverview.teams.topTeam.totalScore} pts` : "leader data pending"}</small>
                       </article>
                       <article>
-                        <span>최근 제출</span>
+                        <span>Latest Submission</span>
                         <strong>{formatDateTime(competitionOverview.activity.lastSubmissionAt)}</strong>
-                        <small>실시간 반영 기준</small>
+                        <small>live event stream</small>
                       </article>
                     </div>
                     <div className="ops-activity-strip">
                       <article>
-                        <span>최근 제출</span>
+                        <span>Latest Submission</span>
                         <strong>{formatDateTime(competitionOverview.activity.lastSubmissionAt)}</strong>
                       </article>
                       <article>
-                        <span>최근 공지</span>
+                        <span>Latest Announcement</span>
                         <strong>{formatDateTime(competitionOverview.activity.lastAnnouncementAt)}</strong>
                       </article>
                       <article>
-                        <span>최근 점수 이벤트</span>
+                        <span>Latest Score Event</span>
                         <strong>{formatDateTime(competitionOverview.activity.lastScoreEventAt)}</strong>
                       </article>
                     </div>
                     <div className="subgrid compact-stats">
-                      <article><span>팀</span><strong>{competitionOverview.teams.total}</strong><small>활성 {competitionOverview.teams.active} / 비활성 {competitionOverview.teams.disabled}</small></article>
-                      <article><span>문제</span><strong>{competitionOverview.challenges.total}</strong><small>초안 {competitionOverview.challenges.draft} · 공개 {competitionOverview.challenges.open} · 종료 {competitionOverview.challenges.closed}</small></article>
-                      <article><span>첨부</span><strong>{competitionOverview.attachments.total}</strong><small>업로드 {competitionOverview.attachments.uploaded} · 대기 {competitionOverview.attachments.pending}</small></article>
-                      <article><span>제출</span><strong>{competitionOverview.activity.submissions}</strong><small>정답 {competitionOverview.activity.correctSubmissions} · 오답 {competitionOverview.activity.incorrectSubmissions}</small></article>
+                      <article><span>Teams</span><strong>{competitionOverview.teams.total}</strong><small>active {competitionOverview.teams.active} / disabled {competitionOverview.teams.disabled}</small></article>
+                      <article><span>Challenges</span><strong>{competitionOverview.challenges.total}</strong><small>draft {competitionOverview.challenges.draft} · open {competitionOverview.challenges.open} · closed {competitionOverview.challenges.closed}</small></article>
+                      <article><span>Attachments</span><strong>{competitionOverview.attachments.total}</strong><small>uploaded {competitionOverview.attachments.uploaded} · pending {competitionOverview.attachments.pending}</small></article>
+                      <article><span>Submissions</span><strong>{competitionOverview.activity.submissions}</strong><small>correct {competitionOverview.activity.correctSubmissions} · incorrect {competitionOverview.activity.incorrectSubmissions}</small></article>
                     </div>
                   </section>
                 ) : null}
@@ -3063,35 +3063,35 @@ export function App() {
                     <div className="panel-head admin-box-header"><h2>Game Controls</h2></div>
                     <div className="ops-form-sequence">
                       <article className="ops-sequence-card">
-                        <span>1단계</span>
-                        <strong>목표 상태 선택</strong>
-                        <small>준비 완료에서 진행, 동결, 종료까지 운영 타이밍에 맞춰 전이합니다.</small>
+                        <span>Step 1</span>
+                        <strong>Select Target State</strong>
+                        <small>Transition from ready to running, freeze, and finish on the right operator timing.</small>
                       </article>
                       <article className="ops-sequence-card">
-                        <span>2단계</span>
-                        <strong>즉시 반영</strong>
-                        <small>상태 전이 후 참가자 전장과 운영 개요가 같은 기준으로 다시 동기화됩니다.</small>
+                        <span>Step 2</span>
+                        <strong>Apply Immediately</strong>
+                        <small>After transition, the player gameboard and admin overview are re-synced to the same state.</small>
                       </article>
                     </div>
                     {canReadAuditLogs ? (
                       <div className="ops-audit-bridge">
                         <article className="ops-audit-bridge-card">
-                          <span>최근 상태 전이</span>
-                          <strong>{latestCompetitionAudit ? latestCompetitionAudit.action : "기록 대기"}</strong>
+                          <span>Latest Transition</span>
+                          <strong>{latestCompetitionAudit ? latestCompetitionAudit.action : "pending"}</strong>
                           <small>
                             {latestCompetitionAudit
                               ? `${latestCompetitionAudit.actorUsername} · ${new Date(latestCompetitionAudit.occurredAt).toLocaleString()}`
-                              : "대회 생성 또는 상태 전이 후 감사 로그에서 기록을 확인합니다."}
+                              : "Review the audit log after competition creation or state transitions."}
                           </small>
                         </article>
                         <button type="button" className="ghost-button" onClick={() => focusOpsPanel(auditPanelRef)}>
-                          감사 로그로 이동
+                          Open Game Logs
                         </button>
                       </div>
                     ) : null}
                     <form className="stack-form compact" onSubmit={handleCompetitionTransition}>
                       <label>
-                        <span>다음 상태</span>
+                        <span>Target State</span>
                         <select value={competitionTargetStatus} onChange={(e) => setCompetitionTargetStatus(e.target.value)}>
                           <option value="READY">준비 완료</option>
                           <option value="RUNNING">진행 중</option>
@@ -3099,8 +3099,8 @@ export function App() {
                           <option value="FINISHED">종료됨</option>
                         </select>
                       </label>
-                      <p className="form-note">운영 순서 예시: 준비 완료 → 진행 중 → 동결 중 → 종료됨</p>
-                      <button type="submit" disabled={!selectedCompetitionId || busyAction === "competition-transition"}>대회 상태 변경</button>
+                      <p className="form-note">Operator sequence example: READY to RUNNING to FROZEN to FINISHED.</p>
+                      <button type="submit" disabled={!selectedCompetitionId || busyAction === "competition-transition"}>Apply Competition State</button>
                     </form>
                   </section>
                 ) : null}
