@@ -535,6 +535,19 @@ export function App() {
   }));
   const listViewChallenges = rankedChallenges.slice(0, 10);
   const expandedLeaderboard = leaderboard.slice(0, 12);
+  const warMapSlots = [
+    { left: "17%", top: "28%" },
+    { left: "34%", top: "22%" },
+    { left: "52%", top: "34%" },
+    { left: "69%", top: "26%" },
+    { left: "44%", top: "56%" },
+    { left: "74%", top: "60%" },
+  ];
+  const warMapChallenges = rankedChallenges.slice(0, warMapSlots.length).map((item, index) => ({
+    ...item,
+    slot: warMapSlots[index],
+    isSelected: item.challenge.id === selectedChallenge?.id,
+  }));
   const arenaRules = [
     "팀은 공개 문제에만 점수를 획득할 수 있습니다.",
     "힌트 해제 비용과 점수 조정은 모두 감사 추적 대상으로 기록됩니다.",
@@ -1899,6 +1912,41 @@ export function App() {
               <div className="panel-head"><h2>{selectedChallenge?.title ?? "문제를 선택하세요"}</h2>{selectedChallenge ? <span>{selectedChallenge.score}점</span> : null}</div>
               {selectedChallenge ? (
                 <>
+                  <div className="war-map-board">
+                    <div className="war-map-stage">
+                      <div className="war-map-glow" />
+                      {warMapChallenges.map((item) => (
+                        <button
+                          key={`war-map-${item.challenge.id}`}
+                          type="button"
+                          className={`war-map-marker ${item.isSelected ? "active" : ""}`}
+                          style={{ left: item.slot.left, top: item.slot.top }}
+                          onClick={() => setSelectedChallengeId(item.challenge.id)}
+                        >
+                          <span>{item.focusLabel}</span>
+                          <strong>{item.challenge.title}</strong>
+                          <small>{item.challenge.score}점</small>
+                        </button>
+                      ))}
+                    </div>
+                    <div className="war-map-legend">
+                      <article>
+                        <span>선택 목표</span>
+                        <strong>{selectedChallenge.title}</strong>
+                        <small>{selectedChallenge.category} · {selectedChallenge.score}점</small>
+                      </article>
+                      <article>
+                        <span>우선 공략</span>
+                        <strong>{priorityChallenge?.challenge.title ?? "대기"}</strong>
+                        <small>{priorityChallenge ? `${priorityChallenge.focusLabel} · ${priorityChallenge.challenge.score}점` : "우선순위 계산 대기"}</small>
+                      </article>
+                      <article>
+                        <span>추격 벡터</span>
+                        <strong>{projectedSwingLabel}</strong>
+                        <small>{projectedRank != null ? `해결 시 예상 #${projectedRank}` : "팀과 문제를 선택하면 계산됩니다."}</small>
+                      </article>
+                    </div>
+                  </div>
                   <div className="hero-statusbar detail-statusbar">
                     <article><span>카테고리</span><strong>{selectedChallenge.category}</strong></article>
                     <article><span>상태</span><strong>{challengeStatusLabel(selectedChallenge.status)}</strong></article>

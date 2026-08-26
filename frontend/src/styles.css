@@ -1088,6 +1088,97 @@ textarea:disabled {
   min-height: 640px;
 }
 
+.war-map-board {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.war-map-stage {
+  position: relative;
+  min-height: 300px;
+  border: 1px solid rgba(126, 208, 224, 0.22);
+  background:
+    linear-gradient(rgba(5, 16, 28, 0.52), rgba(5, 16, 28, 0.72)),
+    url("/fbctf/img/bg--world.svg") center center / cover no-repeat,
+    rgba(8, 17, 27, 0.98);
+  overflow: hidden;
+}
+
+.war-map-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 24% 28%, rgba(126, 208, 224, 0.15), transparent 16%),
+    radial-gradient(circle at 52% 34%, rgba(234, 212, 77, 0.14), transparent 18%),
+    radial-gradient(circle at 74% 60%, rgba(126, 208, 224, 0.16), transparent 18%);
+  pointer-events: none;
+}
+
+.war-map-marker {
+  position: absolute;
+  width: 148px;
+  padding: 10px 12px;
+  border: 1px solid rgba(126, 208, 224, 0.24);
+  background: rgba(7, 18, 31, 0.88);
+  text-align: left;
+  transform: translate(-50%, -50%);
+}
+
+.war-map-marker::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: -8px;
+  width: 10px;
+  height: 10px;
+  background: #ed2224;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.war-map-marker.active {
+  border-color: rgba(234, 212, 77, 0.74);
+  box-shadow: 0 0 0 1px rgba(234, 212, 77, 0.16);
+}
+
+.war-map-marker.active::before {
+  background: #ead44d;
+}
+
+.war-map-marker span,
+.war-map-legend span {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+}
+
+.war-map-marker strong,
+.war-map-legend strong {
+  display: block;
+  margin-top: 6px;
+}
+
+.war-map-marker small,
+.war-map-legend small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted-strong);
+  line-height: 1.4;
+}
+
+.war-map-legend {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.war-map-legend article {
+  padding: 14px;
+  border: 1px solid rgba(126, 208, 224, 0.16);
+  background: rgba(11, 26, 40, 0.72);
+}
+
 .challenge-command-bar {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-bottom: 16px;
@@ -2912,6 +3003,10 @@ button[type="submit"]:hover {
   .overlay-score-summary,
   .overlay-account-grid,
   .overlay-action-row {
+    grid-template-columns: 1fr;
+  }
+
+  .war-map-legend {
     grid-template-columns: 1fr;
   }
 }
