@@ -175,7 +175,7 @@ type CompetitionEventType =
 type EventPulseTone = "idle" | "announcement" | "score" | "system";
 type OpsNoticeTone = "success" | "error";
 type LiveEventEntry = { label: string; tone: EventPulseTone; receivedAt: number };
-type OverlayView = "scoreboard" | "account" | "rules" | null;
+type OverlayView = "scoreboard" | "account" | "rules" | "login" | null;
 type ArenaModuleKey = "registry" | "detail" | "intel" | "leaderboard" | "feed";
 
 const teamStorageKey = (competitionId: number) => `flaggrid.team.${competitionId}`;
@@ -1638,6 +1638,86 @@ export function App() {
 
   function toggleArenaModule(moduleKey: ArenaModuleKey) {
     setArenaModules((current) => ({ ...current, [moduleKey]: !current[moduleKey] }));
+  }
+
+  if (user == null) {
+    return (
+      <main className="guest-landing-shell">
+        <section className="guest-landing-nav" aria-label="guest navigation">
+          <button type="button" className="guest-nav-link" onClick={() => setOverlayView("login")}>PLAY CTF</button>
+          <button type="button" className="guest-nav-link" onClick={() => setOverlayView("rules")}>RULES</button>
+          <div className="guest-brand-lockup">
+            <span />
+            <strong>POWERED BY FACEBOOK</strong>
+            <span />
+          </div>
+          <button type="button" className="guest-nav-link" onClick={() => setOverlayView("login")}>REGISTRATION</button>
+          <button type="button" className="guest-nav-link" onClick={() => setOverlayView("login")}>LOGIN</button>
+        </section>
+
+        <section className="guest-landing-hero">
+          <div className="guest-world-map" aria-hidden="true" />
+          <div className="guest-hero-copy">
+            <h1>CONQUER THE WORLD</h1>
+            <button type="button" className="guest-play-button" onClick={() => setOverlayView("login")}>PLAY</button>
+          </div>
+        </section>
+
+        {overlayView ? (
+          <div className="fb-overlay-backdrop" role="presentation" onClick={() => setOverlayView(null)}>
+            <section
+              className={`fb-overlay-panel fb-overlay-${overlayView}`}
+              role="dialog"
+              aria-modal="true"
+              aria-label={overlayView}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="fb-overlay-head">
+                <div>
+                  <span className="eyebrow">FBCTF OVERLAY</span>
+                  <h2>{overlayView === "login" ? "Login" : "Rules"}</h2>
+                </div>
+                <button type="button" className="ghost-button" onClick={() => setOverlayView(null)}>Close</button>
+              </div>
+
+              {overlayView === "login" ? (
+                <div className="fb-overlay-body">
+                  <div className="overlay-rules-callout">
+                    <strong>FlagGrid Arena Access</strong>
+                    <span>`player / player123!`, `author / author123!`, `operator / operator123!`, `admin / admin123!` 계정을 사용할 수 있습니다.</span>
+                  </div>
+                  <form className="stack-form guest-login-form" onSubmit={handleLogin} data-testid="login-form">
+                    <label><span>아이디</span><input data-testid="login-username" value={loginUsername} onChange={(e) => setLoginUsername(e.target.value)} /></label>
+                    <label><span>비밀번호</span><input data-testid="login-password" type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} /></label>
+                    <button data-testid="login-submit" type="submit" disabled={busyAction === "login"}>{busyAction === "login" ? "로그인 중..." : "세션 시작"}</button>
+                    {authError ? <p className="notice error">{authError}</p> : null}
+                  </form>
+                </div>
+              ) : null}
+
+              {overlayView === "rules" ? (
+                <div className="fb-overlay-body">
+                  <div className="overlay-rules-callout">
+                    <strong>{competition?.title ?? "FlagGrid Rules"}</strong>
+                    <span>첨부하신 FBCTF 첫 화면 기준의 진입 랜딩과 함께 현재 전장 규칙 요약을 제공합니다.</span>
+                  </div>
+                  <div className="overlay-rules-list">
+                    {arenaRules.map((rule) => (
+                      <article key={rule} className="overlay-rule-card">
+                        <span>Rule</span>
+                        <strong>{rule}</strong>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </section>
+          </div>
+        ) : null}
+
+        {loading ? <div className="loading-curtain">세션과 대회 정보를 불러오는 중...</div> : null}
+      </main>
+    );
   }
 
   return (
