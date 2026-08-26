@@ -325,6 +325,17 @@ export function App() {
     : rankedChallenges.findIndex(({ challenge }) => challenge.id === selectedChallenge.id);
   const selectedChallengeRank = selectedChallengeRankIndex >= 0 ? selectedChallengeRankIndex + 1 : null;
   const nextChallengeCandidate = selectedChallengeRankIndex >= 0 ? rankedChallenges[selectedChallengeRankIndex + 1]?.challenge ?? null : null;
+  const projectedTeamScore = selectedTeam && selectedChallenge ? selectedTeam.totalScore + selectedChallenge.score : null;
+  const projectedRank = projectedTeamScore == null
+    ? null
+    : leaderboard.reduce((rank, entry) => (entry.teamId !== selectedTeamId && entry.totalScore > projectedTeamScore ? rank + 1 : rank), 1);
+  const projectedSwingLabel = selectedLeaderboardEntry && projectedRank
+    ? projectedRank < selectedLeaderboardEntry.rank
+      ? `${selectedLeaderboardEntry.rank - projectedRank}계단 상승`
+      : projectedRank === selectedLeaderboardEntry.rank
+        ? "순위 유지"
+        : `${projectedRank - selectedLeaderboardEntry.rank}계단 하락 가능`
+    : "판세 계산 대기";
   const podiumEntries = leaderboard.slice(0, 3);
   const unlockedHintCount = selectedChallenge?.hints.filter((hint) => hint.unlocked).length ?? 0;
   const lockedHintCount = selectedChallenge ? selectedChallenge.hints.length - unlockedHintCount : 0;
@@ -1806,6 +1817,15 @@ export function App() {
                         {nextChallengeCandidate
                           ? `${nextChallengeCandidate.score}점 · 힌트 ${nextChallengeCandidate.hints.length}개 · 첨부 ${nextChallengeCandidate.attachments.length}개`
                           : "현재 필터 기준 더 이어질 후보가 없습니다."}
+                      </small>
+                    </article>
+                    <article className="selection-context-card selection-context-impact">
+                      <span>점수 영향</span>
+                      <strong>{projectedRank != null ? `예상 #${projectedRank}` : "계산 대기"}</strong>
+                      <small>
+                        {projectedTeamScore != null
+                          ? `${selectedChallenge.score}점 반영 시 ${projectedTeamScore}점 · ${projectedSwingLabel}`
+                          : "팀과 문제를 선택하면 예상 순위를 계산합니다."}
                       </small>
                     </article>
                   </div>
