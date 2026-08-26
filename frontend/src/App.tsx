@@ -2055,6 +2055,15 @@ export function App() {
           </div>
         </section>
       ) : null}
+      {isAdminPage ? (
+        <section className="admin-subnav-shell" aria-label="admin subsections">
+          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-levels-quiz")}>Levels: Quiz</button>
+          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-levels-flags")}>Levels: Flags</button>
+          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-levels-categories")}>Levels: Categories</button>
+          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-teams-manage")}>Teams</button>
+          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-import-export")}>Utilities</button>
+        </section>
+      ) : null}
 
       <section className={`workspace ${isAdminPage ? "workspace-admin-page" : hasStaffWorkspace ? "workspace-admin" : ""}`}>
         <aside className="rail">
@@ -2950,6 +2959,7 @@ export function App() {
             <section id="ops-console" className="panel ops-console-head admin-page-header">
               <p className="eyebrow">OPERATIONS</p>
               <h2>운영 콘솔</h2>
+              <span className="admin-section-status">status <strong>OK</strong></span>
               <p className="rail-note">
                 참가자 전장과 분리된 운영 전용 레일입니다. 현재 로그인한 역할이 허용한 제어 패널만 노출됩니다.
               </p>
@@ -2980,7 +2990,7 @@ export function App() {
                 <div className="ops-section-label admin-section-heading">대회 제어 레일</div>
                 {canViewOperationsOverview && competitionOverview ? (
                   <section id="admin-configuration" className="panel ops-panel admin-box">
-                    <div className="panel-head admin-box-header"><h2>운영 개요</h2><span>{competitionStatusLabel(competitionOverview.competition.status)}</span></div>
+                    <div className="panel-head admin-box-header"><h2>Configuration Overview</h2><span>{competitionStatusLabel(competitionOverview.competition.status)}</span></div>
                     <div className="ops-action-queue">
                       {opsActionQueue.map((item, index) => (
                         <article key={`ops-action-${index}`} className={`ops-action-card ${item.tone}`}>
@@ -3048,7 +3058,7 @@ export function App() {
                 ) : null}
                 {canOperateCompetition ? (
                   <section className="panel ops-panel admin-box">
-                    <div className="panel-head admin-box-header"><h2>대회 제어</h2></div>
+                    <div className="panel-head admin-box-header"><h2>Game Controls</h2></div>
                     <div className="ops-form-sequence">
                       <article className="ops-sequence-card">
                         <span>1단계</span>
@@ -3098,8 +3108,8 @@ export function App() {
             {canManageChallenges ? (
               <section id="admin-teams" className="ops-cluster admin-sections">
                 <div className="ops-section-label admin-section-heading">문제 운영 베이</div>
-                <section className="panel ops-panel admin-box">
-                  <div className="panel-head admin-box-header"><h2>문제 생성</h2></div>
+                <section id="admin-levels-quiz" className="panel ops-panel admin-box">
+                  <div className="panel-head admin-box-header"><h2>Levels: Quiz</h2></div>
                   <div className="ops-form-sequence">
                     <article className="ops-sequence-card">
                       <span>1단계</span>
@@ -3138,8 +3148,12 @@ export function App() {
                   </form>
                 </section>
 
-                <section className="panel ops-panel admin-box">
-                  <div className="panel-head admin-box-header"><h2>문제 운영</h2></div>
+                <section id="admin-levels-flags" className="panel ops-panel admin-box">
+                  <div className="panel-head admin-box-header"><h2>Levels: Flags</h2></div>
+                  <div className="admin-subsection-ribbon">
+                    <button type="button" className="ghost-button" onClick={() => focusArenaSection("admin-levels-categories")}>Categories 이동</button>
+                    <button type="button" className="ghost-button" onClick={() => focusArenaSection("admin-import-export")}>Utilities 이동</button>
+                  </div>
                   <div className="ops-form-sequence">
                     <article className="ops-sequence-card">
                       <span>편집</span>
@@ -3198,6 +3212,28 @@ export function App() {
                     </p>
                     <button type="submit" disabled={!selectedChallenge || busyAction === "challenge-update"}>문제 수정</button>
                   </form>
+                  <section id="admin-levels-categories" className="admin-inline-box">
+                    <div className="admin-inline-box-head">
+                      <h3>Levels: Categories</h3>
+                      <span>{challengeCategories.length} categories</span>
+                    </div>
+                    <div className="admin-category-cloud">
+                      {challengeCategories.length > 0 ? challengeCategories.map((category) => (
+                        <button
+                          key={`admin-category-${category}`}
+                          type="button"
+                          className={`admin-category-chip ${challengeCategoryFilter === category ? "active" : ""}`}
+                          onClick={() => {
+                            setFilterTab("category");
+                            setChallengeCategoryFilter(category);
+                          }}
+                        >
+                          {category}
+                        </button>
+                      )) : <span className="tag-chip">No Categories</span>}
+                    </div>
+                    <p className="form-note">원본 FBCTF의 category 관리 흐름을 현재 문제 운영 화면에서 바로 접근할 수 있게 묶었습니다.</p>
+                  </section>
                   <form className="stack-form compact form-spacer" onSubmit={handleChallengeTransition}>
                     <label>
                       <span>문제 상태</span>
@@ -3240,7 +3276,7 @@ export function App() {
                 <div className="ops-section-label admin-section-heading">운영 제어실</div>
                 {canOperateCompetition ? (
                   <section id="admin-announcements" className="panel ops-panel admin-box">
-                    <div className="panel-head admin-box-header"><h2>공지 작성</h2></div>
+                    <div className="panel-head admin-box-header"><h2>Announcements</h2></div>
                     <div className="ops-form-sequence">
                       <article className="ops-sequence-card">
                         <span>작성</span>
@@ -3272,8 +3308,8 @@ export function App() {
                 ) : null}
 
                 {canAdjustScores ? (
-                  <section className="panel ops-panel admin-box">
-                    <div className="panel-head admin-box-header"><h2>점수 조정</h2></div>
+                  <section id="admin-teams-manage" className="panel ops-panel admin-box">
+                    <div className="panel-head admin-box-header"><h2>Teams</h2></div>
                     <div className="ops-form-sequence">
                       <article className="ops-sequence-card">
                         <span>대상</span>
@@ -3360,8 +3396,8 @@ export function App() {
                 ) : null}
 
                 {canUseImportExport ? (
-                  <section ref={importPanelRef} className="panel ops-panel admin-box">
-                    <div className="panel-head admin-box-header"><h2>가져오기·내보내기</h2></div>
+                  <section id="admin-import-export" ref={importPanelRef} className="panel ops-panel admin-box">
+                    <div className="panel-head admin-box-header"><h2>Utilities</h2></div>
                     <div className="ops-form-sequence">
                       <article className="ops-sequence-card">
                         <span>내보내기</span>
