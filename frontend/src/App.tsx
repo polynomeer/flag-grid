@@ -607,6 +607,8 @@ export function App() {
   ];
   const refreshTimerRef = useRef<number | null>(null);
   const eventPulseTimerRef = useRef<number | null>(null);
+  const auditPanelRef = useRef<HTMLElement | null>(null);
+  const importPanelRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     void bootstrap();
@@ -1545,6 +1547,10 @@ export function App() {
       ...current,
       hints: current.hints.filter((_, hintIndex) => hintIndex !== index),
     }));
+  }
+
+  function focusOpsPanel(ref: { current: HTMLElement | null }) {
+    ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
@@ -2556,7 +2562,7 @@ export function App() {
                 ) : null}
 
                 {canReadAuditLogs ? (
-                  <section className="panel ops-panel">
+                  <section ref={auditPanelRef} className="panel ops-panel">
                     <div className="panel-head"><h2>감사 로그</h2></div>
                     <div className="audit-summary-strip">
                       {auditSummaryCards.map((item) => (
@@ -2567,6 +2573,18 @@ export function App() {
                         </article>
                       ))}
                     </div>
+                    {stagedImportJob ? (
+                      <div className="audit-import-bridge">
+                        <article className="audit-import-bridge-card">
+                          <span>가져오기 추적</span>
+                          <strong>작업 #{stagedImportJob.jobId} · {importJobStatusLabel(stagedImportJob.status)}</strong>
+                          <small>오류 {stagedImportJob.validationErrors.length}건 · 경고 {stagedImportJob.validationWarnings.length}건</small>
+                        </article>
+                        <button type="button" className="ghost-button" onClick={() => focusOpsPanel(importPanelRef)}>
+                          가져오기 패널로 이동
+                        </button>
+                      </div>
+                    ) : null}
                     <div className="audit-list">
                       {auditLogs.map((log) => (
                         <article key={log.id} className="audit-card">
@@ -2583,7 +2601,7 @@ export function App() {
                 ) : null}
 
                 {canUseImportExport ? (
-                  <section className="panel ops-panel">
+                  <section ref={importPanelRef} className="panel ops-panel">
                     <div className="panel-head"><h2>가져오기·내보내기</h2></div>
                     <div className="ops-form-sequence">
                       <article className="ops-sequence-card">
@@ -2651,6 +2669,11 @@ export function App() {
                             <span>경고 {stagedImportJob.validationWarnings.length}</span>
                             <span>오류 {stagedImportJob.validationErrors.length}</span>
                           </div>
+                          {canReadAuditLogs ? (
+                            <button type="button" className="ghost-button" onClick={() => focusOpsPanel(auditPanelRef)}>
+                              감사 로그에서 후속 확인
+                            </button>
+                          ) : null}
                         </article>
                         {stagedImportJob.validationErrors.map((issue) => (
                           <p key={`import-error-${issue.code}-${issue.message}`} className="notice error">

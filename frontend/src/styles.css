@@ -1905,6 +1905,44 @@ textarea:disabled {
   line-height: 1.45;
 }
 
+.audit-import-bridge {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.audit-import-bridge-card {
+  padding: 13px 14px;
+  border: 1px solid rgba(255, 91, 31, 0.18);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.audit-import-bridge-card span,
+.audit-import-bridge-card small {
+  display: block;
+}
+
+.audit-import-bridge-card span {
+  color: #ffb6a7;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.74rem;
+}
+
+.audit-import-bridge-card strong {
+  display: block;
+  margin: 8px 0 6px;
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+
+.audit-import-bridge-card small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
 .audit-list {
   gap: 12px;
 }
@@ -2171,6 +2209,7 @@ textarea:disabled {
   .leader-impact-actions,
   .feed-lanes,
   .audit-summary-strip,
+  .audit-import-bridge,
   .ops-action-queue,
   .ops-check-strip,
   .ops-form-sequence,
