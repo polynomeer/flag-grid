@@ -531,6 +531,7 @@ export function App() {
     ...announcement,
     relatedChallenge: challengeByFeedText(`${announcement.title} ${announcement.bodyMarkdown}`),
   }));
+  const listViewChallenges = rankedChallenges.slice(0, 10);
   const arenaTimeline = [
     { label: "Ready", value: formatDateTime(competition?.startsAt ?? null), tone: statusTone(competition?.status ?? "") },
     { label: "Freeze", value: formatDateTime(competition?.freezesAt ?? null), tone: competition?.status === "FROZEN" ? "is-warning" : "" },
@@ -1699,7 +1700,7 @@ export function App() {
           </section>
         </aside>
 
-        <section className="main-stage">
+        <section className="main-stage fb-gameboard-stage">
           <section className={`panel hero-panel event-pulse-${eventPulseTone}`}>
             <div className="panel-head">
               <h2 data-testid="competition-title">{competition?.title ?? "대회를 선택하세요"}</h2>
@@ -1747,6 +1748,11 @@ export function App() {
               <article><span>선택 스쿼드</span><strong>{selectedTeam ? selectedTeam.name : "팀 선택 대기"}</strong></article>
               <article><span>현재 순위</span><strong>{selectedLeaderboardEntry ? `#${selectedLeaderboardEntry.rank}` : "-"}</strong></article>
             </div>
+            <div className="gameboard-toggle-strip">
+              <button type="button" className={`gameboard-toggle ${selectedTeam ? "active" : ""}`}>You</button>
+              <button type="button" className="gameboard-toggle">Others</button>
+              <button type="button" className="gameboard-toggle active">All</button>
+            </div>
             <div className="arena-ribbon">
               <article className="arena-ribbon-card">
                 <span>전장 시계</span>
@@ -1780,8 +1786,9 @@ export function App() {
             {submissionState ? <p className="notice success" data-testid="submission-state">{submissionState}</p> : null}
           </section>
 
-          <section className="content-grid">
-            <div id="arena-registry" className="panel">
+          <section className="content-grid fb-gameboard-grid">
+            <div className="fb-column fb-column-left">
+            <div id="arena-registry" className="panel fb-module fb-module-filter">
               <div className="panel-head"><h2>문제 레지스트리</h2><span>{selectedChallenge ? `선택 #${selectedChallenge.id}` : "선택 없음"}</span></div>
               <p className="rail-note">카테고리와 점수를 기준으로 현재 열려 있는 전장을 훑고, 우측 보드에서 바로 풀이 흐름을 이어갑니다.</p>
               <div className="registry-summary">
@@ -1843,9 +1850,28 @@ export function App() {
                   </button>
                 ))}
               </div>
+              <div className="fb-listview-inline">
+                <div className="panel-head"><h2>List View</h2><span>{listViewChallenges.length}개</span></div>
+                <div className="listview-table-wrap">
+                  <table className="listview-table">
+                    <tbody>
+                      {listViewChallenges.map(({ challenge }) => (
+                        <tr key={`listview-${challenge.id}`} onClick={() => setSelectedChallengeId(challenge.id)}>
+                          <td>{challenge.title}</td>
+                          <td>{challenge.score}</td>
+                          <td>{challenge.category}</td>
+                          <td>{challengeStatusLabel(challenge.status)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
             </div>
 
-            <div className="panel detail-panel">
+            <div className="fb-column fb-column-center">
+            <div className="panel detail-panel fb-module fb-module-board">
               <div className="panel-head"><h2>{selectedChallenge?.title ?? "문제를 선택하세요"}</h2>{selectedChallenge ? <span>{selectedChallenge.score}점</span> : null}</div>
               {selectedChallenge ? (
                 <>
@@ -2012,9 +2038,10 @@ export function App() {
                 </>
               ) : <p className="empty">이 대회에 공개된 문제가 아직 없습니다.</p>}
             </div>
+            </div>
 
-            <div className="side-stack">
-              <section id="arena-intel" className="panel board-panel">
+            <div className="side-stack fb-column fb-column-right">
+              <section id="arena-intel" className="panel board-panel fb-module fb-module-teams">
                 <div className="panel-head"><h2>팀 인텔</h2><span>{selectedTeam ? selectedTeam.name : "팀 필요"}</span></div>
                 <div className="team-intel-grid">
                   <article>
@@ -2089,7 +2116,7 @@ export function App() {
                 </div>
               </section>
 
-              <section id="arena-leaderboard" className="panel board-panel">
+              <section id="arena-leaderboard" className="panel board-panel fb-module fb-module-leaderboard">
                 <div className="panel-head"><h2>리더보드</h2><span>{leaderboard.length}팀</span></div>
                 <div className="leader-impact-strip">
                   {leaderboardImpactCards.map((item) => (
@@ -2185,7 +2212,7 @@ export function App() {
                 {lastSubmission ? <div className="last-result"><span>최근 제출 #{lastSubmission.submissionId}</span><strong>{lastSubmission.result}</strong></div> : null}
               </section>
 
-              <section id="arena-feed" className="panel board-panel">
+              <section id="arena-feed" className="panel board-panel fb-module fb-module-announcements">
                 <div className="panel-head"><h2>전장 피드</h2><span>{announcements.length}개</span></div>
                 <div className={`feed-signal feed-signal-${eventPulseTone}`}>
                   <strong>최근 브리핑</strong>

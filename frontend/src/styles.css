@@ -2626,6 +2626,159 @@ button[type="submit"]:hover {
     url("/fbctf/img/globe.png") right 16px top 18px / 120px no-repeat;
 }
 
+.fb-gameboard-stage {
+  display: grid;
+  gap: 14px;
+}
+
+.fb-gameboard-grid {
+  grid-template-columns: minmax(260px, 23%) minmax(0, 1fr) minmax(300px, 29%);
+  align-items: start;
+}
+
+.fb-column {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.fb-module {
+  padding: 0;
+}
+
+.fb-module > .panel-head,
+.fb-module .fb-listview-inline > .panel-head,
+.fb-module .activity-log > .panel-head {
+  margin-bottom: 0;
+}
+
+.fb-module > .panel-head,
+.fb-listview-inline > .panel-head {
+  padding: 10px 14px;
+}
+
+.fb-module-filter,
+.fb-module-board,
+.fb-module-leaderboard,
+.fb-module-announcements,
+.fb-module-teams {
+  background:
+    linear-gradient(180deg, rgba(7, 18, 31, 0.98), rgba(5, 16, 28, 0.96));
+}
+
+.fb-module-filter > :not(.panel-head),
+.fb-module-board > :not(.panel-head),
+.fb-module-leaderboard > :not(.panel-head),
+.fb-module-announcements > :not(.panel-head),
+.fb-module-teams > :not(.panel-head) {
+  margin: 0 18px 18px;
+}
+
+.fb-module-board > .hero-statusbar,
+.fb-module-board > .challenge-command-bar,
+.fb-module-board > .tactical-strip,
+.fb-module-board > .selection-context-strip,
+.fb-module-board > .detail-flow {
+  margin-top: 18px;
+}
+
+.gameboard-toggle-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 6px;
+  border: 1px solid rgba(126, 208, 224, 0.22);
+  background: rgba(7, 18, 31, 0.82);
+}
+
+.gameboard-toggle {
+  min-width: 84px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.gameboard-toggle.active {
+  border-color: rgba(216, 251, 255, 0.64);
+  color: var(--accent-strong);
+  background: rgba(19, 54, 75, 0.58);
+}
+
+.fb-listview-inline {
+  display: grid;
+  gap: 0;
+  margin-top: 18px;
+  border-top: 1px solid rgba(126, 208, 224, 0.22);
+}
+
+.listview-table-wrap {
+  overflow: auto;
+  padding: 10px 0 0;
+}
+
+.listview-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 4px;
+}
+
+.listview-table td {
+  padding: 14px 12px;
+  background: rgba(32, 54, 75, 0.36);
+  color: var(--muted-strong);
+  cursor: pointer;
+}
+
+.listview-table tr:hover td {
+  outline: 1px solid rgba(234, 212, 77, 0.72);
+}
+
+.listview-table td:nth-child(1) {
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.listview-table td:nth-child(2) {
+  color: #ead44d;
+  width: 64px;
+}
+
+.listview-table td:nth-child(3) {
+  color: var(--accent);
+  width: 90px;
+}
+
+.listview-table td:nth-child(4) {
+  width: 90px;
+}
+
+.fb-module-leaderboard .leaderboard,
+.fb-module-announcements .announcement-list,
+.fb-module-teams .activity-log {
+  margin-top: 14px;
+}
+
+.fb-module-announcements .feed-ticker-item,
+.fb-module-leaderboard .leaderboard-row,
+.fb-module-teams .activity-log-item {
+  border-left-width: 1px;
+}
+
+@media (max-width: 1380px) {
+  .fb-gameboard-grid {
+    grid-template-columns: minmax(250px, 0.9fr) minmax(0, 1.3fr);
+  }
+
+  .fb-column-right {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 1180px) {
   .masthead {
     grid-template-columns: 1fr;
@@ -2642,5 +2795,10 @@ button[type="submit"]:hover {
   .masthead-identity {
     border-left: 0;
     padding-left: 0;
+  }
+
+  .fb-gameboard-grid,
+  .fb-column-right {
+    grid-template-columns: 1fr;
   }
 }
