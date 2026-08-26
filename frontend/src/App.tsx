@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 type AuthUser = { username: string; role: string };
 type Problem = { title: string; status: number; detail: string; code: string };
@@ -177,6 +178,7 @@ type OpsNoticeTone = "success" | "error";
 type LiveEventEntry = { label: string; tone: EventPulseTone; receivedAt: number };
 type OverlayView = "scoreboard" | "account" | "rules" | "login" | null;
 type ArenaModuleKey = "registry" | "detail" | "intel" | "leaderboard" | "feed";
+type PublicPage = "main" | "countdown" | "rules" | "login" | "registration";
 
 const teamStorageKey = (competitionId: number) => `flaggrid.team.${competitionId}`;
 const arenaModuleStorageKey = "flaggrid.arena.modules";
@@ -206,6 +208,31 @@ function normalizeSearchText(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9가-힣]+/g, " ").trim();
 }
 
+function buildPublicCountdown(startsAt: string | null) {
+  if (startsAt == null) {
+    return { headline: "SOON", parts: ["--", "--", "--", "--"] };
+  }
+
+  const target = new Date(startsAt).getTime();
+  const now = Date.now();
+  if (Number.isNaN(target) || target <= now) {
+    return { headline: "IN PROGRESS", parts: ["--", "--", "--", "--"] };
+  }
+
+  const diff = target - now;
+  const dayMs = 24 * 60 * 60 * 1000;
+  const hourMs = 60 * 60 * 1000;
+  const minuteMs = 60 * 1000;
+  const days = Math.floor(diff / dayMs);
+  const hours = Math.floor((diff % dayMs) / hourMs);
+  const minutes = Math.floor((diff % hourMs) / minuteMs);
+  const seconds = Math.floor((diff % minuteMs) / 1000);
+  return {
+    headline: new Date(startsAt).toLocaleString(),
+    parts: [days, hours, minutes, seconds].map((value) => String(value).padStart(2, "0")),
+  };
+}
+
 const emptyChallengeForm = {
   slug: "",
   title: "",
@@ -217,6 +244,8 @@ const emptyChallengeForm = {
 };
 
 export function App() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -272,6 +301,17 @@ export function App() {
   });
   const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
   const [overlayView, setOverlayView] = useState<OverlayView>(null);
+  const [registrationDraft, setRegistrationDraft] = useState({
+    teamName: "",
+    password: "",
+    token: "",
+    members: [
+      { name: "", email: "" },
+      { name: "", email: "" },
+      { name: "", email: "" },
+      { name: "", email: "" },
+    ],
+  });
   const [arenaModules, setArenaModules] = useState<Record<ArenaModuleKey, boolean>>(() => ({
     registry: true,
     detail: true,
@@ -563,6 +603,15 @@ export function App() {
     "동결 구간에서는 참가자 리더보드가 고정될 수 있지만 운영 점수 계산은 계속 진행됩니다.",
     "첨부 파일과 공지 브리핑은 전장 피드와 함께 확인해야 합니다.",
   ];
+  const publicPageParam = new URLSearchParams(location.search).get("page");
+  const publicPage: PublicPage = publicPageParam === "countdown"
+    || publicPageParam === "rules"
+    || publicPageParam === "login"
+    || publicPageParam === "registration"
+    ? publicPageParam
+    : "main";
+  const publicCompetition = competition ?? competitions[0] ?? null;
+  const publicCountdown = buildPublicCountdown(publicCompetition?.startsAt ?? null);
   const arenaTimeline = [
     { label: "Ready", value: formatDateTime(competition?.startsAt ?? null), tone: statusTone(competition?.status ?? "") },
     { label: "Freeze", value: formatDateTime(competition?.freezesAt ?? null), tone: competition?.status === "FROZEN" ? "is-warning" : "" },
@@ -1640,79 +1689,146 @@ export function App() {
     setArenaModules((current) => ({ ...current, [moduleKey]: !current[moduleKey] }));
   }
 
+  function navigatePublicPage(page: PublicPage) {
+    navigate(page === "main" ? "/" : `/?page=${page}`);
+  }
+
+  function updateRegistrationMember(index: number, key: "name" | "email", value: string) {
+    setRegistrationDraft((current) => ({
+      ...current,
+      members: current.members.map((member, memberIndex) => (memberIndex === index ? { ...member, [key]: value } : member)),
+    }));
+  }
+
   if (user == null) {
     return (
       <main className="guest-landing-shell">
         <section className="guest-landing-nav" aria-label="guest navigation">
-          <button type="button" className="guest-nav-link" onClick={() => setOverlayView("login")}>PLAY CTF</button>
-          <button type="button" className="guest-nav-link" onClick={() => setOverlayView("rules")}>RULES</button>
+          <button type="button" className={`guest-nav-link ${publicPage === "countdown" ? "active" : ""}`} onClick={() => navigatePublicPage("countdown")}>PLAY CTF</button>
+          <button type="button" className={`guest-nav-link ${publicPage === "rules" ? "active" : ""}`} onClick={() => navigatePublicPage("rules")}>RULES</button>
           <div className="guest-brand-lockup">
             <span />
             <strong>POWERED BY FACEBOOK</strong>
             <span />
           </div>
-          <button type="button" className="guest-nav-link" onClick={() => setOverlayView("login")}>REGISTRATION</button>
-          <button type="button" className="guest-nav-link" onClick={() => setOverlayView("login")}>LOGIN</button>
+          <button type="button" className={`guest-nav-link ${publicPage === "registration" ? "active" : ""}`} onClick={() => navigatePublicPage("registration")}>REGISTRATION</button>
+          <button type="button" className={`guest-nav-link ${publicPage === "login" ? "active" : ""}`} onClick={() => navigatePublicPage("login")}>LOGIN</button>
         </section>
 
-        <section className="guest-landing-hero">
-          <div className="guest-world-map" aria-hidden="true" />
-          <div className="guest-hero-copy">
-            <h1>CONQUER THE WORLD</h1>
-            <button type="button" className="guest-play-button" onClick={() => setOverlayView("login")}>PLAY</button>
-          </div>
-        </section>
+        {publicPage === "main" ? (
+          <section className="guest-landing-hero">
+            <div className="guest-world-map" aria-hidden="true" />
+            <div className="guest-hero-copy">
+              <h1>CONQUER THE WORLD</h1>
+              <button type="button" className="guest-play-button" onClick={() => navigatePublicPage("countdown")}>PLAY</button>
+            </div>
+          </section>
+        ) : null}
 
-        {overlayView ? (
-          <div className="fb-overlay-backdrop" role="presentation" onClick={() => setOverlayView(null)}>
-            <section
-              className={`fb-overlay-panel fb-overlay-${overlayView}`}
-              role="dialog"
-              aria-modal="true"
-              aria-label={overlayView}
-              onClick={(event) => event.stopPropagation()}
-            >
-              <div className="fb-overlay-head">
-                <div>
-                  <span className="eyebrow">FBCTF OVERLAY</span>
-                  <h2>{overlayView === "login" ? "Login" : "Rules"}</h2>
+        {publicPage === "countdown" ? (
+          <section className="public-page-shell public-page-centered">
+            <main className="public-page-main public-page-status">
+              <div className="public-page-copy">
+                <h3 className="title-lead">UPCOMING GAME</h3>
+                <h1 className="public-glitch-title">{publicCountdown.headline}</h1>
+                <ul className="public-countdown">
+                  <li><span className="count-number">{publicCountdown.parts[0]}</span>DAYS</li>
+                  <li><span className="count-number">{publicCountdown.parts[1]}</span>HOURS</li>
+                  <li><span className="count-number">{publicCountdown.parts[2]}</span>MINUTES</li>
+                  <li><span className="count-number">{publicCountdown.parts[3]}</span>SECONDS</li>
+                </ul>
+                <div className="public-actions">
+                  <button type="button" className="guest-play-button" onClick={() => navigatePublicPage("registration")}>REGISTER TEAM</button>
+                  <button type="button" className="guest-play-button" onClick={() => navigatePublicPage("login")}>LOGIN</button>
                 </div>
-                <button type="button" className="ghost-button" onClick={() => setOverlayView(null)}>Close</button>
               </div>
+            </main>
+          </section>
+        ) : null}
 
-              {overlayView === "login" ? (
-                <div className="fb-overlay-body">
-                  <div className="overlay-rules-callout">
-                    <strong>FlagGrid Arena Access</strong>
-                    <span>`player / player123!`, `author / author123!`, `operator / operator123!`, `admin / admin123!` 계정을 사용할 수 있습니다.</span>
-                  </div>
-                  <form className="stack-form guest-login-form" onSubmit={handleLogin} data-testid="login-form">
-                    <label><span>아이디</span><input data-testid="login-username" value={loginUsername} onChange={(e) => setLoginUsername(e.target.value)} /></label>
-                    <label><span>비밀번호</span><input data-testid="login-password" type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} /></label>
-                    <button data-testid="login-submit" type="submit" disabled={busyAction === "login"}>{busyAction === "login" ? "로그인 중..." : "세션 시작"}</button>
-                    {authError ? <p className="notice error">{authError}</p> : null}
-                  </form>
-                </div>
-              ) : null}
+        {publicPage === "rules" ? (
+          <section className="public-page-shell">
+            <main className="public-page-main public-rules-page">
+              <header className="public-section-header">
+                <h1 className="public-glitch-title">OFFICIAL CTF RULES</h1>
+                <p className="public-typed-text">Following actions are prohibited, unless explicitly told otherwise by event Admins.</p>
+              </header>
+              <div className="public-rules-grid">
+                {[
+                  ["Rule 1", "Cooperation", "No cooperation between teams with independent accounts. Sharing keys or revealing hints to other teams is prohibited."],
+                  ["Rule 2", "Attacking Scoreboard", "Do not attack the competition infrastructure. If you find a bug, report it to organizers immediately."],
+                  ["Rule 3", "Sabotage", "Do not hinder or sabotage other teams' progress in any way."],
+                  ["Rule 4", "Bruteforcing", "No brute forcing of challenge flags or keys against the scoring site."],
+                  ["Rule 5", "Denial Of Service", "DoSing the platform or challenge systems is forbidden."],
+                  ["Legal", "Disclaimer", "Participation is at your own risk, and technical issues may occur without organizer liability."],
+                ].map(([label, title, body]) => (
+                  <section key={label} className="public-rule-section">
+                    <header className="rule-section-header">
+                      <h3>{label}</h3>
+                      <h6>{title}</h6>
+                    </header>
+                    <div className="rule-main">
+                      <p>{body}</p>
+                    </div>
+                  </section>
+                ))}
+              </div>
+            </main>
+          </section>
+        ) : null}
 
-              {overlayView === "rules" ? (
-                <div className="fb-overlay-body">
-                  <div className="overlay-rules-callout">
-                    <strong>{competition?.title ?? "FlagGrid Rules"}</strong>
-                    <span>첨부하신 FBCTF 첫 화면 기준의 진입 랜딩과 함께 현재 전장 규칙 요약을 제공합니다.</span>
+        {publicPage === "login" ? (
+          <section className="public-page-shell">
+            <main className="public-page-main public-form-page">
+              <header className="public-section-header">
+                <h1 className="public-glitch-title">TEAM LOGIN</h1>
+                <p className="public-typed-text">Please login here with username and password. If you have not registered, you may do so by clicking Sign Up below.</p>
+              </header>
+              <div className="public-login-box">
+                <form className="stack-form guest-login-form" onSubmit={handleLogin} data-testid="login-form">
+                  <label><span>TEAM NAME</span><input data-testid="login-username" value={loginUsername} onChange={(e) => setLoginUsername(e.target.value)} /></label>
+                  <label><span>PASSWORD</span><input data-testid="login-password" type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} /></label>
+                  <div className="public-actions">
+                    <button data-testid="login-submit" type="submit" className="guest-play-button" disabled={busyAction === "login"}>{busyAction === "login" ? "LOGGING IN" : "LOGIN"}</button>
+                    <button type="button" className="public-secondary-cta" onClick={() => navigatePublicPage("registration")}>SIGN UP</button>
                   </div>
-                  <div className="overlay-rules-list">
-                    {arenaRules.map((rule) => (
-                      <article key={rule} className="overlay-rule-card">
-                        <span>Rule</span>
-                        <strong>{rule}</strong>
-                      </article>
+                  {authError ? <p className="notice error">{authError}</p> : null}
+                </form>
+              </div>
+            </main>
+          </section>
+        ) : null}
+
+        {publicPage === "registration" ? (
+          <section className="public-page-shell">
+            <main className="public-page-main public-form-page">
+              <header className="public-section-header">
+                <h1 className="public-glitch-title">TEAM REGISTRATION</h1>
+                <p className="public-typed-text">Register your squad in the original FBCTF layout. FlagGrid backend currently opens arena access through login-enabled sessions.</p>
+              </header>
+              <div className="public-registration-box">
+                <form className="stack-form">
+                  <fieldset className="public-member-list">
+                    {registrationDraft.members.map((member, index) => (
+                      <div key={`member-${index}`} className="public-member-row">
+                        <label><span>NAME</span><input value={member.name} onChange={(e) => updateRegistrationMember(index, "name", e.target.value)} /></label>
+                        <label><span>EMAIL</span><input type="email" value={member.email} onChange={(e) => updateRegistrationMember(index, "email", e.target.value)} /></label>
+                      </div>
                     ))}
+                  </fieldset>
+                  <div className="public-registration-fields">
+                    <label><span>TEAM NAME</span><input value={registrationDraft.teamName} onChange={(e) => setRegistrationDraft((current) => ({ ...current, teamName: e.target.value }))} /></label>
+                    <label><span>PASSWORD</span><input type="password" value={registrationDraft.password} onChange={(e) => setRegistrationDraft((current) => ({ ...current, password: e.target.value }))} /></label>
+                    <label><span>TOKEN</span><input value={registrationDraft.token} onChange={(e) => setRegistrationDraft((current) => ({ ...current, token: e.target.value }))} /></label>
                   </div>
-                </div>
-              ) : null}
-            </section>
-          </div>
+                  <p className="form-note">현재 저장소의 실제 참가 생성은 로그인 후 대회 내부에서 팀 생성으로 연결됩니다. 이 페이지는 원본 FBCTF의 공개 등록 화면 구조를 우선 이식한 상태입니다.</p>
+                  <div className="public-actions">
+                    <button type="button" className="guest-play-button" onClick={() => navigatePublicPage("login")}>SIGN UP</button>
+                  </div>
+                </form>
+              </div>
+            </main>
+          </section>
         ) : null}
 
         {loading ? <div className="loading-curtain">세션과 대회 정보를 불러오는 중...</div> : null}
