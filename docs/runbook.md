@@ -77,7 +77,8 @@
 - 대응:
   1. Docker Desktop을 다시 실행합니다.
   2. 완전히 올라온 뒤 `docker ps`가 동작하는지 확인합니다.
-  3. 다시 `./scripts/run_stack.sh up`을 실행합니다.
+  3. macOS에서는 `unix:///Users/.../.docker/run/docker.sock` 또는 `backend.sock` 오류가 남아 있어도 Docker Desktop이 아직 초기화 중일 수 있으니 10~20초 후 다시 확인합니다.
+  4. 다시 `./scripts/run_stack.sh up`을 실행합니다.
 
 ### 포트 충돌
 - 증상:
@@ -85,7 +86,8 @@
 - 대응:
   1. 기본적으로 `run_stack.sh`가 다음 빈 포트로 자동 이동하므로 우선 스크립트 결과를 확인합니다.
   2. 고정 포트가 필요하면 `BACKEND_PORT=18080 FRONTEND_PORT=15173 ./scripts/run_stack.sh up` 형식으로 실행합니다.
-  3. Docker 내부 프로세스를 수동 종료하기 전에는 해당 PID가 Docker Desktop 자체인지 확인합니다.
+  3. `lsof -i :8080` 결과가 `com.docker`라면 Docker Desktop 자체일 수 있으므로 바로 종료하지 말고 스크립트가 출력한 대체 포트를 사용합니다.
+  4. Docker 내부 프로세스를 수동 종료하기 전에는 해당 PID가 Docker Desktop 자체인지 확인합니다.
 
 ### 실시간 반영 지연
 - 증상:
