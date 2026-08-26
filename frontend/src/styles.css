@@ -1901,6 +1901,35 @@ textarea:disabled {
   background: rgba(255, 255, 255, 0.03);
 }
 
+.activity-log-item {
+  position: relative;
+  padding-left: 30px;
+}
+
+.activity-log-item::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 16px;
+  width: 10px;
+  height: 10px;
+  background: url("/fbctf/svg/icons/team-indicator.svg") center center / contain no-repeat;
+  opacity: 0.72;
+}
+
+.activity-log-item.your-team::before {
+  filter: sepia(1) saturate(4) hue-rotate(5deg) brightness(1.1);
+}
+
+.activity-log-item.opponent-team::before {
+  filter: saturate(8) hue-rotate(320deg);
+}
+
+.activity-log-item.neutral::before {
+  background: url("/fbctf/svg/icons/pinned-post.svg") center center / contain no-repeat;
+  opacity: 0.78;
+}
+
 .team-intel-grid span,
 .chase-card span,
 .activity-log-item span {
@@ -2628,6 +2657,46 @@ h1 {
   background: rgba(9, 24, 37, 0.82);
 }
 
+.panel-head-toggle {
+  width: 100%;
+  border-left: 0;
+  border-right: 0;
+  padding-left: 26px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.panel-head-toggle::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border: 1px solid rgba(216, 251, 255, 0.7);
+}
+
+.panel-head-toggle::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  width: 12px;
+  height: 7px;
+  margin-top: -4px;
+  background: url("/fbctf/svg/icons/arrow-down.svg") center center / contain no-repeat;
+  transition: transform 160ms ease;
+}
+
+.module-open > .panel-head-toggle::before {
+  background: rgba(216, 251, 255, 0.72);
+}
+
+.module-closed > .panel-head-toggle::after {
+  transform: rotate(-90deg);
+}
+
 .panel-head h2,
 .detail-block-head h3,
 .feed-lane-head h3 {
@@ -2770,6 +2839,14 @@ button[type="submit"]:hover {
 .fb-module-teams {
   background:
     linear-gradient(180deg, rgba(7, 18, 31, 0.98), rgba(5, 16, 28, 0.96));
+}
+
+.module-closed {
+  min-height: 0;
+}
+
+.module-closed > :not(.panel-head) {
+  display: none;
 }
 
 .fb-module-filter > :not(.panel-head),
