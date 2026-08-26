@@ -2874,6 +2874,12 @@ button[type="submit"]:hover {
   margin-top: 10px;
 }
 
+.module-viewmode-strip {
+  display: inline-flex;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
 .fb-section-border {
   display: grid;
   gap: 12px;
@@ -2886,6 +2892,120 @@ button[type="submit"]:hover {
 .module-scrollable {
   display: grid;
   gap: 12px;
+}
+
+.game-clock {
+  display: grid;
+  gap: 12px;
+  color: var(--accent-strong);
+  font-size: clamp(1.15rem, 2vw, 1.7rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.clock-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.clock-meta-grid article {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid rgba(126, 208, 224, 0.16);
+  background: rgba(8, 18, 30, 0.5);
+}
+
+.clock-meta-grid span,
+.game-progress .label {
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.clock-meta-grid strong {
+  color: var(--accent-strong);
+}
+
+.clock-meta-grid small {
+  color: var(--muted);
+}
+
+.fb-progress-bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.game-progress-indicator {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.indicator-cell {
+  min-height: 12px;
+  border: 1px solid rgba(126, 208, 224, 0.18);
+  background: rgba(15, 36, 51, 0.56);
+}
+
+.indicator-cell.active {
+  border-color: rgba(234, 212, 77, 0.78);
+  background: rgba(234, 212, 77, 0.84);
+  box-shadow: 0 0 12px rgba(234, 212, 77, 0.34);
+}
+
+.radio-tabs {
+  display: inline-flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.radio-tabs .click-effect,
+.radio-list .click-effect {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid rgba(126, 208, 224, 0.18);
+  background: rgba(8, 20, 33, 0.74);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.radio-tabs .click-effect.active,
+.radio-list .click-effect.active {
+  border-color: rgba(234, 212, 77, 0.72);
+  color: #ead44d;
+}
+
+.tab-content-container {
+  min-height: 0;
+}
+
+.radio-tab-content {
+  display: grid;
+}
+
+.radio-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.radio-list li {
+  display: grid;
+}
+
+.radio-list .click-effect {
+  justify-content: flex-start;
 }
 
 .grid-list,
@@ -2992,6 +3112,13 @@ button[type="submit"]:hover {
 
 .activity-stream li span {
   margin-left: 8px;
+}
+
+.leaderboard-viewmode .fb-user-card {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
 }
 
 .your-name {

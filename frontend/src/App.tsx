@@ -179,6 +179,8 @@ type LiveEventEntry = { label: string; tone: EventPulseTone; receivedAt: number 
 type OverlayView = "scoreboard" | "account" | "rules" | "login" | null;
 type ArenaModuleKey = "registry" | "detail" | "intel" | "leaderboard" | "feed";
 type PublicPage = "main" | "countdown" | "rules" | "login" | "registration";
+type FilterTab = "category" | "status";
+type ModuleViewMode = "compact" | "full";
 
 const teamStorageKey = (competitionId: number) => `flaggrid.team.${competitionId}`;
 const arenaModuleStorageKey = "flaggrid.arena.modules";
@@ -269,6 +271,7 @@ export function App() {
   const [selectedChallengeId, setSelectedChallengeId] = useState<number | null>(null);
   const [challengeStatusFilter, setChallengeStatusFilter] = useState<"ALL" | "OPEN" | "DRAFT" | "CLOSED">("ALL");
   const [challengeCategoryFilter, setChallengeCategoryFilter] = useState("ALL");
+  const [filterTab, setFilterTab] = useState<FilterTab>("category");
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
@@ -301,6 +304,8 @@ export function App() {
   });
   const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
   const [overlayView, setOverlayView] = useState<OverlayView>(null);
+  const [leaderboardViewMode, setLeaderboardViewMode] = useState<ModuleViewMode>("compact");
+  const [activityViewMode, setActivityViewMode] = useState<ModuleViewMode>("compact");
   const [registrationDraft, setRegistrationDraft] = useState({
     teamName: "",
     password: "",
@@ -619,6 +624,7 @@ export function App() {
     { label: "Finish", value: formatDateTime(competition?.endsAt ?? null), tone: competition?.status === "FINISHED" ? "is-muted" : "" },
   ];
   const competitionClock = buildCompetitionClock(competition, currentTime);
+  const gameClockSegments = Array.from({ length: 10 }, (_, index) => index < Math.ceil(competitionClock.progressPercent / 10));
   const opsActionQueue = buildOpsActionQueue(competitionOverview, canOperateCompetition, canManageChallenges, canAdjustScores);
   const opsCapabilities = [
     canOperateCompetition ? "대회 제어" : null,
@@ -1977,16 +1983,10 @@ export function App() {
               </span>
             </div>
             <div className="arena-clock-grid">
-              <article className={`arena-clock-card ${competitionClock.tone}`}>
+              <article className={`arena-phase-card arena-phase-card-wide ${competitionClock.tone}`}>
                 <span>경기 시계</span>
                 <strong>{competitionClock.headline}</strong>
                 <small>{competitionClock.detail}</small>
-                <div className="arena-progress">
-                  <div className="arena-progress-bar">
-                    <div className="arena-progress-fill" style={{ width: `${competitionClock.progressPercent}%` }} />
-                  </div>
-                  <em>{competitionClock.progressLabel}</em>
-                </div>
               </article>
               <article className="arena-phase-card">
                 <span>다음 전환</span>
@@ -2050,6 +2050,29 @@ export function App() {
 
           <section className="content-grid fb-gameboard-grid">
             <div className="fb-column fb-column-left">
+            <div className="panel fb-module fb-module-clock module-open">
+              <div className="panel-head"><h2>Game Clock</h2><span>{competitionClock.progressLabel}</span></div>
+              <div className="module-body">
+                <div className="module-content module-scrollable">
+                  <div className="game-clock fb-numbers">
+                    <span className="clock-hours">{competitionClock.headline}</span>
+                  </div>
+                  <div className="game-progress fb-progress-bar">
+                    <span className="label label--left">[Start]</span>
+                    <span className="label label--right">[End]</span>
+                    <div className="indicator game-progress-indicator">
+                      {gameClockSegments.map((active, index) => (
+                        <span key={`clock-segment-${index}`} className={`indicator-cell ${active ? "active" : ""}`} />
+                      ))}
+                    </div>
+                  </div>
+                  <div className="clock-meta-grid">
+                    <article><span>다음 전환</span><strong>{competitionClock.nextLabel}</strong><small>{competitionClock.nextTime}</small></article>
+                    <article><span>상태</span><strong>{competitionClock.statusLabel}</strong><small>{competitionClock.phaseSummary}</small></article>
+                  </div>
+                </div>
+              </div>
+            </div>
             <div id="arena-registry" className={`panel fb-module fb-module-filter ${arenaModules.registry ? "module-open" : "module-closed"}`}>
               <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("registry")}><h2>문제 레지스트리</h2><span>{selectedChallenge ? `선택 #${selectedChallenge.id}` : "선택 없음"}</span></button>
               <div className="module-body">
@@ -2068,25 +2091,50 @@ export function App() {
                     : "필터에 맞는 문제가 없으면 우선순위를 계산하지 않습니다."}
                 </small>
               </div>
-              <div className="registry-filters">
-                <label>
-                  <span>상태 필터</span>
-                  <select value={challengeStatusFilter} onChange={(e) => setChallengeStatusFilter(e.target.value as "ALL" | "OPEN" | "DRAFT" | "CLOSED")}>
-                    <option value="ALL">전체</option>
-                    <option value="OPEN">공개</option>
-                    <option value="DRAFT">초안</option>
-                    <option value="CLOSED">종료</option>
-                  </select>
-                </label>
-                <label>
-                  <span>카테고리 필터</span>
-                  <select value={challengeCategoryFilter} onChange={(e) => setChallengeCategoryFilter(e.target.value)}>
-                    <option value="ALL">전체</option>
-                    {challengeCategories.map((category) => (
-                      <option key={category} value={category}>{category}</option>
-                    ))}
-                  </select>
-                </label>
+              <div className="module-content">
+                <div className="fb-section-border">
+                  <div className="radio-tabs">
+                    <button type="button" className={`click-effect ${filterTab === "category" ? "active" : ""}`} onClick={() => setFilterTab("category")}><span>Category</span></button>
+                    <button type="button" className={`click-effect ${filterTab === "status" ? "active" : ""}`} onClick={() => setFilterTab("status")}><span>Status</span></button>
+                  </div>
+                  <div className="tab-content-container module-scrollable">
+                    {filterTab === "category" ? (
+                      <div className="radio-tab-content active" data-tab="category" id="category-filter-content">
+                        <ul className="radio-list">
+                          <li>
+                            <button type="button" className={`click-effect ${challengeCategoryFilter === "ALL" ? "active" : ""}`} onClick={() => setChallengeCategoryFilter("ALL")}>
+                              <span>All</span>
+                            </button>
+                          </li>
+                          {challengeCategories.map((category) => (
+                            <li key={category}>
+                              <button type="button" className={`click-effect ${challengeCategoryFilter === category ? "active" : ""}`} onClick={() => setChallengeCategoryFilter(category)}>
+                                <span>{category}</span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : (
+                      <div className="radio-tab-content active" data-tab="status" id="status-filter-content">
+                        <ul className="radio-list">
+                          {[
+                            ["ALL", "All"],
+                            ["OPEN", "Completed"],
+                            ["DRAFT", "Remaining"],
+                            ["CLOSED", "Closed"],
+                          ].map(([value, label]) => (
+                            <li key={value}>
+                              <button type="button" className={`click-effect ${challengeStatusFilter === value ? "active" : ""}`} onClick={() => setChallengeStatusFilter(value as "ALL" | "OPEN" | "DRAFT" | "CLOSED")}>
+                                <span>{label}</span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
               <div className="challenge-list" data-testid="challenge-list">
                 {rankedChallenges.length === 0 ? <p className="empty">현재 필터에 맞는 문제가 없습니다.</p> : null}
@@ -2450,6 +2498,11 @@ export function App() {
               <section id="arena-leaderboard" className={`panel board-panel fb-module fb-module-leaderboard ${arenaModules.leaderboard ? "module-open" : "module-closed"}`}>
                 <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("leaderboard")}><h2>리더보드</h2><span>{leaderboard.length}팀</span></button>
                 <div className="module-body">
+                <div className="module-viewmode-strip">
+                  <button type="button" className={`gameboard-toggle ${leaderboardViewMode === "compact" ? "active" : ""}`} onClick={() => setLeaderboardViewMode("compact")}>Module</button>
+                  <button type="button" className={`gameboard-toggle ${leaderboardViewMode === "full" ? "active" : ""}`} onClick={() => setLeaderboardViewMode("full")}>View Mode</button>
+                </div>
+                {leaderboardViewMode === "compact" ? (
                 <div className="module-content module-content-open">
                   <div className="fb-section-border">
                     <div className="module-top player-info">
@@ -2479,6 +2532,25 @@ export function App() {
                     </div>
                   </div>
                 </div>
+                ) : (
+                  <div className="module-content module-scrollable leaderboard-viewmode">
+                    <ul className="leaderboard-module-list">
+                      {expandedLeaderboard.map((entry) => (
+                        <li key={`leaderboard-viewmode-${entry.teamId}`} className="fb-user-card">
+                          <div className="user-avatar">
+                            <span className={`team-badge-mark ${entry.teamId === selectedTeamId ? "active" : ""}`}>{entry.teamName.slice(0, 2).toUpperCase()}</span>
+                          </div>
+                          <div className="player-info">
+                            <h6>{entry.teamName}</h6>
+                            <span className="player-rank">Rank {entry.rank}</span>
+                            <br />
+                            <span className="player-score">{entry.totalScore} pts</span>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 <div className="leader-impact-strip">
                   {leaderboardImpactCards.map((item) => (
                     <article key={item.label} className={`leader-impact-card ${item.tone}`}>
@@ -2577,6 +2649,10 @@ export function App() {
               <section id="arena-feed" className={`panel board-panel fb-module fb-module-announcements ${arenaModules.feed ? "module-open" : "module-closed"}`}>
                 <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("feed")}><h2>전장 피드</h2><span>{announcements.length}개</span></button>
                 <div className="module-body">
+                <div className="module-viewmode-strip">
+                  <button type="button" className={`gameboard-toggle ${activityViewMode === "compact" ? "active" : ""}`} onClick={() => setActivityViewMode("compact")}>Module</button>
+                  <button type="button" className={`gameboard-toggle ${activityViewMode === "full" ? "active" : ""}`} onClick={() => setActivityViewMode("full")}>View Mode</button>
+                </div>
                 <div className={`feed-signal feed-signal-${eventPulseTone}`}>
                   <strong>최근 브리핑</strong>
                   <span>{recentAnnouncements[0] ? recentAnnouncements[0].title : "아직 공지가 없습니다."}</span>
@@ -2642,22 +2718,45 @@ export function App() {
                   </section>
                 </div>
                 <div className="announcement-list">
-                  <div className="module-content module-content-open">
-                    <div className="fb-section-border">
-                      <div className="module-scrollable">
-                        <ul className="activity-stream announcements-list">
-                          {announcements.map((announcement) => (
-                            <li key={announcement.id}>
-                              [{new Date(announcement.createdAt).toLocaleTimeString()}]
-                              <span className="announcement-highlight">
-                                {announcement.title}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
+                  {activityViewMode === "compact" ? (
+                    <div className="module-content module-content-open">
+                      <div className="fb-section-border">
+                        <div className="module-scrollable">
+                          <ul className="activity-stream announcements-list">
+                            {announcements.map((announcement) => (
+                              <li key={announcement.id}>
+                                [{new Date(announcement.createdAt).toLocaleTimeString()}]
+                                <span className="announcement-highlight">
+                                  {announcement.title}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="module-content">
+                      <div className="fb-section-border">
+                        <div className="module-scrollable">
+                          <ul className="activity-stream announcements-list">
+                            {liveEventCards.map((item, index) => (
+                              <li key={`activity-viewmode-live-${index}`} className="opponent-team">
+                                [{new Date(item.receivedAt).toLocaleTimeString()}]
+                                <span className="opponent-name">{item.label}</span>
+                              </li>
+                            ))}
+                            {briefingCards.map((item) => (
+                              <li key={`activity-viewmode-briefing-${item.id}`} className="opponent-team">
+                                [{new Date(item.createdAt).toLocaleTimeString()}]
+                                <span className="announcement-highlight">{item.title}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
                 </div>
               </section>
