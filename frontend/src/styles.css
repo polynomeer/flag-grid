@@ -3244,9 +3244,9 @@ button[type="submit"]:hover {
 .admin-nav-shell {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr) 220px;
-  gap: 18px;
+  gap: 14px;
   align-items: start;
-  padding: 18px 24px;
+  padding: 14px 20px;
   border: 1px solid rgba(126, 208, 224, 0.16);
   background:
     linear-gradient(180deg, rgba(11, 26, 40, 0.9), rgba(7, 17, 28, 0.92)),
@@ -3265,7 +3265,7 @@ button[type="submit"]:hover {
 .admin-nav-footer {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
 .admin-nav-links {
@@ -3274,14 +3274,14 @@ button[type="submit"]:hover {
 
 .admin-nav-controls {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   align-content: start;
 }
 
 .admin-nav-status {
   display: grid;
   gap: 2px;
-  padding: 10px 12px;
+  padding: 8px 10px;
   border: 1px solid rgba(126, 208, 224, 0.16);
   background: rgba(8, 20, 33, 0.68);
 }
@@ -3304,11 +3304,12 @@ button[type="submit"]:hover {
 }
 
 .admin-nav-link {
-  min-height: 36px;
-  padding: 8px 12px;
+  min-height: 32px;
+  padding: 6px 10px;
   border: 1px solid rgba(126, 208, 224, 0.18);
   background: rgba(8, 20, 33, 0.74);
   color: var(--muted);
+  font-size: 0.74rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -3351,16 +3352,17 @@ button[type="submit"]:hover {
 .admin-subnav-shell {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   padding: 0 4px;
 }
 
 .admin-subnav-link {
-  min-height: 34px;
-  padding: 7px 12px;
+  min-height: 30px;
+  padding: 6px 10px;
   border: 1px solid rgba(126, 208, 224, 0.16);
   background: rgba(11, 26, 40, 0.52);
   color: var(--muted);
+  font-size: 0.72rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
