@@ -239,6 +239,7 @@
 3. 필요 시 KOTH, LiveSync, 고급 운영 자동화를 후속 단계로 분리합니다.
 
 ## 최근 진행 메모
+- 2026-08-26: 로그인 후 화면에 `p=viewmode` 분기를 추가하고, 원본 FBCTF처럼 월드맵 + `Leaderboard`/`Activity`/`Game Clock` 중심의 관전자 페이지를 분리했습니다.
 - 2026-08-26: `Game Clock`, `Filter`, `Leaderboard View Mode`, `Activity View Mode`를 원본 FBCTF 모듈 계층 기준으로 이식해 좌우 레일의 조작 흐름을 원본 구조에 더 가깝게 맞췄습니다.
 - 2026-08-26: `leaderboard`, `teams`, `announcements`, `activity` 모듈을 원본 FBCTF `game` 위젯 구조에 가깝게 재배치해 `module-content`, `fb-section-border`, `grid-list`, `activity-stream` 패턴을 직접 이식했습니다.
 - 2026-08-26: `main`, `countdown`, `rules`, `login`, `registration` 공개 페이지를 SPA 내부에서 원본 FBCTF 페이지 상태처럼 분리해 네비게이션과 레이아웃을 직접 이식했습니다.

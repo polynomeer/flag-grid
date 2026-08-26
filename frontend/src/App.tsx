@@ -181,6 +181,7 @@ type ArenaModuleKey = "registry" | "detail" | "intel" | "leaderboard" | "feed";
 type PublicPage = "main" | "countdown" | "rules" | "login" | "registration";
 type FilterTab = "category" | "status";
 type ModuleViewMode = "compact" | "full";
+type LoggedInPage = "game" | "viewmode" | "admin";
 
 const teamStorageKey = (competitionId: number) => `flaggrid.team.${competitionId}`;
 const arenaModuleStorageKey = "flaggrid.arena.modules";
@@ -610,12 +611,14 @@ export function App() {
     "첨부 파일과 공지 브리핑은 전장 피드와 함께 확인해야 합니다.",
   ];
   const publicPageParam = new URLSearchParams(location.search).get("page");
+  const appPageParam = new URLSearchParams(location.search).get("p");
   const publicPage: PublicPage = publicPageParam === "countdown"
     || publicPageParam === "rules"
     || publicPageParam === "login"
     || publicPageParam === "registration"
     ? publicPageParam
     : "main";
+  const appPage: LoggedInPage = appPageParam === "viewmode" || appPageParam === "admin" ? appPageParam : "game";
   const publicCompetition = competition ?? competitions[0] ?? null;
   const publicCountdown = buildPublicCountdown(publicCompetition?.startsAt ?? null);
   const arenaTimeline = [
@@ -1700,6 +1703,10 @@ export function App() {
     navigate(page === "main" ? "/" : `/?page=${page}`);
   }
 
+  function navigateAppPage(page: LoggedInPage) {
+    navigate(page === "game" ? "/" : `/?p=${page}`);
+  }
+
   function updateRegistrationMember(index: number, key: "name" | "email", value: string) {
     setRegistrationDraft((current) => ({
       ...current,
@@ -1843,12 +1850,165 @@ export function App() {
     );
   }
 
+  if (appPage === "viewmode") {
+    return (
+      <main className="app-shell fbctf-port-shell viewmode-shell">
+        <section className="masthead masthead-viewmode">
+          <nav className="masthead-nav masthead-nav-left" aria-label="viewmode navigation">
+            <button type="button" className="masthead-link" onClick={() => navigateAppPage("game")}>Gameboard</button>
+          </nav>
+          <div className="masthead-brand">
+            <p className="eyebrow">FLAGGRID // VIEW MODE</p>
+            <h1>FlagGrid</h1>
+            <p className="lede">원본 FBCTF `viewmode` 구조를 기준으로 리더보드, 활동, 경기 시계만 집중해서 노출합니다.</p>
+          </div>
+          <nav className="masthead-nav masthead-nav-right" aria-label="viewmode controls">
+            <button type="button" className="masthead-link" onClick={() => setOverlayView("scoreboard")}>Scoreboard</button>
+            <button type="button" className="masthead-link" onClick={() => navigateAppPage("game")}>Return</button>
+          </nav>
+        </section>
+
+        <section className="viewmode-stage">
+          <div className="war-map-board viewmode-map-board">
+            <div className="war-map-stage">
+              <div className="war-map-glow" />
+              <div className="war-map-surface" />
+              {warMapChallenges.map((item) => (
+                <button
+                  key={`viewmode-war-${item.challenge.id}`}
+                  type="button"
+                  className={`war-map-pin ${item.isSelected ? "active" : ""}`}
+                  style={{ left: item.slot.left, top: item.slot.top }}
+                  onClick={() => setSelectedChallengeId(item.challenge.id)}
+                >
+                  <span>{item.challenge.title}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <section className="viewmode-grid">
+            <section className="panel fb-module fb-module-leaderboard module-open">
+              <div className="panel-head"><h2>Leaderboard</h2><span>{expandedLeaderboard.length} teams</span></div>
+              <div className="module-body">
+                <div className="module-content module-scrollable leaderboard-viewmode">
+                  <ul className="leaderboard-module-list">
+                    {expandedLeaderboard.map((entry) => (
+                      <li key={`viewer-leader-${entry.teamId}`} className="fb-user-card">
+                        <div className="user-avatar">
+                          <span className={`team-badge-mark ${entry.teamId === selectedTeamId ? "active" : ""}`}>{entry.teamName.slice(0, 2).toUpperCase()}</span>
+                        </div>
+                        <div className="player-info">
+                          <h6>{entry.teamName}</h6>
+                          <span className="player-rank">Rank {entry.rank}</span>
+                          <br />
+                          <span className="player-score">{entry.totalScore} pts</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </section>
+
+            <section className="panel fb-module fb-module-announcements module-open">
+              <div className="panel-head"><h2>Activity</h2><span>{liveEventCards.length + briefingCards.length} items</span></div>
+              <div className="module-body">
+                <div className="module-content">
+                  <div className="fb-section-border">
+                    <div className="module-scrollable">
+                      <ul className="activity-stream announcements-list">
+                        {liveEventCards.map((item, index) => (
+                          <li key={`viewer-activity-live-${index}`} className="opponent-team">
+                            [{new Date(item.receivedAt).toLocaleTimeString()}]
+                            <span className="opponent-name">{item.label}</span>
+                          </li>
+                        ))}
+                        {briefingCards.map((item) => (
+                          <li key={`viewer-activity-briefing-${item.id}`} className="opponent-team">
+                            [{new Date(item.createdAt).toLocaleTimeString()}]
+                            <span className="announcement-highlight">{item.title}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section className="panel fb-module fb-module-clock module-open">
+              <div className="panel-head"><h2>Game Clock</h2><span>{competitionClock.progressLabel}</span></div>
+              <div className="module-body">
+                <div className="module-content module-scrollable">
+                  <div className="game-clock fb-numbers">
+                    <span className="clock-hours">{competitionClock.headline}</span>
+                  </div>
+                  <div className="game-progress fb-progress-bar">
+                    <span className="label label--left">[Start]</span>
+                    <span className="label label--right">[End]</span>
+                    <div className="indicator game-progress-indicator">
+                      {gameClockSegments.map((active, index) => (
+                        <span key={`viewer-clock-segment-${index}`} className={`indicator-cell ${active ? "active" : ""}`} />
+                      ))}
+                    </div>
+                  </div>
+                  <div className="clock-meta-grid">
+                    <article><span>다음 전환</span><strong>{competitionClock.nextLabel}</strong><small>{competitionClock.nextTime}</small></article>
+                    <article><span>상태</span><strong>{competitionClock.statusLabel}</strong><small>{competitionClock.phaseSummary}</small></article>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </section>
+        </section>
+
+        {overlayView ? (
+          <div className="fb-overlay-backdrop" role="presentation" onClick={() => setOverlayView(null)}>
+            <section
+              className={`fb-overlay-panel fb-overlay-${overlayView}`}
+              role="dialog"
+              aria-modal="true"
+              aria-label={overlayView}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="fb-overlay-head">
+                <div>
+                  <span className="eyebrow">FBCTF OVERLAY</span>
+                  <h2>{overlayView === "scoreboard" ? "Scoreboard" : overlayView === "account" ? "Account" : "Rules"}</h2>
+                </div>
+                <button type="button" className="ghost-button" onClick={() => setOverlayView(null)}>Close</button>
+              </div>
+              <div className="fb-overlay-body">
+                <div className="overlay-scoreboard-list">
+                  {expandedLeaderboard.map((entry) => (
+                    <button
+                      key={`overlay-viewmode-${entry.teamId}`}
+                      type="button"
+                      className={`overlay-scoreboard-row ${entry.teamId === selectedTeamId ? "active" : ""}`}
+                      onClick={() => setSelectedTeamId(entry.teamId)}
+                    >
+                      <strong>#{entry.rank}</strong>
+                      <span>{entry.teamName}</span>
+                      <em>{entry.totalScore}점</em>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </section>
+          </div>
+        ) : null}
+      </main>
+    );
+  }
+
   return (
     <main className="app-shell fbctf-port-shell">
       <section className="masthead">
         <nav className="masthead-nav masthead-nav-left" aria-label="arena navigation">
           <button type="button" className="masthead-link active" onClick={() => focusArenaSection("arena-registry")}>Challenges</button>
           <button type="button" className="masthead-link" onClick={() => setOverlayView("scoreboard")}>Scoreboard</button>
+          <button type="button" className="masthead-link" onClick={() => navigateAppPage("viewmode")}>View Mode</button>
           <button type="button" className="masthead-link" onClick={() => focusArenaSection("arena-feed")}>Briefing</button>
         </nav>
         <div className="masthead-brand">
