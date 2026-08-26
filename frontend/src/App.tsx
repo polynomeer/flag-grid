@@ -2037,6 +2037,24 @@ export function App() {
           </span>
         </nav>
       </section>
+      {isAdminPage ? (
+        <section className="admin-nav-shell" aria-label="admin navigation">
+          <div className="admin-nav-header">
+            <h2>Game Admin</h2>
+          </div>
+          <nav className="admin-nav-links">
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-configuration")}>Configuration</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-controls")}>Controls</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-announcements")}>Announcements</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-teams")}>Teams</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-logs")}>Game Logs</button>
+          </nav>
+          <div className="admin-nav-footer">
+            <button type="button" className="admin-nav-link" onClick={() => navigateAppPage("game")}>Gameboard</button>
+            <button type="button" className="admin-nav-link" onClick={() => setOverlayView("account")}>Account</button>
+          </div>
+        </section>
+      ) : null}
 
       <section className={`workspace ${isAdminPage ? "workspace-admin-page" : hasStaffWorkspace ? "workspace-admin" : ""}`}>
         <aside className="rail">
@@ -2958,10 +2976,10 @@ export function App() {
             </section>
 
             {(canViewOperationsOverview || canOperateCompetition) ? (
-              <section className="ops-cluster">
+              <section id="admin-controls" className="ops-cluster">
                 <div className="ops-section-label">대회 제어 레일</div>
                 {canViewOperationsOverview && competitionOverview ? (
-                  <section className="panel ops-panel">
+                  <section id="admin-configuration" className="panel ops-panel">
                     <div className="panel-head"><h2>운영 개요</h2><span>{competitionStatusLabel(competitionOverview.competition.status)}</span></div>
                     <div className="ops-action-queue">
                       {opsActionQueue.map((item, index) => (
@@ -3078,7 +3096,7 @@ export function App() {
             ) : null}
 
             {canManageChallenges ? (
-              <section className="ops-cluster">
+              <section id="admin-teams" className="ops-cluster">
                 <div className="ops-section-label">문제 운영 베이</div>
                 <section className="panel ops-panel">
                   <div className="panel-head"><h2>문제 생성</h2></div>
@@ -3221,7 +3239,7 @@ export function App() {
               <section className="ops-cluster">
                 <div className="ops-section-label">운영 제어실</div>
                 {canOperateCompetition ? (
-                  <section className="panel ops-panel">
+                  <section id="admin-announcements" className="panel ops-panel">
                     <div className="panel-head"><h2>공지 작성</h2></div>
                     <div className="ops-form-sequence">
                       <article className="ops-sequence-card">
@@ -3291,7 +3309,7 @@ export function App() {
                 ) : null}
 
                 {canReadAuditLogs ? (
-                  <section ref={auditPanelRef} className="panel ops-panel">
+                  <section id="admin-logs" ref={auditPanelRef} className="panel ops-panel">
                     <div className="panel-head"><h2>감사 로그</h2></div>
                     <div className="audit-summary-strip">
                       {auditSummaryCards.map((item) => (
