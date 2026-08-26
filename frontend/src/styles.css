@@ -2492,8 +2492,8 @@ code,
 }
 
 .app-shell {
-  width: min(1680px, calc(100% - 24px));
-  padding-top: 12px;
+  width: min(1640px, calc(100% - 18px));
+  padding-top: 8px;
 }
 
 .app-shell::before {
@@ -2505,8 +2505,8 @@ code,
 .masthead {
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
-  padding: 14px 22px;
+  gap: 12px;
+  padding: 10px 18px;
   border-top: 1px solid var(--line-strong);
   border-bottom: 1px solid var(--line-strong);
   border-left: 0;
@@ -2518,7 +2518,7 @@ code,
 .masthead-nav {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
 }
 
 .masthead-nav-left {
@@ -2536,7 +2536,7 @@ code,
   padding: 0;
   background: transparent;
   color: var(--accent);
-  font-size: 0.92rem;
+  font-size: 0.84rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-decoration: none;
@@ -2562,7 +2562,7 @@ code,
 }
 
 .masthead-brand {
-  min-width: 320px;
+  min-width: 290px;
   text-align: center;
 }
 
@@ -2575,24 +2575,24 @@ code,
 h1 {
   max-width: none;
   font-family: "Carbon", "Purista", sans-serif;
-  font-size: clamp(2.6rem, 5vw, 4rem);
+  font-size: clamp(2.3rem, 4.2vw, 3.5rem);
   letter-spacing: 0.02em;
   line-height: 0.9;
 }
 
 .lede {
   max-width: 46ch;
-  margin: 10px auto 0;
+  margin: 8px auto 0;
   color: rgba(183, 215, 223, 0.86);
-  font-size: 0.9rem;
-  line-height: 1.45;
+  font-size: 0.82rem;
+  line-height: 1.35;
 }
 
 .brand-status {
   display: inline-grid;
   gap: 4px;
-  margin-top: 12px;
-  padding: 10px 18px;
+  margin-top: 10px;
+  padding: 8px 14px;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   background: rgba(7, 18, 31, 0.72);
@@ -2630,7 +2630,7 @@ h1 {
 }
 
 .workspace {
-  gap: 12px;
+  gap: 10px;
 }
 
 .panel {
@@ -2805,17 +2805,17 @@ button[type="submit"]:hover {
 
 .fb-gameboard-stage {
   display: grid;
-  gap: 14px;
+  gap: 10px;
 }
 
 .fb-gameboard-grid {
-  grid-template-columns: minmax(260px, 23%) minmax(0, 1fr) minmax(300px, 29%);
+  grid-template-columns: minmax(250px, 22%) minmax(0, 1fr) minmax(280px, 25%);
   align-items: start;
 }
 
 .fb-column {
   display: grid;
-  gap: 14px;
+  gap: 10px;
   align-content: start;
 }
 
@@ -2831,7 +2831,7 @@ button[type="submit"]:hover {
 
 .fb-module > .panel-head,
 .fb-listview-inline > .panel-head {
-  padding: 10px 14px;
+  padding: 8px 12px;
 }
 
 .fb-module-filter,
@@ -2853,7 +2853,7 @@ button[type="submit"]:hover {
 }
 
 .module-body > * {
-  margin: 0 18px 18px;
+  margin: 0 14px 14px;
 }
 
 .module-closed {
@@ -2871,7 +2871,7 @@ button[type="submit"]:hover {
 }
 
 .module-content-open {
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 .module-viewmode-strip {
@@ -2886,12 +2886,12 @@ button[type="submit"]:hover {
 }
 
 .module-top {
-  padding: 10px 0;
+  padding: 8px 0;
 }
 
 .module-scrollable {
   display: grid;
-  gap: 12px;
+  gap: 10px;
 }
 
 .game-clock {
@@ -2906,13 +2906,13 @@ button[type="submit"]:hover {
 .clock-meta-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
 }
 
 .clock-meta-grid article {
   display: grid;
   gap: 6px;
-  padding: 12px;
+  padding: 10px;
   border: 1px solid rgba(126, 208, 224, 0.16);
   background: rgba(8, 18, 30, 0.5);
 }
@@ -3019,7 +3019,7 @@ button[type="submit"]:hover {
 .grid-list {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
 .team-badge-button,
@@ -3060,7 +3060,7 @@ button[type="submit"]:hover {
 }
 
 .player-info {
-  padding: 12px 14px;
+  padding: 10px 12px;
   border-bottom: 1px solid rgba(126, 208, 224, 0.18);
 }
 
@@ -3084,15 +3084,15 @@ button[type="submit"]:hover {
 }
 
 .fb-user-card + .fb-user-card {
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 .fb-user-card-button {
   display: grid;
   grid-template-columns: 68px minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
-  padding: 10px 0;
+  gap: 10px;
+  padding: 8px 0;
 }
 
 .user-avatar {
@@ -3445,17 +3445,17 @@ button[type="submit"]:hover {
 
 .viewmode-stage {
   display: grid;
-  gap: 22px;
+  gap: 16px;
 }
 
 .viewmode-map-board {
-  min-height: 320px;
+  min-height: 290px;
 }
 
 .viewmode-grid {
   display: grid;
   grid-template-columns: 1.1fr 1fr 0.8fr;
-  gap: 18px;
+  gap: 12px;
   align-items: start;
 }
 
@@ -3489,8 +3489,8 @@ button[type="submit"]:hover {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 14px;
-  padding: 6px;
+  margin-top: 10px;
+  padding: 4px;
   border: 1px solid rgba(126, 208, 224, 0.22);
   background: rgba(7, 18, 31, 0.82);
 }
@@ -3514,13 +3514,13 @@ button[type="submit"]:hover {
 .fb-listview-inline {
   display: grid;
   gap: 0;
-  margin-top: 18px;
+  margin-top: 14px;
   border-top: 1px solid rgba(126, 208, 224, 0.22);
 }
 
 .listview-table-wrap {
   overflow: auto;
-  padding: 10px 0 0;
+  padding: 8px 0 0;
 }
 
 .listview-table {
@@ -3530,7 +3530,7 @@ button[type="submit"]:hover {
 }
 
 .listview-table td {
-  padding: 14px 12px;
+  padding: 10px 10px;
   background: rgba(32, 54, 75, 0.36);
   color: var(--muted-strong);
   cursor: pointer;
