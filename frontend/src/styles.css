@@ -1123,6 +1123,7 @@ textarea:disabled {
   background: rgba(7, 18, 31, 0.88);
   text-align: left;
   transform: translate(-50%, -50%);
+  animation: warMapFloat 4.8s ease-in-out infinite;
 }
 
 .war-map-marker::before {
@@ -1139,6 +1140,7 @@ textarea:disabled {
 .war-map-marker.active {
   border-color: rgba(234, 212, 77, 0.74);
   box-shadow: 0 0 0 1px rgba(234, 212, 77, 0.16);
+  animation-duration: 3.2s;
 }
 
 .war-map-marker.active::before {
@@ -2841,20 +2843,27 @@ button[type="submit"]:hover {
     linear-gradient(180deg, rgba(7, 18, 31, 0.98), rgba(5, 16, 28, 0.96));
 }
 
+.module-body {
+  display: grid;
+  overflow: hidden;
+  max-height: 2200px;
+  opacity: 1;
+  transform: translateY(0);
+  transition: max-height 280ms ease, opacity 220ms ease, transform 220ms ease;
+}
+
+.module-body > * {
+  margin: 0 18px 18px;
+}
+
 .module-closed {
   min-height: 0;
 }
 
-.module-closed > :not(.panel-head) {
-  display: none;
-}
-
-.fb-module-filter > :not(.panel-head),
-.fb-module-board > :not(.panel-head),
-.fb-module-leaderboard > :not(.panel-head),
-.fb-module-announcements > :not(.panel-head),
-.fb-module-teams > :not(.panel-head) {
-  margin: 0 18px 18px;
+.module-closed .module-body {
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(-6px);
 }
 
 .fb-module-board > .hero-statusbar,
@@ -2971,6 +2980,7 @@ button[type="submit"]:hover {
     linear-gradient(180deg, rgba(7, 18, 31, 0.98), rgba(5, 16, 28, 0.98)),
     url("/fbctf/img/bg--world.svg") center center / 60% no-repeat;
   box-shadow: 0 28px 120px rgba(0, 0, 0, 0.55);
+  animation: overlayRise 180ms ease;
 }
 
 .fb-overlay-head {
@@ -3074,6 +3084,27 @@ button[type="submit"]:hover {
 
 .overlay-action-row {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@keyframes warMapFloat {
+  0%,
+  100% {
+    transform: translate(-50%, -50%);
+  }
+  50% {
+    transform: translate(-50%, calc(-50% - 4px));
+  }
+}
+
+@keyframes overlayRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (max-width: 900px) {

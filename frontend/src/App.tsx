@@ -1855,8 +1855,7 @@ export function App() {
             <div className="fb-column fb-column-left">
             <div id="arena-registry" className={`panel fb-module fb-module-filter ${arenaModules.registry ? "module-open" : "module-closed"}`}>
               <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("registry")}><h2>문제 레지스트리</h2><span>{selectedChallenge ? `선택 #${selectedChallenge.id}` : "선택 없음"}</span></button>
-              {arenaModules.registry ? (
-              <>
+              <div className="module-body">
               <p className="rail-note">카테고리와 점수를 기준으로 현재 열려 있는 전장을 훑고, 우측 보드에서 바로 풀이 흐름을 이어갑니다.</p>
               <div className="registry-summary">
                 <article><span>공개</span><strong>{openChallengeCount}</strong></article>
@@ -1934,15 +1933,15 @@ export function App() {
                   </table>
                 </div>
               </div>
-              </>
-              ) : null}
+              </div>
             </div>
             </div>
 
             <div className="fb-column fb-column-center">
             <div className={`panel detail-panel fb-module fb-module-board ${arenaModules.detail ? "module-open" : "module-closed"}`}>
               <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("detail")}><h2>{selectedChallenge?.title ?? "문제를 선택하세요"}</h2>{selectedChallenge ? <span>{selectedChallenge.score}점</span> : null}</button>
-              {arenaModules.detail && selectedChallenge ? (
+              <div className="module-body">
+              {selectedChallenge ? (
                 <>
                   <div className="war-map-board">
                     <div className="war-map-stage">
@@ -2140,15 +2139,15 @@ export function App() {
                     </section>
                   </div>
                 </>
-              ) : arenaModules.detail ? <p className="empty">이 대회에 공개된 문제가 아직 없습니다.</p> : null}
+              ) : <p className="empty">이 대회에 공개된 문제가 아직 없습니다.</p>}
+              </div>
             </div>
             </div>
 
             <div className="side-stack fb-column fb-column-right">
               <section id="arena-intel" className={`panel board-panel fb-module fb-module-teams ${arenaModules.intel ? "module-open" : "module-closed"}`}>
                 <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("intel")}><h2>팀 인텔</h2><span>{selectedTeam ? selectedTeam.name : "팀 필요"}</span></button>
-                {arenaModules.intel ? (
-                <>
+                <div className="module-body">
                 <div className="team-intel-grid">
                   <article>
                     <span>스쿼드</span>
@@ -2220,14 +2219,12 @@ export function App() {
                     </article>
                   ))}
                 </div>
-                </>
-                ) : null}
+                </div>
               </section>
 
               <section id="arena-leaderboard" className={`panel board-panel fb-module fb-module-leaderboard ${arenaModules.leaderboard ? "module-open" : "module-closed"}`}>
                 <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("leaderboard")}><h2>리더보드</h2><span>{leaderboard.length}팀</span></button>
-                {arenaModules.leaderboard ? (
-                <>
+                <div className="module-body">
                 <div className="leader-impact-strip">
                   {leaderboardImpactCards.map((item) => (
                     <article key={item.label} className={`leader-impact-card ${item.tone}`}>
@@ -2320,14 +2317,12 @@ export function App() {
                   ))}
                 </div>
                 {lastSubmission ? <div className="last-result"><span>최근 제출 #{lastSubmission.submissionId}</span><strong>{lastSubmission.result}</strong></div> : null}
-                </>
-                ) : null}
+                </div>
               </section>
 
               <section id="arena-feed" className={`panel board-panel fb-module fb-module-announcements ${arenaModules.feed ? "module-open" : "module-closed"}`}>
                 <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("feed")}><h2>전장 피드</h2><span>{announcements.length}개</span></button>
-                {arenaModules.feed ? (
-                <>
+                <div className="module-body">
                 <div className={`feed-signal feed-signal-${eventPulseTone}`}>
                   <strong>최근 브리핑</strong>
                   <span>{recentAnnouncements[0] ? recentAnnouncements[0].title : "아직 공지가 없습니다."}</span>
@@ -2401,8 +2396,7 @@ export function App() {
                     </article>
                   ))}
                 </div>
-                </>
-                ) : null}
+                </div>
               </section>
             </div>
           </section>
