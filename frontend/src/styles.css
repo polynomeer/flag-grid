@@ -4007,6 +4007,58 @@ button[type="submit"]:hover {
   margin-top: 24px;
 }
 
+.fb-choose-emblem {
+  padding: 34px 0 26px;
+}
+
+.fb-choose-emblem h6 {
+  margin: 0;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #b3dce4;
+}
+
+.fb-choose-emblem h6 + h6 {
+  margin-top: 8px;
+}
+
+.fb-choose-emblem .emblem-carousel {
+  width: min(920px, calc(100% - 40px));
+  margin: 18px auto 0;
+  padding: 18px 20px;
+  background: rgba(4, 11, 18, 0.88);
+  border: 1px solid rgba(126, 208, 224, 0.18);
+}
+
+.registration-emblem-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.registration-emblem-button {
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  text-align: center;
+}
+
+.registration-emblem-button .team-badge-mark {
+  width: 100%;
+  min-width: 0;
+  min-height: 72px;
+  font-size: 1.45rem;
+}
+
+.registration-emblem-button.active .team-badge-mark {
+  border-color: rgba(234, 212, 77, 0.72);
+  color: #ead44d;
+}
+
 .public-member-list {
   display: grid;
   gap: 14px;
@@ -4131,6 +4183,7 @@ button[type="submit"]:hover {
   .public-countdown,
   .public-member-row,
   .public-registration-fields,
+  .registration-emblem-grid,
   .public-rule-section,
   .public-login-box .el--text,
   .public-registration-box .el--text {

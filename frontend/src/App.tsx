@@ -182,6 +182,7 @@ type PublicPage = "main" | "countdown" | "rules" | "login" | "registration";
 type FilterTab = "category" | "status";
 type ModuleViewMode = "compact" | "full";
 type LoggedInPage = "game" | "viewmode" | "admin";
+const REGISTRATION_EMBLEMS = ["KR", "CT", "FB", "42", "OS", "PK", "AI", "DB", "RF", "IO", "VM", "NX"] as const;
 
 const teamStorageKey = (competitionId: number) => `flaggrid.team.${competitionId}`;
 const arenaModuleStorageKey = "flaggrid.arena.modules";
@@ -318,6 +319,7 @@ export function App() {
       { name: "", email: "" },
     ],
   });
+  const [selectedRegistrationEmblem, setSelectedRegistrationEmblem] = useState<(typeof REGISTRATION_EMBLEMS)[number]>(REGISTRATION_EMBLEMS[0]);
   const [arenaModules, setArenaModules] = useState<Record<ArenaModuleKey, boolean>>(() => ({
     registry: true,
     detail: true,
@@ -1864,6 +1866,27 @@ export function App() {
                       <input name="token" autoComplete="off" value={registrationDraft.token} onChange={(e) => setRegistrationDraft((current) => ({ ...current, token: e.target.value }))} />
                     </div>
                   </fieldset>
+                  <div className="fb-choose-emblem">
+                    <h6>Choose an Emblem</h6>
+                    <h6><a href="#" onClick={(event) => event.preventDefault()}>or upload your own</a></h6>
+                    <div className="emblem-carousel">
+                      <div className="slides">
+                        <ul className="registration-emblem-grid">
+                          {REGISTRATION_EMBLEMS.map((emblem) => (
+                            <li key={emblem}>
+                              <button
+                                type="button"
+                                className={`registration-emblem-button ${selectedRegistrationEmblem === emblem ? "active" : ""}`}
+                                onClick={() => setSelectedRegistrationEmblem(emblem)}
+                              >
+                                <span className={`team-badge-mark ${selectedRegistrationEmblem === emblem ? "active" : ""}`}>{emblem}</span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
                   <p className="form-note public-form-note">Current backend onboarding still creates playable teams after login inside the arena. This page now mirrors the original FBCTF registration structure first.</p>
                   <div className="form-el--actions fb-container container--small public-actions public-actions-centered">
                     <button type="button" className="guest-play-button" onClick={() => navigatePublicPage("login")}>SIGN UP</button>
