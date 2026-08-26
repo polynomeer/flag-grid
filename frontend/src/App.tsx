@@ -1350,13 +1350,13 @@ export function App() {
   function competitionStatusLabel(status: string) {
     switch (status) {
       case "READY":
-        return "준비 완료";
+        return "Ready";
       case "RUNNING":
-        return "진행 중";
+        return "Running";
       case "FROZEN":
-        return "동결 중";
+        return "Frozen";
       case "FINISHED":
-        return "종료됨";
+        return "Finished";
       default:
         return status || "-";
     }
@@ -1365,11 +1365,11 @@ export function App() {
   function challengeStatusLabel(status: string) {
     switch (status) {
       case "DRAFT":
-        return "초안";
+        return "Draft";
       case "OPEN":
-        return "공개";
+        return "Open";
       case "CLOSED":
-        return "종료";
+        return "Closed";
       default:
         return status || "-";
     }
@@ -1378,13 +1378,13 @@ export function App() {
   function roleLabel(roleValue: string | null | undefined) {
     switch (roleValue) {
       case "USER":
-        return "참가자";
+        return "Player";
       case "AUTHOR":
-        return "출제자";
+        return "Author";
       case "OPERATOR":
-        return "운영자";
+        return "Operator";
       case "ADMIN":
-        return "관리자";
+        return "Admin";
       default:
         return roleValue ?? "-";
     }
@@ -1393,11 +1393,11 @@ export function App() {
   function scoreVisibilityLabel(value: string | null | undefined) {
     switch (value) {
       case "PUBLIC":
-        return "공개";
+        return "Public";
       case "PRIVATE":
-        return "비공개";
+        return "Private";
       case "FROZEN":
-        return "동결";
+        return "Frozen";
       default:
         return value ?? "-";
     }
@@ -1406,24 +1406,24 @@ export function App() {
   function teamStatusLabel(value: string | null | undefined) {
     switch (value) {
       case "ACTIVE":
-        return "활성";
+        return "Active";
       case "DISABLED":
-        return "비활성";
+        return "Disabled";
       case "PENDING":
-        return "대기";
+        return "Pending";
       default:
-        return value ?? "팀 상태 대기";
+        return value ?? "team status pending";
     }
   }
 
   function importJobStatusLabel(value: string) {
     switch (value) {
       case "STAGED":
-        return "스테이징 완료";
+        return "Staged";
       case "APPLIED":
-        return "적용 완료";
+        return "Applied";
       case "FAILED":
-        return "실패";
+        return "Failed";
       default:
         return value;
     }
@@ -1432,18 +1432,18 @@ export function App() {
   function eventStreamLabel(state: EventStreamState) {
     switch (state) {
       case "live":
-        return "실시간 연결됨";
+        return "Live";
       case "retrying":
-        return "재연결 중";
+        return "Retrying";
       case "connecting":
-        return "연결 준비 중";
+        return "Connecting";
       default:
-        return "대회 선택 대기";
+        return "Competition Pending";
     }
   }
 
   function formatDateTime(value: string | null) {
-    return value ? new Date(value).toLocaleString() : "없음";
+    return value ? new Date(value).toLocaleString() : "n/a";
   }
 
   function formatDuration(ms: number) {
@@ -1464,14 +1464,14 @@ export function App() {
   function buildCompetitionClock(competition: Competition | null, now: number) {
     if (competition == null) {
       return {
-        headline: "전장 대기",
-        detail: "대회를 선택하면 경기 시계와 단계 전환이 활성화됩니다.",
-        nextLabel: "대회 선택 필요",
-        nextTime: "없음",
-        statusLabel: "대기",
-        phaseSummary: "선택된 전장이 없습니다.",
+        headline: "Arena Pending",
+        detail: "Select a competition to activate the game clock and stage transitions.",
+        nextLabel: "Competition Required",
+        nextTime: "n/a",
+        statusLabel: "Pending",
+        phaseSummary: "No arena is currently selected.",
         progressPercent: 0,
-        progressLabel: "진행률 0%",
+        progressLabel: "Progress 0%",
         tone: "clock-idle",
       };
     }
@@ -1489,13 +1489,13 @@ export function App() {
     if (startAt != null && now < startAt) {
       return {
         headline: formatDuration(startAt - now),
-        detail: "시작 전 브리핑 구간입니다. 팀 편성, 공지, 초반 공략 분담을 마무리하세요.",
-        nextLabel: "Ready 오픈",
+        detail: "Pre-start briefing window. Finalize teams, announcements, and early opening routes.",
+        nextLabel: "Ready Opens",
         nextTime: formatDateTime(competition.startsAt),
         statusLabel: competitionStatusLabel(competition.status),
-        phaseSummary: "전장 진입 대기",
+        phaseSummary: "waiting for arena entry",
         progressPercent,
-        progressLabel: `시작까지 ${formatDuration(startAt - now)}`,
+        progressLabel: `Starts in ${formatDuration(startAt - now)}`,
         tone: "clock-ready",
       };
     }
@@ -1503,13 +1503,13 @@ export function App() {
     if (freezeAt != null && now < freezeAt) {
       return {
         headline: formatDuration(freezeAt - now),
-        detail: "현재 점수가 실시간으로 반영되는 공개 득점 구간입니다.",
-        nextLabel: "Freeze 진입",
+        detail: "Public scoring window with live score updates.",
+        nextLabel: "Freeze Starts",
         nextTime: formatDateTime(competition.freezesAt),
         statusLabel: competitionStatusLabel(competition.status),
-        phaseSummary: "공개 득점 구간",
+        phaseSummary: "public scoring window",
         progressPercent,
-        progressLabel: `전체 진행 ${progressPercent}%`,
+        progressLabel: `Overall progress ${progressPercent}%`,
         tone: "clock-live",
       };
     }
@@ -1517,26 +1517,26 @@ export function App() {
     if (endAt != null && now < endAt) {
       return {
         headline: formatDuration(endAt - now),
-        detail: "현재는 동결 구간입니다. 참가자 리더보드는 숨겨진 점수를 반영하지 않습니다.",
+        detail: "Freeze window. Player leaderboard does not include hidden scores.",
         nextLabel: "Finish",
         nextTime: formatDateTime(competition.endsAt),
         statusLabel: competitionStatusLabel(competition.status),
-        phaseSummary: "점수 동결 구간",
+        phaseSummary: "score freeze window",
         progressPercent,
-        progressLabel: `종료까지 ${formatDuration(endAt - now)}`,
+        progressLabel: `Ends in ${formatDuration(endAt - now)}`,
         tone: "clock-freeze",
       };
     }
 
     return {
       headline: "00:00:00",
-      detail: "경기가 종료되었습니다. 운영 기록과 최종 순위를 검토할 수 있습니다.",
-      nextLabel: "경기 종료",
+      detail: "Competition finished. Review operations records and final standings.",
+      nextLabel: "Finished",
       nextTime: formatDateTime(competition.endsAt),
       statusLabel: competitionStatusLabel(competition.status),
-      phaseSummary: "아카이브 단계",
+      phaseSummary: "archive stage",
       progressPercent: 100,
-      progressLabel: "전체 진행 100%",
+      progressLabel: "Overall progress 100%",
       tone: "clock-finished",
     };
   }
@@ -1549,7 +1549,7 @@ export function App() {
   ) {
     if (overview == null) {
       return [
-        { label: "운영 큐", headline: "개요 대기", detail: "대회를 선택하면 즉시 대응 큐를 계산합니다.", tone: "ops-action-idle" },
+        { label: "Ops Queue", headline: "Overview Pending", detail: "Select a competition to calculate the immediate response queue.", tone: "ops-action-idle" },
       ];
     }
 
@@ -1558,23 +1558,23 @@ export function App() {
     if (canOperate) {
       if (overview.competition.status === "READY") {
         items.push({
-          label: "즉시 제어",
-          headline: "진행 전 최종 점검",
-          detail: "상태 전이 전에 팀, 문제, 공지 기준 시각을 다시 확인하세요.",
+          label: "Immediate Control",
+          headline: "Final Checks Before Start",
+          detail: "Reconfirm teams, challenges, and announcement timing before the next transition.",
           tone: "ops-action-hot",
         });
       } else if (overview.competition.status === "RUNNING") {
         items.push({
-          label: "실시간 감시",
-          headline: "진행 중 이벤트 주시",
-          detail: `최근 제출 ${formatDateTime(overview.activity.lastSubmissionAt)} · 공지 ${overview.activity.announcements}건`,
+          label: "Live Watch",
+          headline: "Monitor Active Events",
+          detail: `Latest submission ${formatDateTime(overview.activity.lastSubmissionAt)} · announcements ${overview.activity.announcements}`,
           tone: "ops-action-live",
         });
       } else if (overview.competition.status === "FROZEN") {
         items.push({
-          label: "동결 운영",
-          headline: "점수 동결 구간",
-          detail: "참가자 노출 점수와 내부 실점수 차이를 주의해서 공지와 판정을 관리하세요.",
+          label: "Freeze Ops",
+          headline: "Score Freeze Window",
+          detail: "Manage announcements and judging carefully around the gap between public and internal scores.",
           tone: "ops-action-watch",
         });
       }
@@ -1583,16 +1583,16 @@ export function App() {
     if (canManage) {
       if (overview.challenges.draft > 0) {
         items.push({
-          label: "문제 운영",
-          headline: `초안 ${overview.challenges.draft}건 확인`,
-          detail: "공개 전 Flag, 힌트, 첨부 메타데이터 누락 여부를 다시 점검하세요.",
+          label: "Challenge Ops",
+          headline: `Review ${overview.challenges.draft} Drafts`,
+          detail: "Recheck flags, hints, and attachment metadata before opening them.",
           tone: "ops-action-watch",
         });
       } else {
         items.push({
-          label: "문제 운영",
-          headline: "공개 문제 세트 안정",
-          detail: `현재 공개 ${overview.challenges.open}문제 · 종료 ${overview.challenges.closed}문제`,
+          label: "Challenge Ops",
+          headline: "Open Set Stable",
+          detail: `open ${overview.challenges.open} · closed ${overview.challenges.closed}`,
           tone: "ops-action-idle",
         });
       }
@@ -1602,9 +1602,9 @@ export function App() {
       const hasIncorrectPressure = overview.activity.incorrectSubmissions > overview.activity.correctSubmissions * 2
         && overview.activity.incorrectSubmissions >= 4;
       items.push({
-        label: "판정 압력",
-        headline: hasIncorrectPressure ? "오답 압력 높음" : "판정 흐름 안정",
-        detail: `정답 ${overview.activity.correctSubmissions}건 · 오답 ${overview.activity.incorrectSubmissions}건`,
+        label: "Judging Pressure",
+        headline: hasIncorrectPressure ? "High Incorrect Pressure" : "Judging Flow Stable",
+        detail: `correct ${overview.activity.correctSubmissions} · incorrect ${overview.activity.incorrectSubmissions}`,
         tone: hasIncorrectPressure ? "ops-action-hot" : "ops-action-idle",
       });
     }
@@ -1634,19 +1634,19 @@ export function App() {
 
     switch (eventType as CompetitionEventType) {
       case "announcement.created":
-        return `공지 갱신: ${stringValue(payload?.title) ?? "새 공지"}`;
+        return `Announcement Updated: ${stringValue(payload?.title) ?? "new announcement"}`;
       case "competition.created":
-        return `대회 생성: ${stringValue(payload?.title) ?? "새 대회"}`;
+        return `Competition Created: ${stringValue(payload?.title) ?? "new competition"}`;
       case "competition.transitioned":
-        return `상태 변경: ${stringValue(payload?.targetStatus) ?? "업데이트"}`;
+        return `State Changed: ${stringValue(payload?.targetStatus) ?? "updated"}`;
       case "resync-required":
-        return "이벤트 공백 감지: 전체 동기화";
+        return "Event Gap Detected: Full Resync";
       case "score.adjusted":
-        return `점수 조정: ${stringValue(payload?.teamName) ?? "팀"} ${numberValue(payload?.points) ?? 0}점`;
+        return `Score Adjusted: ${stringValue(payload?.teamName) ?? "team"} ${numberValue(payload?.points) ?? 0} pts`;
       case "submission.correct":
-        return `정답 반영: ${stringValue(payload?.teamName) ?? "팀"} · ${stringValue(payload?.challengeTitle) ?? "문제"} +${numberValue(payload?.awardedScore) ?? 0}점`;
+        return `Correct Submission: ${stringValue(payload?.teamName) ?? "team"} · ${stringValue(payload?.challengeTitle) ?? "challenge"} +${numberValue(payload?.awardedScore) ?? 0} pts`;
       default:
-        return "대회 이벤트 수신";
+        return "Competition Event Received";
     }
   }
 
