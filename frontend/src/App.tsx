@@ -2163,44 +2163,44 @@ export function App() {
         <section className="main-stage fb-gameboard-stage">
           <section className={`panel hero-panel event-pulse-${eventPulseTone}`}>
             <div className="panel-head">
-              <h2 data-testid="competition-title">{competition?.title ?? "대회를 선택하세요"}</h2>
+              <h2 data-testid="competition-title">{competition?.title ?? "Select a Competition"}</h2>
               {competition ? <span className={statusTone(competition.status)}>{competitionStatusLabel(competition.status)}</span> : null}
             </div>
             <div className="hero-banner">
-              <strong>{competition ? `${competition.slug} // ${competition.mode}` : "선택된 전장 없음"}</strong>
+              <strong>{competition ? `${competition.slug} // ${competition.mode}` : "No Arena Selected"}</strong>
               <span>
                 {selectedTeam
-                  ? `${selectedTeam.name} 팀이 현재 전장에 연결되어 있습니다.`
-                  : "참가 팀을 선택하거나 새로 생성해 전장에 입장하세요."}
+                  ? `${selectedTeam.name} is attached to the current arena.`
+                  : "Select a team or create a new one to enter the arena."}
               </span>
             </div>
             <div className="arena-clock-grid">
               <article className={`arena-phase-card arena-phase-card-wide ${competitionClock.tone}`}>
-                <span>경기 시계</span>
+                <span>Game Clock</span>
                 <strong>{competitionClock.headline}</strong>
                 <small>{competitionClock.detail}</small>
               </article>
               <article className="arena-phase-card">
-                <span>다음 전환</span>
+                <span>Next Transition</span>
                 <strong>{competitionClock.nextLabel}</strong>
                 <small>{competitionClock.nextTime}</small>
               </article>
               <article className="arena-phase-card">
-                <span>전장 상태</span>
+                <span>Arena Status</span>
                 <strong>{competitionClock.statusLabel}</strong>
                 <small>{competitionClock.phaseSummary}</small>
               </article>
             </div>
             <div className="hero-metrics">
-              <article><span>모드</span><strong>{competition?.mode ?? "-"}</strong></article>
-              <article><span>공개 문제</span><strong>{openChallengeCount}</strong></article>
-              <article><span>팀</span><strong>{teams.length}</strong></article>
-              <article><span>현재 점수</span><strong>{selectedTeam?.totalScore ?? "-"}</strong></article>
+              <article><span>Mode</span><strong>{competition?.mode ?? "-"}</strong></article>
+              <article><span>Open Challenges</span><strong>{openChallengeCount}</strong></article>
+              <article><span>Teams</span><strong>{teams.length}</strong></article>
+              <article><span>Current Score</span><strong>{selectedTeam?.totalScore ?? "-"}</strong></article>
             </div>
             <div className="hero-statusbar">
-              <article><span>현재 세션</span><strong>{user ? `${user.username} / ${roleLabel(user.role)}` : "게스트"}</strong></article>
-              <article><span>선택 스쿼드</span><strong>{selectedTeam ? selectedTeam.name : "팀 선택 대기"}</strong></article>
-              <article><span>현재 순위</span><strong>{selectedLeaderboardEntry ? `#${selectedLeaderboardEntry.rank}` : "-"}</strong></article>
+              <article><span>Current Session</span><strong>{user ? `${user.username} / ${roleLabel(user.role)}` : "guest"}</strong></article>
+              <article><span>Selected Squad</span><strong>{selectedTeam ? selectedTeam.name : "team pending"}</strong></article>
+              <article><span>Current Rank</span><strong>{selectedLeaderboardEntry ? `#${selectedLeaderboardEntry.rank}` : "-"}</strong></article>
             </div>
             <div className="gameboard-toggle-strip">
               <button type="button" className={`gameboard-toggle ${selectedTeam ? "active" : ""}`}>You</button>
@@ -2209,7 +2209,7 @@ export function App() {
             </div>
             <div className="arena-ribbon">
               <article className="arena-ribbon-card">
-                <span>전장 시계</span>
+                <span>Arena Timeline</span>
                 <div className="timeline-strip">
                   {arenaTimeline.map((item) => (
                     <div key={item.label} className="timeline-node">
@@ -2220,21 +2220,21 @@ export function App() {
                 </div>
               </article>
               <article className="arena-ribbon-card">
-                <span>카테고리 밀도</span>
+                <span>Category Density</span>
                 <div className="tag-cloud">
                   {challengeCategorySummary.length > 0 ? (
                     challengeCategorySummary.map(([category, count]) => (
                       <span key={category} className="tag-chip">{category} · {count}</span>
                     ))
                   ) : (
-                    <span className="tag-chip">카테고리 대기</span>
+                    <span className="tag-chip">category pending</span>
                   )}
                 </div>
               </article>
             </div>
             <div className={`stream-status stream-status-${eventPulseTone}`} aria-live="polite">
               <strong>{eventStreamLabel(eventStreamState)}</strong>
-              <span>{lastEventLabel ?? "새 이벤트가 들어오면 작업공간을 자동으로 다시 불러옵니다."}</span>
+              <span>{lastEventLabel ?? "Workspace refreshes automatically when new events arrive."}</span>
             </div>
             {pageError ? <p className="notice error" data-testid="page-error">{pageError}</p> : null}
             {submissionState ? <p className="notice success" data-testid="submission-state">{submissionState}</p> : null}
@@ -2259,28 +2259,28 @@ export function App() {
                     </div>
                   </div>
                   <div className="clock-meta-grid">
-                    <article><span>다음 전환</span><strong>{competitionClock.nextLabel}</strong><small>{competitionClock.nextTime}</small></article>
-                    <article><span>상태</span><strong>{competitionClock.statusLabel}</strong><small>{competitionClock.phaseSummary}</small></article>
+                    <article><span>Next Transition</span><strong>{competitionClock.nextLabel}</strong><small>{competitionClock.nextTime}</small></article>
+                    <article><span>Status</span><strong>{competitionClock.statusLabel}</strong><small>{competitionClock.phaseSummary}</small></article>
                   </div>
                 </div>
               </div>
             </div>
             <div id="arena-registry" className={`panel fb-module fb-module-filter ${arenaModules.registry ? "module-open" : "module-closed"}`}>
-              <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("registry")}><h2>문제 레지스트리</h2><span>{selectedChallenge ? `선택 #${selectedChallenge.id}` : "선택 없음"}</span></button>
+              <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("registry")}><h2>Challenge Registry</h2><span>{selectedChallenge ? `selected #${selectedChallenge.id}` : "no selection"}</span></button>
               <div className="module-body">
-              <p className="rail-note">카테고리와 점수를 기준으로 현재 열려 있는 전장을 훑고, 우측 보드에서 바로 풀이 흐름을 이어갑니다.</p>
+              <p className="rail-note">Scan the currently open arena by category and score, then continue directly into the main board flow.</p>
               <div className="registry-summary">
-                <article><span>공개</span><strong>{openChallengeCount}</strong></article>
-                <article><span>초안</span><strong>{draftChallengeCount}</strong></article>
-                <article><span>종료</span><strong>{closedChallengeCount}</strong></article>
+                <article><span>Open</span><strong>{openChallengeCount}</strong></article>
+                <article><span>Draft</span><strong>{draftChallengeCount}</strong></article>
+                <article><span>Closed</span><strong>{closedChallengeCount}</strong></article>
               </div>
               <div className="registry-priority-banner">
-                <span>현재 우선 공략</span>
-                <strong>{priorityChallenge ? `${priorityChallenge.challenge.title} · ${priorityChallenge.challenge.score}점` : "우선순위 대기"}</strong>
+                <span>Priority Target</span>
+                <strong>{priorityChallenge ? `${priorityChallenge.challenge.title} · ${priorityChallenge.challenge.score} pts` : "priority pending"}</strong>
                 <small>
                   {priorityChallenge
-                    ? `${priorityChallenge.focusLabel} · ${priorityChallenge.challenge.category} · 힌트 ${priorityChallenge.challenge.hints.length}개`
-                    : "필터에 맞는 문제가 없으면 우선순위를 계산하지 않습니다."}
+                    ? `${priorityChallenge.focusLabel} · ${priorityChallenge.challenge.category} · ${priorityChallenge.challenge.hints.length} hints`
+                    : "Priority is not calculated when no challenge matches the active filters."}
                 </small>
               </div>
               <div className="module-content">
@@ -2329,7 +2329,7 @@ export function App() {
                 </div>
               </div>
               <div className="challenge-list" data-testid="challenge-list">
-                {rankedChallenges.length === 0 ? <p className="empty">현재 필터에 맞는 문제가 없습니다.</p> : null}
+                {rankedChallenges.length === 0 ? <p className="empty">No challenge matches the current filters.</p> : null}
                 {rankedChallenges.map(({ challenge, focusLabel }, index) => (
                   <button
                     key={challenge.id}
@@ -2345,16 +2345,16 @@ export function App() {
                       <small className="challenge-state">{challengeStatusLabel(challenge.status)}</small>
                       <div className="challenge-card-tags">
                         <span className="challenge-focus-tag">{focusLabel}</span>
-                        <span>힌트 {challenge.hints.length}개</span>
-                        <span>첨부 {challenge.attachments.length}개</span>
+                        <span>{challenge.hints.length} hints</span>
+                        <span>{challenge.attachments.length} attachments</span>
                       </div>
                     </div>
-                    <div className="challenge-meta"><span>{challenge.score}점</span><em className={statusTone(challenge.status)}>{challengeStatusLabel(challenge.status)}</em></div>
+                    <div className="challenge-meta"><span>{challenge.score} pts</span><em className={statusTone(challenge.status)}>{challengeStatusLabel(challenge.status)}</em></div>
                   </button>
                 ))}
               </div>
               <div className="fb-listview-inline">
-                <div className="panel-head"><h2>List View</h2><span>{listViewChallenges.length}개</span></div>
+                <div className="panel-head"><h2>List View</h2><span>{listViewChallenges.length} items</span></div>
                 <div className="listview-table-wrap">
                   <table className="listview-table">
                     <tbody>
@@ -2376,7 +2376,7 @@ export function App() {
 
             <div className="fb-column fb-column-center">
             <div className={`panel detail-panel fb-module fb-module-board ${arenaModules.detail ? "module-open" : "module-closed"}`}>
-              <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("detail")}><h2>{selectedChallenge?.title ?? "문제를 선택하세요"}</h2>{selectedChallenge ? <span>{selectedChallenge.score}점</span> : null}</button>
+              <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("detail")}><h2>{selectedChallenge?.title ?? "Select a Challenge"}</h2>{selectedChallenge ? <span>{selectedChallenge.score} pts</span> : null}</button>
               <div className="module-body">
               {selectedChallenge ? (
                 <>
@@ -2759,7 +2759,7 @@ export function App() {
                     disabled={!teamAheadEntry}
                     onClick={() => teamAheadEntry && setSelectedTeamId(teamAheadEntry.teamId)}
                   >
-                    {teamAheadEntry ? `${teamAheadEntry.teamName} 추격 보기` : "추격 팀 대기"}
+                    {teamAheadEntry ? `Track ${teamAheadEntry.teamName}` : "chase pending"}
                   </button>
                   <button
                     type="button"
@@ -2767,7 +2767,7 @@ export function App() {
                     disabled={!selectedChallenge}
                     onClick={() => selectedChallenge && setSelectedChallengeId(selectedChallenge.id)}
                   >
-                    {selectedChallenge ? `${selectedChallenge.title} 유지` : "문제 선택 대기"}
+                    {selectedChallenge ? `Keep ${selectedChallenge.title}` : "challenge pending"}
                   </button>
                   <button
                     type="button"
@@ -2775,7 +2775,7 @@ export function App() {
                     disabled={!nextChallengeCandidate}
                     onClick={() => nextChallengeCandidate && setSelectedChallengeId(nextChallengeCandidate.id)}
                   >
-                    {nextChallengeCandidate ? `${nextChallengeCandidate.title} 전환` : "다음 후보 없음"}
+                    {nextChallengeCandidate ? `Switch ${nextChallengeCandidate.title}` : "no next target"}
                   </button>
                 </div>
                 <div className="leaderboard-snapshot">
@@ -2795,12 +2795,12 @@ export function App() {
                           <div className="leaderboard-score-rail">
                             <div className="leaderboard-score-fill" style={{ width: `${width}%` }} />
                           </div>
-                          <em>{entry.totalScore}점</em>
+                          <em>{entry.totalScore} pts</em>
                         </button>
                       );
                     })
                   ) : (
-                    <p className="empty">리더보드 대기 중</p>
+                    <p className="empty">leaderboard pending</p>
                   )}
                 </div>
                 <div className="podium-strip">
@@ -2814,11 +2814,11 @@ export function App() {
                       >
                         <span>#{entry.rank}</span>
                         <strong>{entry.teamName}</strong>
-                        <small>{entry.totalScore}점</small>
+                        <small>{entry.totalScore} pts</small>
                       </button>
                     ))
                   ) : (
-                    <p className="empty">리더보드 대기 중</p>
+                    <p className="empty">leaderboard pending</p>
                   )}
                 </div>
                 <div className="leaderboard" data-testid="leaderboard">
@@ -2830,33 +2830,33 @@ export function App() {
                       type="button"
                       onClick={() => setSelectedTeamId(entry.teamId)}
                     >
-                      <strong>#{entry.rank}</strong><span>{entry.teamName}</span><em>{entry.totalScore}점</em>
+                      <strong>#{entry.rank}</strong><span>{entry.teamName}</span><em>{entry.totalScore} pts</em>
                     </button>
                   ))}
                 </div>
-                {lastSubmission ? <div className="last-result"><span>최근 제출 #{lastSubmission.submissionId}</span><strong>{lastSubmission.result}</strong></div> : null}
+                {lastSubmission ? <div className="last-result"><span>Latest Submission #{lastSubmission.submissionId}</span><strong>{lastSubmission.result}</strong></div> : null}
                 </div>
               </section>
 
               <section id="arena-feed" className={`panel board-panel fb-module fb-module-announcements ${arenaModules.feed ? "module-open" : "module-closed"}`}>
-                <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("feed")}><h2>전장 피드</h2><span>{announcements.length}개</span></button>
+                <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("feed")}><h2>Battle Feed</h2><span>{announcements.length} items</span></button>
                 <div className="module-body">
                 <div className="module-viewmode-strip">
                   <button type="button" className={`gameboard-toggle ${activityViewMode === "compact" ? "active" : ""}`} onClick={() => setActivityViewMode("compact")}>Module</button>
                   <button type="button" className={`gameboard-toggle ${activityViewMode === "full" ? "active" : ""}`} onClick={() => setActivityViewMode("full")}>View Mode</button>
                 </div>
                 <div className={`feed-signal feed-signal-${eventPulseTone}`}>
-                  <strong>최근 브리핑</strong>
-                  <span>{recentAnnouncements[0] ? recentAnnouncements[0].title : "아직 공지가 없습니다."}</span>
+                  <strong>Latest Briefing</strong>
+                  <span>{recentAnnouncements[0] ? recentAnnouncements[0].title : "no announcements yet"}</span>
                 </div>
                 <div className="feed-lanes">
                   <section className="feed-lane">
                     <div className="feed-lane-head">
-                      <h3>라이브 텔레메트리</h3>
-                      <span>{liveEvents.length}개</span>
+                      <h3>Live Telemetry</h3>
+                      <span>{liveEvents.length} items</span>
                     </div>
                     <div className="feed-ticker">
-                      {liveEventCards.length === 0 ? <p className="empty">실시간 이벤트 대기 중</p> : null}
+                      {liveEventCards.length === 0 ? <p className="empty">waiting for live events</p> : null}
                       {liveEventCards.map((event, index) => (
                         <article key={`live-event-${event.receivedAt}-${index}`} className={`feed-ticker-item feed-ticker-item-${event.tone}`}>
                           <strong>{event.label}</strong>
@@ -2869,10 +2869,10 @@ export function App() {
                               disabled={event.relatedChallenge == null && selectedChallenge == null && nextChallengeCandidate == null}
                             >
                               {event.relatedChallenge
-                                ? `${event.relatedChallenge.title} 열기`
+                                ? `Open ${event.relatedChallenge.title}`
                                 : nextChallengeCandidate
-                                  ? `${nextChallengeCandidate.title} 추천`
-                                  : "문제 대기"}
+                                  ? `Recommend ${nextChallengeCandidate.title}`
+                                  : "challenge pending"}
                             </button>
                           </div>
                         </article>
@@ -2881,11 +2881,11 @@ export function App() {
                   </section>
                   <section className="feed-lane">
                     <div className="feed-lane-head">
-                      <h3>운영 브리핑</h3>
-                      <span>{recentAnnouncements.length}개</span>
+                      <h3>Operations Briefing</h3>
+                      <span>{recentAnnouncements.length} items</span>
                     </div>
                     <div className="feed-ticker feed-ticker-briefing">
-                      {briefingCards.length === 0 ? <p className="empty">브리핑 대기 중</p> : null}
+                      {briefingCards.length === 0 ? <p className="empty">briefing pending</p> : null}
                       {briefingCards.map((announcement) => (
                         <article key={`ticker-${announcement.id}`} className="feed-ticker-item feed-ticker-item-announcement">
                           <strong>{announcement.title}</strong>
@@ -2898,10 +2898,10 @@ export function App() {
                               disabled={announcement.relatedChallenge == null && priorityChallenge == null && nextChallengeCandidate == null}
                             >
                               {announcement.relatedChallenge
-                                ? `${announcement.relatedChallenge.title} 열기`
+                                ? `Open ${announcement.relatedChallenge.title}`
                                 : priorityChallenge
-                                  ? `${priorityChallenge.challenge.title} 우선 검토`
-                                  : "문제 대기"}
+                                  ? `Review ${priorityChallenge.challenge.title}`
+                                  : "challenge pending"}
                             </button>
                           </div>
                         </article>
