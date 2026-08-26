@@ -2115,9 +2115,20 @@ export function App() {
             <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-teams-sessions")}>Teams: Sessions</button>
             <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-logs")}>Game Logs</button>
           </nav>
+          <div className="admin-nav-controls">
+            <span className="admin-nav-status">
+              <small>Competition</small>
+              <strong>{competitionStatusLabel(competition?.status ?? "")}</strong>
+            </span>
+            <span className="admin-nav-status">
+              <small>Stream</small>
+              <strong>{eventStreamLabel(eventStreamState)}</strong>
+            </span>
+          </div>
           <div className="admin-nav-footer">
             <button type="button" className="admin-nav-link" onClick={() => navigateAppPage("game")}>Gameboard</button>
             <button type="button" className="admin-nav-link" onClick={() => setOverlayView("account")}>Account</button>
+            <span className="admin-nav-brand">Powered By FlagGrid</span>
           </div>
         </section>
       ) : null}

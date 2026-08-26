@@ -3243,9 +3243,9 @@ button[type="submit"]:hover {
 
 .admin-nav-shell {
   display: grid;
-  grid-template-columns: 180px minmax(0, 1fr) 180px;
+  grid-template-columns: 180px minmax(0, 1fr) 220px;
   gap: 18px;
-  align-items: center;
+  align-items: start;
   padding: 18px 24px;
   border: 1px solid rgba(126, 208, 224, 0.16);
   background:
@@ -3272,8 +3272,35 @@ button[type="submit"]:hover {
   justify-content: center;
 }
 
+.admin-nav-controls {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.admin-nav-status {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid rgba(126, 208, 224, 0.16);
+  background: rgba(8, 20, 33, 0.68);
+}
+
+.admin-nav-status small {
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.admin-nav-status strong {
+  color: var(--accent-strong);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .admin-nav-footer {
   justify-content: flex-end;
+  align-items: center;
 }
 
 .admin-nav-link {
@@ -3289,6 +3316,13 @@ button[type="submit"]:hover {
 .admin-nav-link:hover {
   border-color: rgba(234, 212, 77, 0.72);
   color: #ead44d;
+}
+
+.admin-nav-brand {
+  color: rgba(183, 215, 223, 0.64);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
 .admin-page-shell .masthead-nav-left button:nth-child(1),
