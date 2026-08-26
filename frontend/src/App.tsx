@@ -1910,7 +1910,7 @@ export function App() {
             <button type="button" className="masthead-link" onClick={() => navigateAppPage("game")}>Gameboard</button>
           </nav>
           <div className="masthead-brand">
-            <p className="eyebrow">FLAGGRID // VIEW MODE</p>
+            <p className="eyebrow">POWERED BY FACEBOOK</p>
             <h1>FlagGrid</h1>
             <p className="lede">Focus the screen on leaderboard movement, activity, and the live game clock in the original FBCTF viewmode spirit.</p>
           </div>
@@ -2070,7 +2070,7 @@ export function App() {
           </div>
         </div>
         <div className="masthead-brand">
-          <p className="eyebrow">{isAdminPage ? "FLAGGRID // GAME ADMIN" : "POWERED BY FLAGGRID"}</p>
+          <p className="eyebrow">{isAdminPage ? "POWERED BY FACEBOOK // GAME ADMIN" : "POWERED BY FACEBOOK"}</p>
           <h1>{isAdminPage ? "FlagGrid Admin" : "FlagGrid"}</h1>
           <p className="lede">
             {isAdminPage
@@ -2128,7 +2128,7 @@ export function App() {
           <div className="admin-nav-footer">
             <button type="button" className="admin-nav-link" onClick={() => navigateAppPage("game")}>Gameboard</button>
             <button type="button" className="admin-nav-link" onClick={() => setOverlayView("account")}>Account</button>
-            <span className="admin-nav-brand">Powered By FlagGrid</span>
+            <span className="admin-nav-brand">Powered By Facebook</span>
           </div>
         </section>
       ) : null}
