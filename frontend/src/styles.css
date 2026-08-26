@@ -1446,6 +1446,44 @@ textarea:disabled {
   background: rgba(115, 161, 204, 0.07);
 }
 
+.ops-audit-bridge {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.ops-audit-bridge-card {
+  padding: 13px 14px;
+  border: 1px solid rgba(255, 91, 31, 0.18);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ops-audit-bridge-card span,
+.ops-audit-bridge-card small {
+  display: block;
+}
+
+.ops-audit-bridge-card span {
+  color: #ffb6a7;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.74rem;
+}
+
+.ops-audit-bridge-card strong {
+  display: block;
+  margin: 8px 0 6px;
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+
+.ops-audit-bridge-card small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
 .ops-sequence-card {
   padding: 13px 14px;
   border: 1px solid rgba(255, 91, 31, 0.16);
@@ -2210,6 +2248,7 @@ textarea:disabled {
   .feed-lanes,
   .audit-summary-strip,
   .audit-import-bridge,
+  .ops-audit-bridge,
   .ops-action-queue,
   .ops-check-strip,
   .ops-form-sequence,

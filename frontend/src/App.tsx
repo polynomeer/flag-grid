@@ -605,6 +605,7 @@ export function App() {
       detail: auditLogs[0] ? `최근 대상 #${auditLogs[0].targetId}` : "아직 추적 대상이 없습니다.",
     },
   ];
+  const latestCompetitionAudit = auditLogs.find((log) => log.action.startsWith("competition."));
   const refreshTimerRef = useRef<number | null>(null);
   const eventPulseTimerRef = useRef<number | null>(null);
   const auditPanelRef = useRef<HTMLElement | null>(null);
@@ -2330,6 +2331,22 @@ export function App() {
                         <small>상태 전이 후 참가자 전장과 운영 개요가 같은 기준으로 다시 동기화됩니다.</small>
                       </article>
                     </div>
+                    {canReadAuditLogs ? (
+                      <div className="ops-audit-bridge">
+                        <article className="ops-audit-bridge-card">
+                          <span>최근 상태 전이</span>
+                          <strong>{latestCompetitionAudit ? latestCompetitionAudit.action : "기록 대기"}</strong>
+                          <small>
+                            {latestCompetitionAudit
+                              ? `${latestCompetitionAudit.actorUsername} · ${new Date(latestCompetitionAudit.occurredAt).toLocaleString()}`
+                              : "대회 생성 또는 상태 전이 후 감사 로그에서 기록을 확인합니다."}
+                          </small>
+                        </article>
+                        <button type="button" className="ghost-button" onClick={() => focusOpsPanel(auditPanelRef)}>
+                          감사 로그로 이동
+                        </button>
+                      </div>
+                    ) : null}
                     <form className="stack-form compact" onSubmit={handleCompetitionTransition}>
                       <label>
                         <span>다음 상태</span>
@@ -2579,6 +2596,18 @@ export function App() {
                           <span>가져오기 추적</span>
                           <strong>작업 #{stagedImportJob.jobId} · {importJobStatusLabel(stagedImportJob.status)}</strong>
                           <small>오류 {stagedImportJob.validationErrors.length}건 · 경고 {stagedImportJob.validationWarnings.length}건</small>
+                        </article>
+                        <button type="button" className="ghost-button" onClick={() => focusOpsPanel(importPanelRef)}>
+                          가져오기 패널로 이동
+                        </button>
+                      </div>
+                    ) : null}
+                    {latestCompetitionAudit ? (
+                      <div className="audit-import-bridge">
+                        <article className="audit-import-bridge-card">
+                          <span>대회 제어 추적</span>
+                          <strong>{latestCompetitionAudit.action}</strong>
+                          <small>{latestCompetitionAudit.actorUsername} · {new Date(latestCompetitionAudit.occurredAt).toLocaleString()}</small>
                         </article>
                         <button type="button" className="ghost-button" onClick={() => focusOpsPanel(importPanelRef)}>
                           가져오기 패널로 이동
