@@ -2521,6 +2521,11 @@ code,
   gap: 14px;
 }
 
+.masthead-nav-stack {
+  display: grid;
+  gap: 6px;
+}
+
 .masthead-nav-left {
   justify-content: flex-end;
   text-align: right;
@@ -2528,6 +2533,26 @@ code,
 
 .masthead-nav-right {
   justify-content: flex-start;
+}
+
+.masthead-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.masthead-subnav-link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: rgba(183, 215, 223, 0.7);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.masthead-subnav-link:hover {
+  color: var(--accent);
 }
 
 .masthead-link {
@@ -2611,8 +2636,8 @@ h1 {
 .masthead-identity {
   display: inline-grid;
   gap: 2px;
-  margin-left: 8px;
-  padding: 8px 0 8px 14px;
+  margin-left: 2px;
+  padding: 0 0 0 14px;
   border-left: 1px solid var(--line);
   color: var(--muted-strong);
 }
@@ -4215,6 +4240,12 @@ button[type="submit"]:hover {
 
   .masthead-nav-left,
   .masthead-nav-right {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .masthead-nav,
+  .masthead-subnav {
     justify-content: center;
     text-align: center;
     flex-wrap: wrap;

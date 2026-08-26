@@ -2057,14 +2057,20 @@ export function App() {
   return (
     <main className={`app-shell fbctf-port-shell ${isAdminPage ? "admin-page-shell" : ""}`}>
       <section className="masthead">
-        <nav className="masthead-nav masthead-nav-left" aria-label="arena navigation">
-          <button type="button" className="masthead-link active" onClick={() => focusArenaSection("arena-registry")}>Challenges</button>
-          <button type="button" className="masthead-link" onClick={() => setOverlayView("scoreboard")}>Scoreboard</button>
-          <button type="button" className="masthead-link" onClick={() => navigateAppPage("viewmode")}>View Mode</button>
-          <button type="button" className="masthead-link" onClick={() => focusArenaSection("arena-feed")}>Briefing</button>
-        </nav>
+        <div className="masthead-nav-stack masthead-nav-left" aria-label="arena navigation">
+          <nav className="masthead-nav">
+            <button type="button" className="masthead-link active" onClick={() => focusArenaSection("arena-registry")}>Navigation</button>
+          </nav>
+          <div className="masthead-subnav">
+            <button type="button" className="masthead-subnav-link" onClick={() => navigateAppPage("viewmode")}>View Mode</button>
+            <button type="button" className="masthead-subnav-link" onClick={() => focusArenaSection("arena-feed")}>Tutorial</button>
+            <button type="button" className="masthead-subnav-link" onClick={() => setOverlayView("account")}>Account</button>
+            {hasStaffWorkspace ? <button type="button" className="masthead-subnav-link" onClick={() => navigateAppPage("admin")}>Admin</button> : null}
+            <button type="button" className="masthead-subnav-link" onClick={() => setOverlayView("rules")}>Rules</button>
+          </div>
+        </div>
         <div className="masthead-brand">
-          <p className="eyebrow">{isAdminPage ? "FLAGGRID // GAME ADMIN" : "FLAGGRID // FBCTF UI PORT"}</p>
+          <p className="eyebrow">{isAdminPage ? "FLAGGRID // GAME ADMIN" : "POWERED BY FLAGGRID"}</p>
           <h1>{isAdminPage ? "FlagGrid Admin" : "FlagGrid"}</h1>
           <p className="lede">
             {isAdminPage
@@ -2077,16 +2083,20 @@ export function App() {
             <small className={`stream-badge stream-${eventStreamState}`}>{eventStreamLabel(eventStreamState)}</small>
           </div>
         </div>
-        <nav className="masthead-nav masthead-nav-right" aria-label="ops navigation">
-          <button type="button" className="masthead-link" onClick={() => focusArenaSection("arena-intel")}>Intel</button>
-          <button type="button" className="masthead-link" onClick={() => setOverlayView("rules")}>Rules</button>
-          <button type="button" className="masthead-link" onClick={() => hasStaffWorkspace ? navigateAppPage("admin") : setOverlayView("account")}>Ops Console</button>
-          <span className="masthead-identity">
-            <strong>{user?.username ?? "guest"}</strong>
-            <small>{user ? roleLabel(user.role) : "login required"}</small>
-            <button type="button" className="masthead-mini-action" onClick={() => setOverlayView("account")}>Account</button>
-          </span>
-        </nav>
+        <div className="masthead-nav-stack masthead-nav-right" aria-label="ops navigation">
+          <nav className="masthead-nav">
+            <button type="button" className="masthead-link" onClick={() => setOverlayView("scoreboard")}>Scoreboard</button>
+          </nav>
+          <div className="masthead-subnav masthead-subnav-right">
+            <button type="button" className="masthead-subnav-link" onClick={() => focusArenaSection("arena-intel")}>Intel</button>
+            <button type="button" className="masthead-subnav-link" onClick={() => hasStaffWorkspace ? navigateAppPage("admin") : setOverlayView("account")}>Ops Console</button>
+            <span className="masthead-identity">
+              <strong>{user?.username ?? "guest"}</strong>
+              <small>{user ? roleLabel(user.role) : "login required"}</small>
+              <button type="button" className="masthead-mini-action" onClick={() => setOverlayView("account")}>Profile</button>
+            </span>
+          </div>
+        </div>
       </section>
       {isAdminPage ? (
         <section className="admin-nav-shell" aria-label="admin navigation">
