@@ -401,7 +401,7 @@ export function App() {
     : "판세 계산 대기";
   const leaderboardImpactCards = selectedChallenge == null ? [] : [
     {
-      label: "현재 문제",
+      label: "Current Target",
       headline: `${selectedChallenge.score}점`,
       detail: `${selectedChallenge.title} · ${selectedChallenge.category}`,
       tone: "leader-impact-neutral",
@@ -413,7 +413,7 @@ export function App() {
         : "직접 추월 아님",
       detail: teamAheadEntry && selectedTeam
         ? `${teamAheadEntry.totalScore - selectedTeam.totalScore}점 차`
-        : "앞선 팀 정보 대기",
+        : "lead team pending",
       tone: teamAheadEntry && selectedTeam && selectedChallenge.score >= teamAheadEntry.totalScore - selectedTeam.totalScore
         ? "leader-impact-up"
         : "leader-impact-neutral",
@@ -421,7 +421,7 @@ export function App() {
     {
       label: "예상 판세",
       headline: projectedRank != null ? `#${projectedRank}` : "계산 대기",
-      detail: projectedTeamScore != null ? `${projectedSwingLabel} · ${projectedTeamScore}점` : "팀 선택 후 계산됩니다.",
+      detail: projectedTeamScore != null ? `${projectedSwingLabel} · ${projectedTeamScore} pts` : "calculated after team selection",
       tone: projectedRank != null && selectedLeaderboardEntry != null && projectedRank < selectedLeaderboardEntry.rank
         ? "leader-impact-up"
         : "leader-impact-neutral",
@@ -439,14 +439,14 @@ export function App() {
         ? "중간 점수 회수"
         : "빠른 점수 확보";
   const selectedChallengeAccessLabel = selectedChallenge == null
-    ? "문제 선택 필요"
+    ? "challenge required"
     : selectedChallenge.attachments.length > 0
       ? "파일 분석 진입"
       : selectedChallenge.hints.length > 0
         ? "힌트 관리형"
         : "직접 공략형";
   const selectedChallengeTacticalNote = selectedChallenge == null
-    ? "문제를 선택하면 공략 우선도와 진입 조건을 계산합니다."
+    ? "Select a challenge to calculate attack priority and access conditions."
     : selectedChallenge.attachments.length > 0
       ? "첨부 파일을 먼저 확보하고 로컬 분석 동선을 여는 편이 유리합니다."
       : lockedHintCount > 0
@@ -465,7 +465,7 @@ export function App() {
       headline: projectedSwingLabel,
       detail: projectedTeamScore != null
         ? `${selectedChallenge.score}점 반영 시 예상 ${projectedTeamScore}점`
-        : "팀 점수와 연결되면 예상 판세를 계산합니다.",
+        : "Projected swing appears when the selected team score is available.",
       tone: projectedRank != null && selectedLeaderboardEntry != null && projectedRank < selectedLeaderboardEntry.rank
         ? "intel-impact-up"
         : "intel-impact-neutral",
@@ -474,18 +474,18 @@ export function App() {
       label: "압박 대상",
       headline: teamAheadEntry ? teamAheadEntry.teamName : "선두 방어",
       detail: teamAheadEntry
-        ? `${teamAheadEntry.totalScore - (selectedTeam?.totalScore ?? 0)}점 차 · 현재 문제 ${selectedChallenge.score}점`
+        ? `${teamAheadEntry.totalScore - (selectedTeam?.totalScore ?? 0)} pts gap · target ${selectedChallenge.score} pts`
         : "현재 선두권이거나 추월 대상이 없습니다.",
       tone: teamAheadEntry && selectedChallenge.score >= teamAheadEntry.totalScore - (selectedTeam?.totalScore ?? 0)
         ? "intel-impact-up"
         : "intel-impact-neutral",
     },
     {
-      label: "문제 가치",
+      label: "Challenge Value",
       headline: selectedChallengePressure,
       detail: selectedTeam
         ? `${selectedTeam.name} 기준 ${selectedChallenge.category} · ${selectedChallenge.score}점`
-        : "팀을 선택하면 문제 가치가 더 정확히 보입니다.",
+        : "Challenge value sharpens after a team is selected.",
       tone: selectedChallengePressure === "역전 사거리" ? "intel-impact-up" : "intel-impact-neutral",
     },
   ];
@@ -502,7 +502,7 @@ export function App() {
       label: "첨부 라인",
       headline: selectedChallenge.attachments.length > 0 ? `${selectedChallenge.attachments.length}개 준비` : "첨부 없음",
       detail: selectedChallenge.attachments.length > 0
-        ? "파일형 문제면 다운로드 티켓부터 열고 로컬 분석 동선을 확보하세요."
+        ? "For file-based challenges, open the download ticket first and secure the local analysis path."
         : "본문과 힌트 중심으로 바로 풀이를 이어갈 수 있습니다.",
       tone: selectedChallenge.attachments.length > 0 ? "resource-ready" : "resource-idle",
     },
@@ -512,7 +512,7 @@ export function App() {
       label: "최근 판정",
       headline: lastSubmission?.result ?? "대기 중",
       detail: lastSubmission?.result === "CORRECT"
-        ? "정답 처리 완료입니다. 다음 고점 문제나 추격 문제로 넘어갈 수 있습니다."
+        ? "Solve confirmed. Move to the next high-value or chase target."
         : lastSubmission?.result === "INCORRECT"
           ? (lockedHintCount > 0
             ? "반복 오답이면 힌트 비용과 현재 점수 차를 비교해 해제를 검토하세요."
@@ -559,7 +559,7 @@ export function App() {
     {
       label: "첨부",
       headline: `${selectedChallenge.attachments.length}개`,
-      detail: selectedChallenge.attachments.length > 0 ? "다운로드 티켓 확인 가능" : "파일형 문제면 메타데이터 필요",
+      detail: selectedChallenge.attachments.length > 0 ? "download ticket available" : "file challenges need metadata",
       tone: selectedChallenge.attachments.length > 0 ? "ops-check-ready" : "ops-check-watch",
     },
   ];
@@ -1897,7 +1897,7 @@ export function App() {
           </section>
         ) : null}
 
-        {loading ? <div className="loading-curtain">세션과 대회 정보를 불러오는 중...</div> : null}
+        {loading ? <div className="loading-curtain">Loading session and competition workspace...</div> : null}
       </main>
     );
   }
@@ -1912,7 +1912,7 @@ export function App() {
           <div className="masthead-brand">
             <p className="eyebrow">FLAGGRID // VIEW MODE</p>
             <h1>FlagGrid</h1>
-            <p className="lede">원본 FBCTF `viewmode` 구조를 기준으로 리더보드, 활동, 경기 시계만 집중해서 노출합니다.</p>
+            <p className="lede">Focus the screen on leaderboard movement, activity, and the live game clock in the original FBCTF viewmode spirit.</p>
           </div>
           <nav className="masthead-nav masthead-nav-right" aria-label="viewmode controls">
             <button type="button" className="masthead-link" onClick={() => setOverlayView("scoreboard")}>Scoreboard</button>
@@ -2006,8 +2006,8 @@ export function App() {
                     </div>
                   </div>
                   <div className="clock-meta-grid">
-                    <article><span>다음 전환</span><strong>{competitionClock.nextLabel}</strong><small>{competitionClock.nextTime}</small></article>
-                    <article><span>상태</span><strong>{competitionClock.statusLabel}</strong><small>{competitionClock.phaseSummary}</small></article>
+                    <article><span>Next Transition</span><strong>{competitionClock.nextLabel}</strong><small>{competitionClock.nextTime}</small></article>
+                    <article><span>Status</span><strong>{competitionClock.statusLabel}</strong><small>{competitionClock.phaseSummary}</small></article>
                   </div>
                 </div>
               </div>
@@ -2487,49 +2487,49 @@ export function App() {
                   </div>
                   <div className="tactical-strip">
                     <article className="tactical-card">
-                      <span>공략 우선도</span>
-                      <strong>{selectedChallengePriority ?? "대기"}</strong>
+                      <span>Attack Priority</span>
+                      <strong>{selectedChallengePriority ?? "pending"}</strong>
                       <small>{selectedChallengeTacticalNote}</small>
                     </article>
                     <article className="tactical-card">
-                      <span>진입 방식</span>
+                      <span>Access Path</span>
                       <strong>{selectedChallengeAccessLabel}</strong>
-                      <small>{selectedChallenge?.attachments.length ?? 0}개 첨부 · 잠긴 힌트 {lockedHintCount}개</small>
+                      <small>{selectedChallenge?.attachments.length ?? 0} attachments · {lockedHintCount} locked hints</small>
                     </article>
                     <article className="tactical-card">
-                      <span>득점 압력</span>
+                      <span>Score Pressure</span>
                       <strong>{selectedChallengePressure}</strong>
                       <small>
                         {selectedChallenge == null
-                          ? "리더보드와 연계한 압력 판단 대기"
+                          ? "leaderboard pressure pending"
                           : leadingGap != null
-                            ? `선두와 ${leadingGap}점 차`
-                            : "리더보드 기준 대기"}
+                            ? `${leadingGap} pts behind first place`
+                            : "leaderboard reference pending"}
                       </small>
                     </article>
                   </div>
                   <div className="selection-context-strip">
                     <article className="selection-context-card">
-                      <span>현재 선택</span>
-                      <strong>{selectedChallengeRank != null ? `우선순위 #${selectedChallengeRank}` : "대기"}</strong>
-                      <small>{selectedChallenge.title} · {selectedChallenge.score}점 · {selectedChallenge.category}</small>
+                      <span>Current Selection</span>
+                      <strong>{selectedChallengeRank != null ? `priority #${selectedChallengeRank}` : "pending"}</strong>
+                      <small>{selectedChallenge.title} · {selectedChallenge.score} pts · {selectedChallenge.category}</small>
                     </article>
                     <article className="selection-context-card">
-                      <span>다음 후보</span>
-                      <strong>{nextChallengeCandidate ? nextChallengeCandidate.title : "없음"}</strong>
+                      <span>Next Target</span>
+                      <strong>{nextChallengeCandidate ? nextChallengeCandidate.title : "none"}</strong>
                       <small>
                         {nextChallengeCandidate
-                          ? `${nextChallengeCandidate.score}점 · 힌트 ${nextChallengeCandidate.hints.length}개 · 첨부 ${nextChallengeCandidate.attachments.length}개`
-                          : "현재 필터 기준 더 이어질 후보가 없습니다."}
+                          ? `${nextChallengeCandidate.score} pts · ${nextChallengeCandidate.hints.length} hints · ${nextChallengeCandidate.attachments.length} attachments`
+                          : "No follow-up target matches the current filters."}
                       </small>
                     </article>
                     <article className="selection-context-card selection-context-impact">
-                      <span>점수 영향</span>
-                      <strong>{projectedRank != null ? `예상 #${projectedRank}` : "계산 대기"}</strong>
+                      <span>Score Impact</span>
+                      <strong>{projectedRank != null ? `projected #${projectedRank}` : "calculation pending"}</strong>
                       <small>
                         {projectedTeamScore != null
-                          ? `${selectedChallenge.score}점 반영 시 ${projectedTeamScore}점 · ${projectedSwingLabel}`
-                          : "팀과 문제를 선택하면 예상 순위를 계산합니다."}
+                          ? `${selectedChallenge.score} pts on solve -> ${projectedTeamScore} pts · ${projectedSwingLabel}`
+                          : "Select a team and challenge to calculate the projected rank."}
                       </small>
                     </article>
                   </div>
@@ -2739,7 +2739,7 @@ export function App() {
               </section>
 
               <section id="arena-leaderboard" className={`panel board-panel fb-module fb-module-leaderboard ${arenaModules.leaderboard ? "module-open" : "module-closed"}`}>
-                <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("leaderboard")}><h2>리더보드</h2><span>{leaderboard.length}팀</span></button>
+                <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("leaderboard")}><h2>Leaderboard</h2><span>{leaderboard.length} teams</span></button>
                 <div className="module-body">
                 <div className="module-viewmode-strip">
                   <button type="button" className={`gameboard-toggle ${leaderboardViewMode === "compact" ? "active" : ""}`} onClick={() => setLeaderboardViewMode("compact")}>Module</button>
