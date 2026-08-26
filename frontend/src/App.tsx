@@ -367,6 +367,36 @@ export function App() {
       : selectedChallenge.score >= 300
         ? "고점 압박"
         : "안정 점수";
+  const challengeIntelCards = selectedChallenge == null ? [] : [
+    {
+      label: "추격 관점",
+      headline: projectedSwingLabel,
+      detail: projectedTeamScore != null
+        ? `${selectedChallenge.score}점 반영 시 예상 ${projectedTeamScore}점`
+        : "팀 점수와 연결되면 예상 판세를 계산합니다.",
+      tone: projectedRank != null && selectedLeaderboardEntry != null && projectedRank < selectedLeaderboardEntry.rank
+        ? "intel-impact-up"
+        : "intel-impact-neutral",
+    },
+    {
+      label: "압박 대상",
+      headline: teamAheadEntry ? teamAheadEntry.teamName : "선두 방어",
+      detail: teamAheadEntry
+        ? `${teamAheadEntry.totalScore - (selectedTeam?.totalScore ?? 0)}점 차 · 현재 문제 ${selectedChallenge.score}점`
+        : "현재 선두권이거나 추월 대상이 없습니다.",
+      tone: teamAheadEntry && selectedChallenge.score >= teamAheadEntry.totalScore - (selectedTeam?.totalScore ?? 0)
+        ? "intel-impact-up"
+        : "intel-impact-neutral",
+    },
+    {
+      label: "문제 가치",
+      headline: selectedChallengePressure,
+      detail: selectedTeam
+        ? `${selectedTeam.name} 기준 ${selectedChallenge.category} · ${selectedChallenge.score}점`
+        : "팀을 선택하면 문제 가치가 더 정확히 보입니다.",
+      tone: selectedChallengePressure === "역전 사거리" ? "intel-impact-up" : "intel-impact-neutral",
+    },
+  ];
   const resourcePriorityCards = selectedChallenge == null ? [] : [
     {
       label: "힌트 라인",
@@ -1945,6 +1975,15 @@ export function App() {
                     <strong>{scoreVisibilityLabel(selectedTeam?.scoreVisibility)}</strong>
                     <small>{teamStatusLabel(selectedTeam?.status)}</small>
                   </article>
+                </div>
+                <div className="challenge-intel-strip">
+                  {challengeIntelCards.map((item) => (
+                    <article key={item.label} className={`challenge-intel-card ${item.tone}`}>
+                      <span>{item.label}</span>
+                      <strong>{item.headline}</strong>
+                      <small>{item.detail}</small>
+                    </article>
+                  ))}
                 </div>
                 <div className="chase-grid">
                   <article className="chase-card">

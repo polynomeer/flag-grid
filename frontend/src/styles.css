@@ -1654,6 +1654,53 @@ textarea:disabled {
   margin-bottom: 14px;
 }
 
+.challenge-intel-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.challenge-intel-card {
+  padding: 12px 14px;
+  border: 1px solid rgba(115, 161, 204, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.challenge-intel-card span,
+.challenge-intel-card small {
+  display: block;
+}
+
+.challenge-intel-card span {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.76rem;
+}
+
+.challenge-intel-card strong {
+  display: block;
+  margin: 8px 0 6px;
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+
+.challenge-intel-card small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.intel-impact-up {
+  border-color: rgba(89, 240, 194, 0.24);
+  background: rgba(89, 240, 194, 0.08);
+}
+
+.intel-impact-neutral {
+  border-color: rgba(115, 161, 204, 0.18);
+  background: rgba(115, 161, 204, 0.05);
+}
+
 .chase-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-bottom: 14px;
@@ -2059,6 +2106,7 @@ textarea:disabled {
   .submission-guidance-strip,
   .submission-notes,
   .team-intel-grid,
+  .challenge-intel-strip,
   .chase-grid,
   .podium-strip,
   .feed-lanes,
