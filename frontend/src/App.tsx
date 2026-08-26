@@ -373,12 +373,12 @@ export function App() {
       const statusWeight = challenge.status === "OPEN" ? 1000 : challenge.status === "DRAFT" ? 100 : 0;
       const priorityScore = statusWeight + basePriority + resourceWeight + comebackWeight;
       const focusLabel = comebackWeight > 0
-        ? "역전권"
+        ? "comeback"
         : attachmentCount > 0
-          ? "분석형"
+          ? "analysis"
           : challenge.score >= 300
-            ? "고점"
-            : "속공";
+            ? "high-value"
+            : "quick-hit";
       return { challenge, priorityScore, focusLabel };
     })
     .sort((left, right) => right.priorityScore - left.priorityScore || right.challenge.score - left.challenge.score || left.challenge.id - right.challenge.id);
@@ -394,33 +394,33 @@ export function App() {
     : leaderboard.reduce((rank, entry) => (entry.teamId !== selectedTeamId && entry.totalScore > projectedTeamScore ? rank + 1 : rank), 1);
   const projectedSwingLabel = selectedLeaderboardEntry && projectedRank
     ? projectedRank < selectedLeaderboardEntry.rank
-      ? `${selectedLeaderboardEntry.rank - projectedRank}계단 상승`
+      ? `up ${selectedLeaderboardEntry.rank - projectedRank} places`
       : projectedRank === selectedLeaderboardEntry.rank
-        ? "순위 유지"
-        : `${projectedRank - selectedLeaderboardEntry.rank}계단 하락 가능`
-    : "판세 계산 대기";
+        ? "hold rank"
+        : `down ${projectedRank - selectedLeaderboardEntry.rank} places`
+    : "projection pending";
   const leaderboardImpactCards = selectedChallenge == null ? [] : [
     {
       label: "Current Target",
-      headline: `${selectedChallenge.score}점`,
+      headline: `${selectedChallenge.score} pts`,
       detail: `${selectedChallenge.title} · ${selectedChallenge.category}`,
       tone: "leader-impact-neutral",
     },
     {
-      label: "즉시 추월",
+      label: "Immediate Overtake",
       headline: teamAheadEntry && selectedTeam && selectedChallenge.score >= teamAheadEntry.totalScore - selectedTeam.totalScore
         ? teamAheadEntry.teamName
-        : "직접 추월 아님",
+        : "not direct",
       detail: teamAheadEntry && selectedTeam
-        ? `${teamAheadEntry.totalScore - selectedTeam.totalScore}점 차`
+        ? `${teamAheadEntry.totalScore - selectedTeam.totalScore} pts gap`
         : "lead team pending",
       tone: teamAheadEntry && selectedTeam && selectedChallenge.score >= teamAheadEntry.totalScore - selectedTeam.totalScore
         ? "leader-impact-up"
         : "leader-impact-neutral",
     },
     {
-      label: "예상 판세",
-      headline: projectedRank != null ? `#${projectedRank}` : "계산 대기",
+      label: "Projected Standing",
+      headline: projectedRank != null ? `#${projectedRank}` : "pending",
       detail: projectedTeamScore != null ? `${projectedSwingLabel} · ${projectedTeamScore} pts` : "calculated after team selection",
       tone: projectedRank != null && selectedLeaderboardEntry != null && projectedRank < selectedLeaderboardEntry.rank
         ? "leader-impact-up"
@@ -434,48 +434,48 @@ export function App() {
   const selectedChallengePriority = selectedChallenge == null
     ? null
     : selectedChallenge.score >= 400
-      ? "고점 타격"
+      ? "high-value strike"
       : selectedChallenge.score >= 200
-        ? "중간 점수 회수"
-        : "빠른 점수 확보";
+        ? "mid-tier recovery"
+        : "fast capture";
   const selectedChallengeAccessLabel = selectedChallenge == null
     ? "challenge required"
     : selectedChallenge.attachments.length > 0
-      ? "파일 분석 진입"
+      ? "file-analysis entry"
       : selectedChallenge.hints.length > 0
-        ? "힌트 관리형"
-        : "직접 공략형";
+        ? "hint-managed"
+        : "direct assault";
   const selectedChallengeTacticalNote = selectedChallenge == null
     ? "Select a challenge to calculate attack priority and access conditions."
     : selectedChallenge.attachments.length > 0
-      ? "첨부 파일을 먼저 확보하고 로컬 분석 동선을 여는 편이 유리합니다."
+      ? "Secure the attachment set first and open the local analysis path before solving."
       : lockedHintCount > 0
-        ? "막히는 구간을 대비해 힌트 비용과 현재 추격 격차를 함께 보세요."
-        : "추가 자원 없이 바로 풀이를 밀어붙일 수 있는 구조입니다.";
+        ? "Compare hint cost against the active chase gap before spending on blocked sections."
+        : "This route supports immediate solving without additional support resources.";
   const selectedChallengePressure = selectedChallenge == null
-    ? "전장 대기"
+    ? "awaiting target"
     : leadingGap != null && leadingGap > 0 && selectedChallenge.score >= leadingGap
-      ? "역전 사거리"
+      ? "lead swing"
       : selectedChallenge.score >= 300
-        ? "고점 압박"
-        : "안정 점수";
+        ? "high-value pressure"
+        : "stable points";
   const challengeIntelCards = selectedChallenge == null ? [] : [
     {
-      label: "추격 관점",
+      label: "Chase Vector",
       headline: projectedSwingLabel,
       detail: projectedTeamScore != null
-        ? `${selectedChallenge.score}점 반영 시 예상 ${projectedTeamScore}점`
+        ? `projected ${projectedTeamScore} pts after a ${selectedChallenge.score} pt solve`
         : "Projected swing appears when the selected team score is available.",
       tone: projectedRank != null && selectedLeaderboardEntry != null && projectedRank < selectedLeaderboardEntry.rank
         ? "intel-impact-up"
         : "intel-impact-neutral",
     },
     {
-      label: "압박 대상",
-      headline: teamAheadEntry ? teamAheadEntry.teamName : "선두 방어",
+      label: "Pressure Target",
+      headline: teamAheadEntry ? teamAheadEntry.teamName : "defend lead",
       detail: teamAheadEntry
         ? `${teamAheadEntry.totalScore - (selectedTeam?.totalScore ?? 0)} pts gap · target ${selectedChallenge.score} pts`
-        : "현재 선두권이거나 추월 대상이 없습니다.",
+        : "There is no team ahead to chase right now.",
       tone: teamAheadEntry && selectedChallenge.score >= teamAheadEntry.totalScore - (selectedTeam?.totalScore ?? 0)
         ? "intel-impact-up"
         : "intel-impact-neutral",
@@ -484,81 +484,81 @@ export function App() {
       label: "Challenge Value",
       headline: selectedChallengePressure,
       detail: selectedTeam
-        ? `${selectedTeam.name} 기준 ${selectedChallenge.category} · ${selectedChallenge.score}점`
+        ? `${selectedTeam.name} · ${selectedChallenge.category} · ${selectedChallenge.score} pts`
         : "Challenge value sharpens after a team is selected.",
-      tone: selectedChallengePressure === "역전 사거리" ? "intel-impact-up" : "intel-impact-neutral",
+      tone: selectedChallengePressure === "lead swing" ? "intel-impact-up" : "intel-impact-neutral",
     },
   ];
   const resourcePriorityCards = selectedChallenge == null ? [] : [
     {
-      label: "힌트 라인",
-      headline: lockedHintCount > 0 ? `${lockedHintCount}개 잠김` : "즉시 확인 가능",
+      label: "Hint Line",
+      headline: lockedHintCount > 0 ? `${lockedHintCount} locked` : "available now",
       detail: lockedHintCount > 0
-        ? "막히는 구간 대비용으로 점수 여유를 보고 해제하세요."
-        : "해제된 힌트만 남아 있어 바로 본문 확인이 가능합니다.",
+        ? "Unlock only after checking score cushion against the active chase pressure."
+        : "Only unlocked hints remain, so the body can be reviewed immediately.",
       tone: lockedHintCount > 0 ? "resource-watch" : "resource-ready",
     },
     {
-      label: "첨부 라인",
-      headline: selectedChallenge.attachments.length > 0 ? `${selectedChallenge.attachments.length}개 준비` : "첨부 없음",
+      label: "Attachment Line",
+      headline: selectedChallenge.attachments.length > 0 ? `${selectedChallenge.attachments.length} ready` : "no attachments",
       detail: selectedChallenge.attachments.length > 0
         ? "For file-based challenges, open the download ticket first and secure the local analysis path."
-        : "본문과 힌트 중심으로 바로 풀이를 이어갈 수 있습니다.",
+        : "The solve path can continue directly through the body and hints.",
       tone: selectedChallenge.attachments.length > 0 ? "resource-ready" : "resource-idle",
     },
   ];
   const submissionGuidanceCards = selectedChallenge == null ? [] : [
     {
-      label: "최근 판정",
-      headline: lastSubmission?.result ?? "대기 중",
+      label: "Latest Verdict",
+      headline: lastSubmission?.result ?? "pending",
       detail: lastSubmission?.result === "CORRECT"
         ? "Solve confirmed. Move to the next high-value or chase target."
         : lastSubmission?.result === "INCORRECT"
           ? (lockedHintCount > 0
-            ? "반복 오답이면 힌트 비용과 현재 점수 차를 비교해 해제를 검토하세요."
-            : "힌트보다 본문과 첨부 단서를 다시 정리하는 편이 우선입니다.")
-          : "첫 제출 전에는 힌트 비용과 첨부 분석 순서를 먼저 정리하세요.",
+            ? "If misses repeat, compare hint cost against the live score gap before unlocking."
+            : "Recheck the body and attachment clues before spending more on hints.")
+          : "Before the first submission, sort the hint cost and attachment analysis order.",
       tone: lastSubmission?.result === "CORRECT" ? "guidance-success" : lastSubmission?.result === "INCORRECT" ? "guidance-warning" : "guidance-idle",
     },
     {
-      label: "다음 액션",
-      headline: lockedHintCount > 0 ? "힌트 해제 가능" : selectedChallenge.attachments.length > 0 ? "첨부 재검토" : "즉시 재시도",
+      label: "Next Action",
+      headline: lockedHintCount > 0 ? "unlock hint" : selectedChallenge.attachments.length > 0 ? "review attachments" : "retry now",
       detail: lockedHintCount > 0
-        ? `${lockedHintCount}개 잠긴 힌트 · 해제 전 점수 압력 ${selectedChallengePressure}`
+        ? `${lockedHintCount} locked hints · pressure before unlock: ${selectedChallengePressure}`
         : selectedChallenge.attachments.length > 0
-          ? "다운로드 티켓을 열어 로컬 분석 결과를 다시 확인하세요."
-          : "보조 자원 소진 없이 바로 다음 시도를 이어갈 수 있습니다.",
+          ? "Open the download ticket and recheck the local analysis output."
+          : "You can continue the next attempt without consuming support resources.",
       tone: lockedHintCount > 0 ? "guidance-live" : "guidance-idle",
     },
   ];
   const challengeReadinessChecks = selectedChallenge == null ? [] : [
     {
-      label: "식별자",
-      headline: challengeForm.slug.trim() ? "확인됨" : "누락",
-      detail: challengeForm.slug.trim() || "slug 입력 필요",
+      label: "Slug",
+      headline: challengeForm.slug.trim() ? "confirmed" : "missing",
+      detail: challengeForm.slug.trim() || "slug required",
       tone: challengeForm.slug.trim() ? "ops-check-ready" : "ops-check-missing",
     },
     {
       label: "Flag",
       headline: selectedChallenge.status === "DRAFT"
-        ? (challengeForm.flag.trim() ? "초안 보관" : "입력 필요")
-        : "고정",
+        ? (challengeForm.flag.trim() ? "draft-ready" : "required")
+        : "locked",
       detail: selectedChallenge.status === "DRAFT"
-        ? (challengeForm.flag.trim() ? "공개 전 변경 가능" : "공개 전 Flag 확인 필요")
-        : "공개 후 변경 불가",
+        ? (challengeForm.flag.trim() ? "editable before release" : "flag required before release")
+        : "cannot change after release",
       tone: selectedChallenge.status === "DRAFT"
         ? (challengeForm.flag.trim() ? "ops-check-ready" : "ops-check-missing")
         : "ops-check-locked",
     },
     {
-      label: "힌트",
-      headline: challengeForm.hints.length > 0 ? `${challengeForm.hints.length}개` : "없음",
-      detail: challengeForm.hints.length > 0 ? "비용과 본문 재검토" : "필요 시 최소 1개 준비",
+      label: "Hints",
+      headline: challengeForm.hints.length > 0 ? `${challengeForm.hints.length}` : "none",
+      detail: challengeForm.hints.length > 0 ? "recheck cost and body copy" : "prepare at least one when needed",
       tone: challengeForm.hints.length > 0 ? "ops-check-ready" : "ops-check-watch",
     },
     {
-      label: "첨부",
-      headline: `${selectedChallenge.attachments.length}개`,
+      label: "Attachments",
+      headline: `${selectedChallenge.attachments.length}`,
       detail: selectedChallenge.attachments.length > 0 ? "download ticket available" : "file challenges need metadata",
       tone: selectedChallenge.attachments.length > 0 ? "ops-check-ready" : "ops-check-watch",
     },
@@ -607,10 +607,10 @@ export function App() {
     isSelected: item.challenge.id === selectedChallenge?.id,
   }));
   const arenaRules = [
-    "팀은 공개 문제에만 점수를 획득할 수 있습니다.",
-    "힌트 해제 비용과 점수 조정은 모두 감사 추적 대상으로 기록됩니다.",
-    "동결 구간에서는 참가자 리더보드가 고정될 수 있지만 운영 점수 계산은 계속 진행됩니다.",
-    "첨부 파일과 공지 브리핑은 전장 피드와 함께 확인해야 합니다.",
+    "Teams can score only on public challenges.",
+    "Hint unlock costs and score adjustments are all recorded in the audit trail.",
+    "During frozen periods, the player leaderboard may lock while operations scoring still continues.",
+    "Attachment drops and announcement briefings should be reviewed together with the battle feed.",
   ];
   const publicPageParam = new URLSearchParams(location.search).get("page");
   const appPageParam = new URLSearchParams(location.search).get("p");
@@ -633,92 +633,92 @@ export function App() {
   const gameClockSegments = Array.from({ length: 10 }, (_, index) => index < Math.ceil(competitionClock.progressPercent / 10));
   const opsActionQueue = buildOpsActionQueue(competitionOverview, canOperateCompetition, canManageChallenges, canAdjustScores);
   const opsCapabilities = [
-    canOperateCompetition ? "대회 제어" : null,
-    canManageChallenges ? "문제 운영" : null,
-    canAdjustScores ? "점수 조정" : null,
-    canReadAuditLogs ? "감사 검토" : null,
-    canUseImportExport ? "가져오기 / 내보내기" : null,
+    canOperateCompetition ? "competition controls" : null,
+    canManageChallenges ? "challenge operations" : null,
+    canAdjustScores ? "score adjustments" : null,
+    canReadAuditLogs ? "audit review" : null,
+    canUseImportExport ? "import / export" : null,
   ].filter((value): value is string => value != null);
   const activityLogItems = [
-    lastEventLabel ? { label: "실시간 피드", value: lastEventLabel, tone: "opponent-team" } : null,
-    lastSubmission ? { label: "제출", value: `${lastSubmission.result} · #${lastSubmission.submissionId}`, tone: lastSubmission.result === "CORRECT" ? "your-team" : "opponent-team" } : null,
-    recentAnnouncements[0] ? { label: "브리핑", value: recentAnnouncements[0].title, tone: "neutral" } : null,
-    selectedLeaderboardEntry ? { label: "순위", value: `${selectedLeaderboardEntry.rank}위 · ${selectedLeaderboardEntry.totalScore}점`, tone: "your-team" } : null,
+    lastEventLabel ? { label: "live feed", value: lastEventLabel, tone: "opponent-team" } : null,
+    lastSubmission ? { label: "submission", value: `${lastSubmission.result} · #${lastSubmission.submissionId}`, tone: lastSubmission.result === "CORRECT" ? "your-team" : "opponent-team" } : null,
+    recentAnnouncements[0] ? { label: "briefing", value: recentAnnouncements[0].title, tone: "neutral" } : null,
+    selectedLeaderboardEntry ? { label: "rank", value: `#${selectedLeaderboardEntry.rank} · ${selectedLeaderboardEntry.totalScore} pts`, tone: "your-team" } : null,
   ].filter((item): item is { label: string; value: string; tone: "your-team" | "opponent-team" | "neutral" } => item != null);
   const announcementOpsChecks = [
     {
-      label: "브리핑 상태",
-      headline: recentAnnouncements[0] ? "최근 공지 존재" : "초기 공지 필요",
-      detail: recentAnnouncements[0] ? recentAnnouncements[0].title : "시작 전 또는 상태 전이 전에 첫 공지를 준비하세요.",
+      label: "Briefing Status",
+      headline: recentAnnouncements[0] ? "recent bulletin exists" : "initial bulletin needed",
+      detail: recentAnnouncements[0] ? recentAnnouncements[0].title : "Prepare the first announcement before kickoff or state transitions.",
       tone: recentAnnouncements[0] ? "ops-check-ready" : "ops-check-missing",
     },
     {
-      label: "작성 길이",
-      headline: announcementTitle.trim() ? `${announcementTitle.trim().length}자 제목` : "제목 대기",
-      detail: announcementBody.trim() ? `${announcementBody.trim().length}자 본문` : "본문이 비어 있으면 피드 가독성이 떨어집니다.",
+      label: "Message Length",
+      headline: announcementTitle.trim() ? `${announcementTitle.trim().length} chars title` : "title pending",
+      detail: announcementBody.trim() ? `${announcementBody.trim().length} chars body` : "An empty body weakens feed readability.",
       tone: announcementTitle.trim() && announcementBody.trim() ? "ops-check-ready" : "ops-check-watch",
     },
   ];
   const parsedImportBundle = parseImportBundle(exportBundleText);
   const scoreAdjustmentChecks = [
     {
-      label: "대상 팀",
-      headline: selectedTeam ? selectedTeam.name : "선택 필요",
-      detail: selectedTeam ? `${selectedTeam.totalScore}점 · ${teamStatusLabel(selectedTeam.status)}` : "반영 전에 팀을 먼저 고르세요.",
+      label: "Target Team",
+      headline: selectedTeam ? selectedTeam.name : "selection required",
+      detail: selectedTeam ? `${selectedTeam.totalScore} pts · ${teamStatusLabel(selectedTeam.status)}` : "Choose the team before applying a score change.",
       tone: selectedTeam ? "ops-check-ready" : "ops-check-missing",
     },
     {
-      label: "점수 변화",
-      headline: adjustPoints.trim() ? `${adjustPoints.trim()}점` : "입력 필요",
-      detail: adjustReason.trim() ? adjustReason.trim() : "감사 로그용 사유를 구체적으로 남기세요.",
+      label: "Score Delta",
+      headline: adjustPoints.trim() ? `${adjustPoints.trim()} pts` : "input required",
+      detail: adjustReason.trim() ? adjustReason.trim() : "Write a specific reason for the audit trail.",
       tone: adjustPoints.trim() && adjustReason.trim() ? "ops-check-ready" : "ops-check-watch",
     },
   ];
   const importExportChecks = [
     {
-      label: "번들 상태",
-      headline: parsedImportBundle ? "형식 확인" : exportBundleText.trim() ? "형식 오류" : "입력 대기",
+      label: "Bundle Status",
+      headline: parsedImportBundle ? "format valid" : exportBundleText.trim() ? "format error" : "input pending",
       detail: parsedImportBundle
-        ? `${parsedImportBundle.challenges.length}문제 · ${parsedImportBundle.announcements.length}공지`
+        ? `${parsedImportBundle.challenges.length} challenges · ${parsedImportBundle.announcements.length} announcements`
         : exportBundleText.trim()
-          ? "JSON 구조 또는 exportVersion 필드를 다시 확인하세요."
-          : "내보낸 번들을 붙여넣으면 검토가 시작됩니다.",
+          ? "Recheck the JSON shape and exportVersion field."
+          : "Paste an exported bundle to start review.",
       tone: parsedImportBundle ? "ops-check-ready" : exportBundleText.trim() ? "ops-check-missing" : "ops-check-watch",
     },
     {
-      label: "스테이징 결과",
-      headline: stagedImportJob ? importJobStatusLabel(stagedImportJob.status) : "미생성",
+      label: "Staging Result",
+      headline: stagedImportJob ? importJobStatusLabel(stagedImportJob.status) : "not created",
       detail: stagedImportJob
-        ? `경고 ${stagedImportJob.validationWarnings.length}건 · 오류 ${stagedImportJob.validationErrors.length}건`
-        : "가져오기 작업을 생성해야 적용 가능 여부를 계산합니다.",
+        ? `${stagedImportJob.validationWarnings.length} warnings · ${stagedImportJob.validationErrors.length} errors`
+        : "Create an import job before applyability can be evaluated.",
       tone: stagedImportJob
         ? (stagedImportJob.canApply ? "ops-check-ready" : "ops-check-missing")
         : "ops-check-watch",
     },
     {
-      label: "적용 대상",
-      headline: importTargetSlug.trim() && importTargetTitle.trim() ? "입력됨" : "입력 필요",
+      label: "Apply Target",
+      headline: importTargetSlug.trim() && importTargetTitle.trim() ? "configured" : "input required",
       detail: importTargetSlug.trim() && importTargetTitle.trim()
         ? `${importTargetSlug.trim()} · ${importTargetTitle.trim()}`
-        : "새 초안 대회 식별자와 제목을 모두 준비하세요.",
+        : "Prepare both a new draft competition slug and title.",
       tone: importTargetSlug.trim() && importTargetTitle.trim() ? "ops-check-ready" : "ops-check-watch",
     },
   ];
   const auditSummaryCards = [
     {
-      label: "최근 기록",
-      headline: auditLogs[0] ? auditLogs[0].action : "대기",
-      detail: auditLogs[0] ? `${auditLogs[0].actorUsername} · ${new Date(auditLogs[0].occurredAt).toLocaleString()}` : "감사 로그가 아직 없습니다.",
+      label: "Latest Record",
+      headline: auditLogs[0] ? auditLogs[0].action : "pending",
+      detail: auditLogs[0] ? `${auditLogs[0].actorUsername} · ${new Date(auditLogs[0].occurredAt).toLocaleString()}` : "The audit log is still empty.",
     },
     {
-      label: "기록 수",
-      headline: `${auditLogs.length}건`,
-      detail: auditLogs.length > 0 ? "현재 로드된 감사 로그 기준" : "운영 액션이 발생하면 누적됩니다.",
+      label: "Record Count",
+      headline: `${auditLogs.length}`,
+      detail: auditLogs.length > 0 ? "Based on the currently loaded audit slice." : "Operations actions will accumulate here.",
     },
     {
-      label: "주요 대상",
-      headline: auditLogs[0] ? auditLogs[0].targetType : "대기",
-      detail: auditLogs[0] ? `최근 대상 #${auditLogs[0].targetId}` : "아직 추적 대상이 없습니다.",
+      label: "Primary Target",
+      headline: auditLogs[0] ? auditLogs[0].targetType : "pending",
+      detail: auditLogs[0] ? `latest target #${auditLogs[0].targetId}` : "No tracked target has appeared yet.",
     },
   ];
   const latestCompetitionAudit = auditLogs.find((log) => log.action.startsWith("competition."));
@@ -847,7 +847,7 @@ export function App() {
     };
 
     const handleResyncRequired = () => {
-      const label = "이벤트 이력 공백이 감지되어 작업공간을 전체 동기화합니다.";
+      const label = "Event history gap detected. Re-syncing the full workspace.";
       const tone: EventPulseTone = "system";
       setEventStreamState("retrying");
       setLastEventLabel(label);
@@ -905,7 +905,7 @@ export function App() {
       setCompetitions(data.items);
       setSelectedCompetitionId((current) => current ?? data.items[0]?.id ?? null);
     } catch (error) {
-      setPageError(error instanceof Error ? error.message : "대회 목록을 불러오지 못했습니다.");
+      setPageError(error instanceof Error ? error.message : "Failed to load competition list.");
     }
   }
 
@@ -942,7 +942,7 @@ export function App() {
         setCompetitionOverview(null);
       }
     } catch (error) {
-      setPageError(error instanceof Error ? error.message : "대회 작업공간을 불러오지 못했습니다.");
+      setPageError(error instanceof Error ? error.message : "Failed to load competition workspace.");
     }
   }
 
@@ -963,7 +963,7 @@ export function App() {
       setUser(loggedIn);
       await refreshCompetitionData();
     } catch (error) {
-      setAuthError(error instanceof Error ? error.message : "로그인에 실패했습니다.");
+      setAuthError(error instanceof Error ? error.message : "Login failed.");
     } finally {
       setBusyAction(null);
     }
@@ -983,7 +983,7 @@ export function App() {
       setSelectedTeamId(team.id);
       await refreshCompetitionData();
     } catch (error) {
-      setPageError(error instanceof Error ? error.message : "팀 생성에 실패했습니다.");
+      setPageError(error instanceof Error ? error.message : "Failed to create team.");
     } finally {
       setBusyAction(null);
     }
@@ -1004,11 +1004,11 @@ export function App() {
         },
       );
       setLastSubmission(result);
-      setSubmissionState(result.result === "CORRECT" ? `정답 처리 완료, ${result.awardedScore}점 획득` : result.result);
+      setSubmissionState(result.result === "CORRECT" ? `Solve confirmed, ${result.awardedScore} pts awarded` : result.result);
       setFlagInput("");
       await refreshCompetitionData();
     } catch (error) {
-      setSubmissionState(error instanceof Error ? error.message : "제출에 실패했습니다.");
+      setSubmissionState(error instanceof Error ? error.message : "Submission failed.");
     } finally {
       setBusyAction(null);
     }
@@ -1024,7 +1024,7 @@ export function App() {
       });
       await refreshCompetitionData();
     } catch (error) {
-      setPageError(error instanceof Error ? error.message : "힌트 열람에 실패했습니다.");
+      setPageError(error instanceof Error ? error.message : "Failed to unlock hint.");
     } finally {
       setBusyAction(null);
     }
@@ -1041,10 +1041,10 @@ export function App() {
         body: JSON.stringify({ targetStatus: competitionTargetStatus }),
       });
       await refreshCompetitionData();
-      setOpsNotice({ tone: "success", message: `대회 상태를 ${competitionStatusLabel(competitionTargetStatus)}로 변경했습니다.` });
+      setOpsNotice({ tone: "success", message: `Competition state changed to ${competitionStatusLabel(competitionTargetStatus)}.` });
     } catch (error) {
-      setPageError(error instanceof Error ? error.message : "대회 상태 변경에 실패했습니다.");
-      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "대회 상태 변경에 실패했습니다." });
+      setPageError(error instanceof Error ? error.message : "Failed to change competition state.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "Failed to change competition state." });
     } finally {
       setBusyAction(null);
     }
@@ -1070,10 +1070,10 @@ export function App() {
       });
       setChallengeForm(emptyChallengeForm);
       await refreshCompetitionData();
-      setOpsNotice({ tone: "success", message: "새 문제를 생성했습니다." });
+      setOpsNotice({ tone: "success", message: "Challenge created." });
     } catch (error) {
-      setPageError(error instanceof Error ? error.message : "문제 생성에 실패했습니다.");
-      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "문제 생성에 실패했습니다." });
+      setPageError(error instanceof Error ? error.message : "Failed to create challenge.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "Failed to create challenge." });
     } finally {
       setBusyAction(null);
     }
@@ -1099,10 +1099,10 @@ export function App() {
         }),
       });
       await refreshCompetitionData();
-      setOpsNotice({ tone: "success", message: `문제 "${selectedChallenge.title}" 정보를 저장했습니다.` });
+      setOpsNotice({ tone: "success", message: `Saved challenge "${selectedChallenge.title}".` });
     } catch (error) {
-      setPageError(error instanceof Error ? error.message : "문제 수정에 실패했습니다.");
-      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "문제 수정에 실패했습니다." });
+      setPageError(error instanceof Error ? error.message : "Failed to update challenge.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "Failed to update challenge." });
     } finally {
       setBusyAction(null);
     }
@@ -1119,10 +1119,10 @@ export function App() {
         body: JSON.stringify({ targetStatus: challengeTransitionStatus }),
       });
       await refreshCompetitionData();
-      setOpsNotice({ tone: "success", message: `문제 상태를 ${challengeStatusLabel(challengeTransitionStatus)}로 변경했습니다.` });
+      setOpsNotice({ tone: "success", message: `Challenge state changed to ${challengeStatusLabel(challengeTransitionStatus)}.` });
     } catch (error) {
-      setPageError(error instanceof Error ? error.message : "문제 상태 변경에 실패했습니다.");
-      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "문제 상태 변경에 실패했습니다." });
+      setPageError(error instanceof Error ? error.message : "Failed to change challenge state.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "Failed to change challenge state." });
     } finally {
       setBusyAction(null);
     }
@@ -1141,10 +1141,10 @@ export function App() {
       setAnnouncementTitle("");
       setAnnouncementBody("");
       await refreshCompetitionData();
-      setOpsNotice({ tone: "success", message: "공지를 게시했습니다." });
+      setOpsNotice({ tone: "success", message: "Announcement published." });
     } catch (error) {
-      setPageError(error instanceof Error ? error.message : "공지 작성에 실패했습니다.");
-      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "공지 작성에 실패했습니다." });
+      setPageError(error instanceof Error ? error.message : "Failed to publish announcement.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "Failed to publish announcement." });
     } finally {
       setBusyAction(null);
     }
@@ -1169,10 +1169,10 @@ export function App() {
       setAdjustReason("");
       setAdjustPoints("10");
       await refreshCompetitionData();
-      setOpsNotice({ tone: "success", message: "점수 조정을 반영했습니다." });
+      setOpsNotice({ tone: "success", message: "Score adjustment applied." });
     } catch (error) {
-      setPageError(error instanceof Error ? error.message : "점수 조정에 실패했습니다.");
-      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "점수 조정에 실패했습니다." });
+      setPageError(error instanceof Error ? error.message : "Failed to apply score adjustment.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "Failed to apply score adjustment." });
     } finally {
       setBusyAction(null);
     }
@@ -1186,11 +1186,11 @@ export function App() {
       const bundle = await api<CompetitionExportBundle>(`/admin/competitions/${selectedCompetitionId}/export`);
       setExportBundleText(JSON.stringify(bundle, null, 2));
       setImportTargetSlug(`${bundle.competition.slug}-copy`);
-      setImportTargetTitle(`${bundle.competition.title} 복제본`);
-      setOpsNotice({ tone: "success", message: "대회 번들을 준비했습니다." });
+      setImportTargetTitle(`${bundle.competition.title} Copy`);
+      setOpsNotice({ tone: "success", message: "Competition bundle prepared." });
     } catch (error) {
-      setPageError(error instanceof Error ? error.message : "대회 내보내기에 실패했습니다.");
-      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "대회 내보내기에 실패했습니다." });
+      setPageError(error instanceof Error ? error.message : "Failed to export competition.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "Failed to export competition." });
     } finally {
       setBusyAction(null);
     }
@@ -1208,11 +1208,11 @@ export function App() {
       });
       setStagedImportJob(response);
       setImportTargetSlug((current) => current || `${response.sourceSlug}-copy`);
-      setImportTargetTitle((current) => current || `${response.sourceTitle} 복제본`);
-      setOpsNotice({ tone: "success", message: `가져오기 작업 #${response.jobId}을(를) 생성했습니다.` });
+      setImportTargetTitle((current) => current || `${response.sourceTitle} Copy`);
+      setOpsNotice({ tone: "success", message: `Import job #${response.jobId} created.` });
     } catch (error) {
-      setPageError(error instanceof Error ? error.message : "가져오기 작업 생성에 실패했습니다.");
-      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "가져오기 작업 생성에 실패했습니다." });
+      setPageError(error instanceof Error ? error.message : "Failed to create import job.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "Failed to create import job." });
     } finally {
       setBusyAction(null);
     }
@@ -1232,10 +1232,10 @@ export function App() {
       setStagedImportJob(null);
       await loadCompetitions();
       await loadCompetitionWorkspace(response.importedCompetition.id);
-      setOpsNotice({ tone: "success", message: `새 대회 "${response.importedCompetition.title}"로 가져오기를 적용했습니다.` });
+      setOpsNotice({ tone: "success", message: `Import applied as new competition "${response.importedCompetition.title}".` });
     } catch (error) {
-      setPageError(error instanceof Error ? error.message : "가져오기 적용에 실패했습니다.");
-      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "가져오기 적용에 실패했습니다." });
+      setPageError(error instanceof Error ? error.message : "Failed to apply import.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "Failed to apply import." });
     } finally {
       setBusyAction(null);
     }
@@ -1263,10 +1263,10 @@ export function App() {
         sizeBytes: "1024",
       });
       await refreshCompetitionData();
-      setOpsNotice({ tone: "success", message: "첨부 메타데이터를 등록했습니다." });
+      setOpsNotice({ tone: "success", message: "Attachment metadata registered." });
     } catch (error) {
-      setPageError(error instanceof Error ? error.message : "첨부 등록에 실패했습니다.");
-      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "첨부 등록에 실패했습니다." });
+      setPageError(error instanceof Error ? error.message : "Failed to register attachment metadata.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "Failed to register attachment metadata." });
     } finally {
       setBusyAction(null);
     }
@@ -1309,10 +1309,10 @@ export function App() {
       }
       setAttachmentFile(null);
       await refreshCompetitionData();
-      setOpsNotice({ tone: "success", message: "첨부 업로드를 완료했습니다." });
+      setOpsNotice({ tone: "success", message: "Attachment upload completed." });
     } catch (error) {
-      setPageError(error instanceof Error ? error.message : "첨부 업로드에 실패했습니다.");
-      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "첨부 업로드에 실패했습니다." });
+      setPageError(error instanceof Error ? error.message : "Failed to upload attachment.");
+      setOpsNotice({ tone: "error", message: error instanceof Error ? error.message : "Failed to upload attachment." });
     } finally {
       setBusyAction(null);
     }
@@ -1327,7 +1327,7 @@ export function App() {
       );
       window.open(ticket.downloadUrl, "_blank", "noopener,noreferrer");
     } catch (error) {
-      setPageError(error instanceof Error ? error.message : "첨부 다운로드 준비에 실패했습니다.");
+      setPageError(error instanceof Error ? error.message : "Failed to prepare attachment download.");
     } finally {
       setBusyAction(null);
     }
@@ -2042,7 +2042,7 @@ export function App() {
                     >
                       <strong>#{entry.rank}</strong>
                       <span>{entry.teamName}</span>
-                      <em>{entry.totalScore}점</em>
+                      <em>{entry.totalScore} pts</em>
                     </button>
                   ))}
                 </div>
@@ -3030,11 +3030,11 @@ export function App() {
               <div className="ops-summary-strip">
                 <article>
                   <span>Role</span>
-                  <strong>{roleLabel(user?.role) ?? "게스트"}</strong>
+                  <strong>{roleLabel(user?.role) ?? "guest"}</strong>
                 </article>
                 <article>
                   <span>Competition</span>
-                  <strong>{competition?.slug ?? "미선택"}</strong>
+                  <strong>{competition?.slug ?? "not selected"}</strong>
                 </article>
                 <article>
                   <span>Actions</span>
