@@ -320,6 +320,11 @@ export function App() {
     })
     .sort((left, right) => right.priorityScore - left.priorityScore || right.challenge.score - left.challenge.score || left.challenge.id - right.challenge.id);
   const priorityChallenge = rankedChallenges[0] ?? null;
+  const selectedChallengeRankIndex = selectedChallenge == null
+    ? -1
+    : rankedChallenges.findIndex(({ challenge }) => challenge.id === selectedChallenge.id);
+  const selectedChallengeRank = selectedChallengeRankIndex >= 0 ? selectedChallengeRankIndex + 1 : null;
+  const nextChallengeCandidate = selectedChallengeRankIndex >= 0 ? rankedChallenges[selectedChallengeRankIndex + 1]?.challenge ?? null : null;
   const podiumEntries = leaderboard.slice(0, 3);
   const unlockedHintCount = selectedChallenge?.hints.filter((hint) => hint.unlocked).length ?? 0;
   const lockedHintCount = selectedChallenge ? selectedChallenge.hints.length - unlockedHintCount : 0;
@@ -1785,6 +1790,22 @@ export function App() {
                           : leadingGap != null
                             ? `선두와 ${leadingGap}점 차`
                             : "리더보드 기준 대기"}
+                      </small>
+                    </article>
+                  </div>
+                  <div className="selection-context-strip">
+                    <article className="selection-context-card">
+                      <span>현재 선택</span>
+                      <strong>{selectedChallengeRank != null ? `우선순위 #${selectedChallengeRank}` : "대기"}</strong>
+                      <small>{selectedChallenge.title} · {selectedChallenge.score}점 · {selectedChallenge.category}</small>
+                    </article>
+                    <article className="selection-context-card">
+                      <span>다음 후보</span>
+                      <strong>{nextChallengeCandidate ? nextChallengeCandidate.title : "없음"}</strong>
+                      <small>
+                        {nextChallengeCandidate
+                          ? `${nextChallengeCandidate.score}점 · 힌트 ${nextChallengeCandidate.hints.length}개 · 첨부 ${nextChallengeCandidate.attachments.length}개`
+                          : "현재 필터 기준 더 이어질 후보가 없습니다."}
                       </small>
                     </article>
                   </div>
