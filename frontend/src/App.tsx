@@ -420,6 +420,7 @@ export function App() {
     },
   ];
   const podiumEntries = leaderboard.slice(0, 3);
+  const leaderboardModuleEntries = leaderboard.slice(0, 5);
   const unlockedHintCount = selectedChallenge?.hints.filter((hint) => hint.unlocked).length ?? 0;
   const lockedHintCount = selectedChallenge ? selectedChallenge.hints.length - unlockedHintCount : 0;
   const selectedChallengePriority = selectedChallenge == null
@@ -2344,6 +2345,21 @@ export function App() {
               <section id="arena-intel" className={`panel board-panel fb-module fb-module-teams ${arenaModules.intel ? "module-open" : "module-closed"}`}>
                 <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("intel")}><h2>팀 인텔</h2><span>{selectedTeam ? selectedTeam.name : "팀 필요"}</span></button>
                 <div className="module-body">
+                <div className="module-content module-content-open">
+                  <div className="fb-section-border">
+                    <div className="module-top">
+                      <ul className="grid-list">
+                        {leaderboardModuleEntries.map((entry) => (
+                          <li key={`team-badge-${entry.teamId}`}>
+                            <button type="button" className="team-badge-button" onClick={() => setSelectedTeamId(entry.teamId)}>
+                              <span className={`team-badge-mark ${entry.teamId === selectedTeamId ? "active" : ""}`}>#{entry.rank}</span>
+                              <small>{entry.teamName}</small>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="module-scrollable">
                 <div className="team-intel-grid">
                   <article>
                     <span>스쿼드</span>
@@ -2360,6 +2376,9 @@ export function App() {
                     <strong>{scoreVisibilityLabel(selectedTeam?.scoreVisibility)}</strong>
                     <small>{teamStatusLabel(selectedTeam?.status)}</small>
                   </article>
+                </div>
+                    </div>
+                  </div>
                 </div>
                 <div className="challenge-intel-strip">
                   {challengeIntelCards.map((item) => (
@@ -2407,13 +2426,23 @@ export function App() {
                 </div>
                 <div className="activity-log">
                   <div className="panel-head"><h2>최근 활동</h2><span>{activityLogItems.length}개</span></div>
-                  {activityLogItems.length === 0 ? <p className="empty">활동 로그 대기 중</p> : null}
-                  {activityLogItems.map((item, index) => (
-                    <article key={`${item.label}-${index}`} className={`activity-log-item ${item.tone}`}>
-                      <span>{item.label}</span>
-                      <strong>{item.value}</strong>
-                    </article>
-                  ))}
+                  <div className="module-content module-content-open">
+                    <div className="fb-section-border">
+                      <div className="module-scrollable">
+                        {activityLogItems.length === 0 ? <p className="empty">활동 로그 대기 중</p> : null}
+                        <ul className="activity-stream">
+                          {activityLogItems.map((item, index) => (
+                            <li key={`${item.label}-${index}`} className={item.tone}>
+                              [{item.label}]
+                              <span className={item.tone === "your-team" ? "your-name" : item.tone === "opponent-team" ? "opponent-name" : "announcement-highlight"}>
+                                {item.value}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
                 </div>
                 </div>
               </section>
@@ -2421,6 +2450,35 @@ export function App() {
               <section id="arena-leaderboard" className={`panel board-panel fb-module fb-module-leaderboard ${arenaModules.leaderboard ? "module-open" : "module-closed"}`}>
                 <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("leaderboard")}><h2>리더보드</h2><span>{leaderboard.length}팀</span></button>
                 <div className="module-body">
+                <div className="module-content module-content-open">
+                  <div className="fb-section-border">
+                    <div className="module-top player-info">
+                      <h5 className="player-name">{selectedTeam?.name ?? "NO TEAM"}</h5>
+                      <span className="player-rank">YOUR RANK: {selectedLeaderboardEntry ? selectedLeaderboardEntry.rank : "N/A"}</span>
+                      <br />
+                      <span className="player-score">YOUR SCORE: {selectedTeam?.totalScore ?? 0} pts</span>
+                    </div>
+                    <div className="module-scrollable leaderboard-info">
+                      <ul className="leaderboard-module-list">
+                        {leaderboardModuleEntries.map((entry) => (
+                          <li key={`leader-module-${entry.teamId}`} className="fb-user-card">
+                            <button type="button" className="fb-user-card-button" onClick={() => setSelectedTeamId(entry.teamId)}>
+                              <div className="user-avatar">
+                                <span className={`team-badge-mark ${entry.teamId === selectedTeamId ? "active" : ""}`}>#{entry.rank}</span>
+                              </div>
+                              <div className="player-info">
+                                <h6>{entry.teamName}</h6>
+                                <span className="player-rank">Rank {entry.rank}</span>
+                                <br />
+                                <span className="player-score">{entry.totalScore} pts</span>
+                              </div>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
                 <div className="leader-impact-strip">
                   {leaderboardImpactCards.map((item) => (
                     <article key={item.label} className={`leader-impact-card ${item.tone}`}>
@@ -2584,13 +2642,22 @@ export function App() {
                   </section>
                 </div>
                 <div className="announcement-list">
-                  {announcements.map((announcement) => (
-                    <article key={announcement.id} className="announcement-card">
-                      <strong>{announcement.title}</strong>
-                      <p>{announcement.bodyMarkdown}</p>
-                      <small>{announcement.authorUsername} · {new Date(announcement.createdAt).toLocaleString()}</small>
-                    </article>
-                  ))}
+                  <div className="module-content module-content-open">
+                    <div className="fb-section-border">
+                      <div className="module-scrollable">
+                        <ul className="activity-stream announcements-list">
+                          {announcements.map((announcement) => (
+                            <li key={announcement.id}>
+                              [{new Date(announcement.createdAt).toLocaleTimeString()}]
+                              <span className="announcement-highlight">
+                                {announcement.title}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
                 </div>
                 </div>
               </section>

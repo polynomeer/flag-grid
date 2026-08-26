@@ -2866,6 +2866,146 @@ button[type="submit"]:hover {
   transform: translateY(-6px);
 }
 
+.module-content {
+  display: grid;
+}
+
+.module-content-open {
+  margin-top: 10px;
+}
+
+.fb-section-border {
+  display: grid;
+  gap: 12px;
+}
+
+.module-top {
+  padding: 10px 0;
+}
+
+.module-scrollable {
+  display: grid;
+  gap: 12px;
+}
+
+.grid-list,
+.leaderboard-module-list,
+.activity-stream {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grid-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.team-badge-button,
+.fb-user-card-button {
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.team-badge-button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.team-badge-mark {
+  display: inline-grid;
+  place-items: center;
+  min-width: 54px;
+  min-height: 54px;
+  border: 1px solid rgba(126, 208, 224, 0.26);
+  background: rgba(11, 26, 40, 0.74);
+  color: var(--accent);
+  font-family: "Carbon", "Purista", sans-serif;
+  letter-spacing: 0.06em;
+}
+
+.team-badge-mark.active {
+  border-color: rgba(234, 212, 77, 0.72);
+  color: #ead44d;
+}
+
+.team-badge-button small {
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.player-info {
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(126, 208, 224, 0.18);
+}
+
+.player-name,
+.player-info h6 {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.player-rank,
+.player-score {
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.leaderboard-info {
+  display: grid;
+}
+
+.fb-user-card + .fb-user-card {
+  margin-top: 10px;
+}
+
+.fb-user-card-button {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.user-avatar {
+  display: grid;
+  justify-items: center;
+}
+
+.activity-stream {
+  display: grid;
+  gap: 8px;
+}
+
+.activity-stream li {
+  color: var(--muted-strong);
+  line-height: 1.5;
+}
+
+.activity-stream li span {
+  margin-left: 8px;
+}
+
+.your-name {
+  color: #ead44d;
+}
+
+.opponent-name {
+  color: #7ed0e0;
+}
+
+.announcement-highlight {
+  color: #d7edf2;
+}
+
 .fb-module-board > .hero-statusbar,
 .fb-module-board > .challenge-command-bar,
 .fb-module-board > .tactical-strip,

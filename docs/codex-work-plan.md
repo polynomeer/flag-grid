@@ -239,6 +239,7 @@
 3. 필요 시 KOTH, LiveSync, 고급 운영 자동화를 후속 단계로 분리합니다.
 
 ## 최근 진행 메모
+- 2026-08-26: `leaderboard`, `teams`, `announcements`, `activity` 모듈을 원본 FBCTF `game` 위젯 구조에 가깝게 재배치해 `module-content`, `fb-section-border`, `grid-list`, `activity-stream` 패턴을 직접 이식했습니다.
 - 2026-08-26: `main`, `countdown`, `rules`, `login`, `registration` 공개 페이지를 SPA 내부에서 원본 FBCTF 페이지 상태처럼 분리해 네비게이션과 레이아웃을 직접 이식했습니다.
 - 2026-08-26: FBCTF 첫 화면 캡처를 기준으로 비로그인 랜딩의 월드맵 크기, 상단 메뉴 간격, 타이포 위치, `PLAY` 버튼 비율을 추가 미세 조정했습니다.
 - 2026-08-26: 비로그인 첫 화면을 FBCTF 캡처 기준의 월드맵 랜딩으로 분리해 상단 메뉴, 중앙 `CONQUER THE WORLD`, 노란 `PLAY` 버튼 구도를 직접 맞췄습니다.
