@@ -1573,6 +1573,53 @@ textarea:disabled {
   margin-bottom: 14px;
 }
 
+.leader-impact-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.leader-impact-card {
+  padding: 13px 14px;
+  border: 1px solid rgba(115, 161, 204, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.leader-impact-card span,
+.leader-impact-card small {
+  display: block;
+}
+
+.leader-impact-card span {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.76rem;
+}
+
+.leader-impact-card strong {
+  display: block;
+  margin: 8px 0 6px;
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+
+.leader-impact-card small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.leader-impact-up {
+  border-color: rgba(89, 240, 194, 0.24);
+  background: rgba(89, 240, 194, 0.08);
+}
+
+.leader-impact-neutral {
+  border-color: rgba(115, 161, 204, 0.18);
+  background: rgba(115, 161, 204, 0.05);
+}
+
 .leaderboard-snapshot-row {
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr) minmax(88px, 0.7fr) auto;
@@ -2109,6 +2156,7 @@ textarea:disabled {
   .challenge-intel-strip,
   .chase-grid,
   .podium-strip,
+  .leader-impact-strip,
   .feed-lanes,
   .audit-summary-strip,
   .ops-action-queue,

@@ -336,6 +336,34 @@ export function App() {
         ? "순위 유지"
         : `${projectedRank - selectedLeaderboardEntry.rank}계단 하락 가능`
     : "판세 계산 대기";
+  const leaderboardImpactCards = selectedChallenge == null ? [] : [
+    {
+      label: "현재 문제",
+      headline: `${selectedChallenge.score}점`,
+      detail: `${selectedChallenge.title} · ${selectedChallenge.category}`,
+      tone: "leader-impact-neutral",
+    },
+    {
+      label: "즉시 추월",
+      headline: teamAheadEntry && selectedTeam && selectedChallenge.score >= teamAheadEntry.totalScore - selectedTeam.totalScore
+        ? teamAheadEntry.teamName
+        : "직접 추월 아님",
+      detail: teamAheadEntry && selectedTeam
+        ? `${teamAheadEntry.totalScore - selectedTeam.totalScore}점 차`
+        : "앞선 팀 정보 대기",
+      tone: teamAheadEntry && selectedTeam && selectedChallenge.score >= teamAheadEntry.totalScore - selectedTeam.totalScore
+        ? "leader-impact-up"
+        : "leader-impact-neutral",
+    },
+    {
+      label: "예상 판세",
+      headline: projectedRank != null ? `#${projectedRank}` : "계산 대기",
+      detail: projectedTeamScore != null ? `${projectedSwingLabel} · ${projectedTeamScore}점` : "팀 선택 후 계산됩니다.",
+      tone: projectedRank != null && selectedLeaderboardEntry != null && projectedRank < selectedLeaderboardEntry.rank
+        ? "leader-impact-up"
+        : "leader-impact-neutral",
+    },
+  ];
   const podiumEntries = leaderboard.slice(0, 3);
   const unlockedHintCount = selectedChallenge?.hints.filter((hint) => hint.unlocked).length ?? 0;
   const lockedHintCount = selectedChallenge ? selectedChallenge.hints.length - unlockedHintCount : 0;
@@ -2034,6 +2062,15 @@ export function App() {
 
               <section className="panel board-panel">
                 <div className="panel-head"><h2>리더보드</h2><span>{leaderboard.length}팀</span></div>
+                <div className="leader-impact-strip">
+                  {leaderboardImpactCards.map((item) => (
+                    <article key={item.label} className={`leader-impact-card ${item.tone}`}>
+                      <span>{item.label}</span>
+                      <strong>{item.headline}</strong>
+                      <small>{item.detail}</small>
+                    </article>
+                  ))}
+                </div>
                 <div className="leaderboard-snapshot">
                   {leaderboardWindow.length > 0 ? (
                     leaderboardWindow.map((entry) => {
