@@ -1577,33 +1577,33 @@ export function App() {
   }
 
   return (
-    <main className="app-shell">
+    <main className="app-shell fbctf-port-shell">
       <section className="masthead">
-        <div>
-          <p className="eyebrow">FLAGGRID // FBCTF PORTING TRACK</p>
-          <h1>FBCTF 감각을 기준으로 다시 세우는 FlagGrid Arena</h1>
+        <nav className="masthead-nav masthead-nav-left" aria-label="arena navigation">
+          <a href="#arena-registry" className="masthead-link active">Challenges</a>
+          <a href="#arena-leaderboard" className="masthead-link">Scoreboard</a>
+          <a href="#arena-feed" className="masthead-link">Briefing</a>
+        </nav>
+        <div className="masthead-brand">
+          <p className="eyebrow">FLAGGRID // FBCTF UI PORT</p>
+          <h1>FlagGrid</h1>
           <p className="lede">
-            현재 화면은 FBCTF 포팅 방향으로 참가 흐름, 리더보드, 운영 제어를 하나의 전장형 인터페이스로
-            재구성하는 단계입니다. 관리자 계정은 `admin / admin123!`, 참가자 기본 계정은
-            `player / player123!`이며 운영 검증용 계정은 `author / author123!`, `operator / operator123!`를 사용합니다.
+            FBCTF 원본 보드 감각을 기준으로 경기장, 문제, 리더보드, 운영 레일을 같은 전장 화면으로 포팅 중입니다.
           </p>
+          <div className="brand-status">
+            <span>{competition?.title ?? "Arena Pending"}</span>
+            <strong>{selectedTeam?.name ?? "No Team Selected"}</strong>
+            <small className={`stream-badge stream-${eventStreamState}`}>{eventStreamLabel(eventStreamState)}</small>
+          </div>
         </div>
-        <div className="session-card">
-          <p className="session-label">OPS LINK</p>
-          {user ? (
-            <>
-              <strong>{user.username}</strong>
-              <span>{roleLabel(user.role)}</span>
-              <small className={`stream-badge stream-${eventStreamState}`}>{eventStreamLabel(eventStreamState)}</small>
-            </>
-          ) : (
-            <>
-              <strong>비로그인</strong>
-              <span>쓰기 작업은 로그인 후 사용 가능</span>
-              <small className={`stream-badge stream-${eventStreamState}`}>{eventStreamLabel(eventStreamState)}</small>
-            </>
-          )}
-        </div>
+        <nav className="masthead-nav masthead-nav-right" aria-label="ops navigation">
+          <a href="#arena-intel" className="masthead-link">Intel</a>
+          <a href="#ops-console" className="masthead-link">Ops Console</a>
+          <span className="masthead-identity">
+            <strong>{user?.username ?? "guest"}</strong>
+            <small>{user ? roleLabel(user.role) : "login required"}</small>
+          </span>
+        </nav>
       </section>
 
       <section className={`workspace ${hasStaffWorkspace ? "workspace-admin" : ""}`}>
@@ -1781,7 +1781,7 @@ export function App() {
           </section>
 
           <section className="content-grid">
-            <div className="panel">
+            <div id="arena-registry" className="panel">
               <div className="panel-head"><h2>문제 레지스트리</h2><span>{selectedChallenge ? `선택 #${selectedChallenge.id}` : "선택 없음"}</span></div>
               <p className="rail-note">카테고리와 점수를 기준으로 현재 열려 있는 전장을 훑고, 우측 보드에서 바로 풀이 흐름을 이어갑니다.</p>
               <div className="registry-summary">
@@ -2014,7 +2014,7 @@ export function App() {
             </div>
 
             <div className="side-stack">
-              <section className="panel board-panel">
+              <section id="arena-intel" className="panel board-panel">
                 <div className="panel-head"><h2>팀 인텔</h2><span>{selectedTeam ? selectedTeam.name : "팀 필요"}</span></div>
                 <div className="team-intel-grid">
                   <article>
@@ -2089,7 +2089,7 @@ export function App() {
                 </div>
               </section>
 
-              <section className="panel board-panel">
+              <section id="arena-leaderboard" className="panel board-panel">
                 <div className="panel-head"><h2>리더보드</h2><span>{leaderboard.length}팀</span></div>
                 <div className="leader-impact-strip">
                   {leaderboardImpactCards.map((item) => (
@@ -2185,7 +2185,7 @@ export function App() {
                 {lastSubmission ? <div className="last-result"><span>최근 제출 #{lastSubmission.submissionId}</span><strong>{lastSubmission.result}</strong></div> : null}
               </section>
 
-              <section className="panel board-panel">
+              <section id="arena-feed" className="panel board-panel">
                 <div className="panel-head"><h2>전장 피드</h2><span>{announcements.length}개</span></div>
                 <div className={`feed-signal feed-signal-${eventPulseTone}`}>
                   <strong>최근 브리핑</strong>
@@ -2267,7 +2267,7 @@ export function App() {
 
         {hasStaffWorkspace ? (
           <aside className="admin-rail">
-            <section className="panel ops-console-head">
+            <section id="ops-console" className="panel ops-console-head">
               <p className="eyebrow">OPERATIONS</p>
               <h2>운영 콘솔</h2>
               <p className="rail-note">
