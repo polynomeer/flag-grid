@@ -2107,7 +2107,12 @@ export function App() {
             <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-configuration")}>Configuration</button>
             <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-controls")}>Controls</button>
             <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-announcements")}>Announcements</button>
-            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-teams")}>Teams</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-levels-quiz")}>Levels: Quiz</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-levels-flags")}>Levels: Flags</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-levels-categories")}>Levels: Categories</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-teams-manage")}>Teams</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-teams-logos")}>Teams: Logos</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-teams-sessions")}>Teams: Sessions</button>
             <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-logs")}>Game Logs</button>
           </nav>
           <div className="admin-nav-footer">
@@ -2118,13 +2123,10 @@ export function App() {
       ) : null}
       {isAdminPage ? (
         <section className="admin-subnav-shell" aria-label="admin subsections">
-          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-levels-quiz")}>Levels: Quiz</button>
-          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-levels-flags")}>Levels: Flags</button>
-          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-levels-categories")}>Levels: Categories</button>
-          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-teams-manage")}>Teams</button>
-          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-teams-logos")}>Teams: Logos</button>
-          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-teams-sessions")}>Teams: Sessions</button>
-          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-import-export")}>Utilities</button>
+          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-import-export")}>Import / Export</button>
+          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-announcements")}>Live Briefings</button>
+          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-controls")}>State Actions</button>
+          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-logs")}>Audit Trail</button>
         </section>
       ) : null}
 
