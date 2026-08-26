@@ -3386,6 +3386,59 @@ button[type="submit"]:hover {
   color: #ead44d;
 }
 
+.admin-logo-grid,
+.admin-session-grid {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.admin-logo-grid {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+.admin-logo-card,
+.admin-session-card {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid rgba(126, 208, 224, 0.16);
+  background: rgba(6, 16, 27, 0.46);
+  text-align: left;
+}
+
+.admin-logo-card {
+  align-items: start;
+}
+
+.admin-logo-card.active,
+.admin-logo-card:hover {
+  border-color: rgba(234, 212, 77, 0.72);
+}
+
+.admin-logo-card strong,
+.admin-session-card strong {
+  color: var(--accent-strong);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.admin-logo-card small,
+.admin-session-card small,
+.admin-session-card span {
+  color: var(--muted);
+}
+
+.admin-session-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  .admin-session-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .masthead-viewmode {
   min-height: 110px;
 }

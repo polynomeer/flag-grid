@@ -2061,6 +2061,8 @@ export function App() {
           <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-levels-flags")}>Levels: Flags</button>
           <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-levels-categories")}>Levels: Categories</button>
           <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-teams-manage")}>Teams</button>
+          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-teams-logos")}>Teams: Logos</button>
+          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-teams-sessions")}>Teams: Sessions</button>
           <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-import-export")}>Utilities</button>
         </section>
       ) : null}
@@ -3343,6 +3345,52 @@ export function App() {
                     </form>
                   </section>
                 ) : null}
+
+                <section id="admin-teams-logos" className="panel ops-panel admin-box">
+                  <div className="panel-head admin-box-header"><h2>Teams: Logos</h2></div>
+                  <div className="admin-logo-grid">
+                    {expandedLeaderboard.length > 0 ? expandedLeaderboard.map((entry) => (
+                      <button
+                        key={`admin-logo-${entry.teamId}`}
+                        type="button"
+                        className={`admin-logo-card ${entry.teamId === selectedTeamId ? "active" : ""}`}
+                        onClick={() => setSelectedTeamId(entry.teamId)}
+                      >
+                        <span className={`team-badge-mark ${entry.teamId === selectedTeamId ? "active" : ""}`}>{entry.teamName.slice(0, 2).toUpperCase()}</span>
+                        <strong>{entry.teamName}</strong>
+                        <small>Rank {entry.rank} · {entry.totalScore} pts</small>
+                      </button>
+                    )) : <p className="empty">팀 배지 대기 중</p>}
+                  </div>
+                  <p className="form-note">원본 FBCTF `Logos` 축에 대응하도록 현재 팀 배지를 관리자 전용 카드로 모았습니다.</p>
+                </section>
+
+                <section id="admin-teams-sessions" className="panel ops-panel admin-box">
+                  <div className="panel-head admin-box-header"><h2>Teams: Sessions</h2></div>
+                  <div className="admin-session-grid">
+                    <article className="admin-session-card">
+                      <span>Current Session</span>
+                      <strong>{user?.username ?? "guest"}</strong>
+                      <small>{user ? `${roleLabel(user.role)} · ${competition?.slug ?? "competition pending"}` : "로그인 필요"}</small>
+                    </article>
+                    <article className="admin-session-card">
+                      <span>Selected Team</span>
+                      <strong>{selectedTeam?.name ?? "none"}</strong>
+                      <small>{selectedTeam ? `${selectedTeam.totalScore}점 · ${teamStatusLabel(selectedTeam.status)}` : "팀 선택 대기"}</small>
+                    </article>
+                    <article className="admin-session-card">
+                      <span>Event Stream</span>
+                      <strong>{eventStreamLabel(eventStreamState)}</strong>
+                      <small>{lastEventLabel ?? "최근 이벤트 대기"}</small>
+                    </article>
+                    <article className="admin-session-card">
+                      <span>Clock</span>
+                      <strong>{competitionClock.statusLabel}</strong>
+                      <small>{competitionClock.nextLabel} · {competitionClock.nextTime}</small>
+                    </article>
+                  </div>
+                  <p className="form-note">원본 FBCTF `Sessions` 전용 페이지를 현재 인증 세션, 선택 팀, 실시간 스트림, 경기 시계 묶음으로 대응했습니다.</p>
+                </section>
 
                 {canReadAuditLogs ? (
                   <section id="admin-logs" ref={auditPanelRef} className="panel ops-panel admin-box">

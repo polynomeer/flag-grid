@@ -239,6 +239,7 @@
 3. 필요 시 KOTH, LiveSync, 고급 운영 자동화를 후속 단계로 분리합니다.
 
 ## 최근 진행 메모
+- 2026-08-26: 관리자 페이지에 `Teams: Logos`, `Teams: Sessions` 패널을 추가해 팀 배지, 현재 세션, 선택 팀, 실시간 스트림 상태를 원본 FBCTF 세부 축처럼 분리했습니다.
 - 2026-08-26: 관리자 페이지에 2차 서브내비게이션을 추가하고 `Levels: Quiz`, `Levels: Flags`, `Levels: Categories`, `Teams`, `Utilities` 축으로 현재 운영 기능을 더 세밀하게 연결했습니다.
 - 2026-08-26: 관리자 소개 영역과 각 운영 패널에 `admin-page-header`, `admin-box`, `admin-box-header`, `admin-sections` 계층을 적용해 원본 FBCTF admin 카드 구조에 더 가깝게 정렬했습니다.
 - 2026-08-26: `admin` 페이지 상단에 FBCTF `admin-nav` 계열 내비게이션을 추가하고 `Configuration`/`Controls`/`Announcements`/`Teams`/`Game Logs` 축으로 현재 운영 패널을 연결했습니다.

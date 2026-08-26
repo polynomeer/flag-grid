@@ -29,3 +29,4 @@
 - `ADR-022`: `admin` 페이지는 FBCTF 원본 내비게이션 축으로 재매핑
 - `ADR-023`: `admin` 내부 패널은 `admin-box` 계층으로 정렬
 - `ADR-024`: `admin` 페이지는 2차 운영 탭 감각까지 부분 매핑
+- `ADR-025`: `Teams: Logos`와 `Teams: Sessions`는 현재 데이터로 대응
