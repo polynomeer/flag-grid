@@ -3125,6 +3125,31 @@ button[type="submit"]:hover {
   gap: 24px;
 }
 
+.admin-page-shell .rail,
+.admin-page-shell .main-stage {
+  display: none;
+}
+
+.admin-page-shell .admin-rail {
+  display: grid;
+}
+
+.admin-page-shell .workspace-admin-page {
+  display: block;
+}
+
+.admin-page-shell .masthead-nav-left button:nth-child(1),
+.admin-page-shell .masthead-nav-left button:nth-child(2),
+.admin-page-shell .masthead-nav-left button:nth-child(3),
+.admin-page-shell .masthead-nav-left button:nth-child(4) {
+  pointer-events: none;
+  opacity: 0.35;
+}
+
+.fbctf-port-shell:not(.admin-page-shell) .admin-rail {
+  display: none;
+}
+
 .masthead-viewmode {
   min-height: 110px;
 }

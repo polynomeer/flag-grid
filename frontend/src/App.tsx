@@ -619,6 +619,7 @@ export function App() {
     ? publicPageParam
     : "main";
   const appPage: LoggedInPage = appPageParam === "viewmode" || appPageParam === "admin" ? appPageParam : "game";
+  const isAdminPage = appPage === "admin" && hasStaffWorkspace;
   const publicCompetition = competition ?? competitions[0] ?? null;
   const publicCountdown = buildPublicCountdown(publicCompetition?.startsAt ?? null);
   const arenaTimeline = [
@@ -2003,7 +2004,7 @@ export function App() {
   }
 
   return (
-    <main className="app-shell fbctf-port-shell">
+    <main className={`app-shell fbctf-port-shell ${isAdminPage ? "admin-page-shell" : ""}`}>
       <section className="masthead">
         <nav className="masthead-nav masthead-nav-left" aria-label="arena navigation">
           <button type="button" className="masthead-link active" onClick={() => focusArenaSection("arena-registry")}>Challenges</button>
@@ -2012,10 +2013,12 @@ export function App() {
           <button type="button" className="masthead-link" onClick={() => focusArenaSection("arena-feed")}>Briefing</button>
         </nav>
         <div className="masthead-brand">
-          <p className="eyebrow">FLAGGRID // FBCTF UI PORT</p>
-          <h1>FlagGrid</h1>
+          <p className="eyebrow">{isAdminPage ? "FLAGGRID // GAME ADMIN" : "FLAGGRID // FBCTF UI PORT"}</p>
+          <h1>{isAdminPage ? "FlagGrid Admin" : "FlagGrid"}</h1>
           <p className="lede">
-            FBCTF 원본 보드 감각을 기준으로 경기장, 문제, 리더보드, 운영 레일을 같은 전장 화면으로 포팅 중입니다.
+            {isAdminPage
+              ? "FBCTF 원본 admin 페이지처럼 운영 제어 레일을 별도 페이지 상태로 분리하고 있습니다."
+              : "FBCTF 원본 보드 감각을 기준으로 경기장, 문제, 리더보드, 운영 레일을 같은 전장 화면으로 포팅 중입니다."}
           </p>
           <div className="brand-status">
             <span>{competition?.title ?? "Arena Pending"}</span>
@@ -2026,7 +2029,7 @@ export function App() {
         <nav className="masthead-nav masthead-nav-right" aria-label="ops navigation">
           <button type="button" className="masthead-link" onClick={() => focusArenaSection("arena-intel")}>Intel</button>
           <button type="button" className="masthead-link" onClick={() => setOverlayView("rules")}>Rules</button>
-          <button type="button" className="masthead-link" onClick={() => hasStaffWorkspace ? focusArenaSection("ops-console") : setOverlayView("account")}>Ops Console</button>
+          <button type="button" className="masthead-link" onClick={() => hasStaffWorkspace ? navigateAppPage("admin") : setOverlayView("account")}>Ops Console</button>
           <span className="masthead-identity">
             <strong>{user?.username ?? "guest"}</strong>
             <small>{user ? roleLabel(user.role) : "login required"}</small>
@@ -2035,7 +2038,7 @@ export function App() {
         </nav>
       </section>
 
-      <section className={`workspace ${hasStaffWorkspace ? "workspace-admin" : ""}`}>
+      <section className={`workspace ${isAdminPage ? "workspace-admin-page" : hasStaffWorkspace ? "workspace-admin" : ""}`}>
         <aside className="rail">
           <section className="panel">
             <div className="panel-head"><h2>접속 링크</h2></div>
