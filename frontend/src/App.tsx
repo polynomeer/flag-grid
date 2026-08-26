@@ -175,6 +175,7 @@ type CompetitionEventType =
 type EventPulseTone = "idle" | "announcement" | "score" | "system";
 type OpsNoticeTone = "success" | "error";
 type LiveEventEntry = { label: string; tone: EventPulseTone; receivedAt: number };
+type OverlayView = "scoreboard" | "account" | "rules" | null;
 
 const teamStorageKey = (competitionId: number) => `flaggrid.team.${competitionId}`;
 const competitionEventTypes: CompetitionEventType[] = [
@@ -268,6 +269,7 @@ export function App() {
     sizeBytes: "1024",
   });
   const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
+  const [overlayView, setOverlayView] = useState<OverlayView>(null);
 
   const role = user?.role ?? null;
   const canManageChallenges = role === "AUTHOR" || role === "OPERATOR" || role === "ADMIN";
@@ -532,6 +534,13 @@ export function App() {
     relatedChallenge: challengeByFeedText(`${announcement.title} ${announcement.bodyMarkdown}`),
   }));
   const listViewChallenges = rankedChallenges.slice(0, 10);
+  const expandedLeaderboard = leaderboard.slice(0, 12);
+  const arenaRules = [
+    "팀은 공개 문제에만 점수를 획득할 수 있습니다.",
+    "힌트 해제 비용과 점수 조정은 모두 감사 추적 대상으로 기록됩니다.",
+    "동결 구간에서는 참가자 리더보드가 고정될 수 있지만 운영 점수 계산은 계속 진행됩니다.",
+    "첨부 파일과 공지 브리핑은 전장 피드와 함께 확인해야 합니다.",
+  ];
   const arenaTimeline = [
     { label: "Ready", value: formatDateTime(competition?.startsAt ?? null), tone: statusTone(competition?.status ?? "") },
     { label: "Freeze", value: formatDateTime(competition?.freezesAt ?? null), tone: competition?.status === "FROZEN" ? "is-warning" : "" },
@@ -665,6 +674,15 @@ export function App() {
     if (selectedCompetitionId == null || selectedTeamId == null) return;
     window.localStorage.setItem(teamStorageKey(selectedCompetitionId), String(selectedTeamId));
   }, [selectedCompetitionId, selectedTeamId]);
+
+  useEffect(() => {
+    if (overlayView == null) return;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOverlayView(null);
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [overlayView]);
 
   useEffect(() => {
     if (!selectedChallenge) return;
@@ -1577,13 +1595,17 @@ export function App() {
     ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  function focusArenaSection(sectionId: string) {
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   return (
     <main className="app-shell fbctf-port-shell">
       <section className="masthead">
         <nav className="masthead-nav masthead-nav-left" aria-label="arena navigation">
-          <a href="#arena-registry" className="masthead-link active">Challenges</a>
-          <a href="#arena-leaderboard" className="masthead-link">Scoreboard</a>
-          <a href="#arena-feed" className="masthead-link">Briefing</a>
+          <button type="button" className="masthead-link active" onClick={() => focusArenaSection("arena-registry")}>Challenges</button>
+          <button type="button" className="masthead-link" onClick={() => setOverlayView("scoreboard")}>Scoreboard</button>
+          <button type="button" className="masthead-link" onClick={() => focusArenaSection("arena-feed")}>Briefing</button>
         </nav>
         <div className="masthead-brand">
           <p className="eyebrow">FLAGGRID // FBCTF UI PORT</p>
@@ -1598,11 +1620,13 @@ export function App() {
           </div>
         </div>
         <nav className="masthead-nav masthead-nav-right" aria-label="ops navigation">
-          <a href="#arena-intel" className="masthead-link">Intel</a>
-          <a href="#ops-console" className="masthead-link">Ops Console</a>
+          <button type="button" className="masthead-link" onClick={() => focusArenaSection("arena-intel")}>Intel</button>
+          <button type="button" className="masthead-link" onClick={() => setOverlayView("rules")}>Rules</button>
+          <button type="button" className="masthead-link" onClick={() => hasStaffWorkspace ? focusArenaSection("ops-console") : setOverlayView("account")}>Ops Console</button>
           <span className="masthead-identity">
             <strong>{user?.username ?? "guest"}</strong>
             <small>{user ? roleLabel(user.role) : "login required"}</small>
+            <button type="button" className="masthead-mini-action" onClick={() => setOverlayView("account")}>Account</button>
           </span>
         </nav>
       </section>
@@ -2808,6 +2832,109 @@ export function App() {
           </aside>
         ) : null}
       </section>
+
+      {overlayView ? (
+        <div className="fb-overlay-backdrop" role="presentation" onClick={() => setOverlayView(null)}>
+          <section
+            className={`fb-overlay-panel fb-overlay-${overlayView}`}
+            role="dialog"
+            aria-modal="true"
+            aria-label={overlayView}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="fb-overlay-head">
+              <div>
+                <span className="eyebrow">FBCTF OVERLAY</span>
+                <h2>{overlayView === "scoreboard" ? "Scoreboard" : overlayView === "account" ? "Account" : "Rules"}</h2>
+              </div>
+              <button type="button" className="ghost-button" onClick={() => setOverlayView(null)}>Close</button>
+            </div>
+
+            {overlayView === "scoreboard" ? (
+              <div className="fb-overlay-body">
+                <div className="overlay-score-summary">
+                  <article>
+                    <span>선택 팀</span>
+                    <strong>{selectedTeam?.name ?? "미선택"}</strong>
+                    <small>{selectedLeaderboardEntry ? `${selectedLeaderboardEntry.rank}위 · ${selectedLeaderboardEntry.totalScore}점` : "리더보드 대기"}</small>
+                  </article>
+                  <article>
+                    <span>선두</span>
+                    <strong>{leaderEntry?.teamName ?? "대기"}</strong>
+                    <small>{leaderEntry ? `${leaderEntry.totalScore}점` : "선두 정보 없음"}</small>
+                  </article>
+                  <article>
+                    <span>예상 전이</span>
+                    <strong>{projectedRank != null ? `#${projectedRank}` : "계산 대기"}</strong>
+                    <small>{projectedTeamScore != null ? `${projectedTeamScore}점 · ${projectedSwingLabel}` : "문제를 선택하면 계산됩니다."}</small>
+                  </article>
+                </div>
+                <div className="overlay-scoreboard-list">
+                  {expandedLeaderboard.map((entry) => (
+                    <button
+                      key={`overlay-leader-${entry.teamId}`}
+                      type="button"
+                      className={`overlay-scoreboard-row ${entry.teamId === selectedTeamId ? "active" : ""}`}
+                      onClick={() => {
+                        setSelectedTeamId(entry.teamId);
+                        setOverlayView(null);
+                      }}
+                    >
+                      <span>#{entry.rank}</span>
+                      <strong>{entry.teamName}</strong>
+                      <em>{entry.totalScore}점</em>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            {overlayView === "account" ? (
+              <div className="fb-overlay-body">
+                <div className="overlay-account-grid">
+                  <article>
+                    <span>세션 사용자</span>
+                    <strong>{user?.username ?? "guest"}</strong>
+                    <small>{user ? roleLabel(user.role) : "로그인이 필요합니다."}</small>
+                  </article>
+                  <article>
+                    <span>연결 전장</span>
+                    <strong>{competition?.title ?? "미선택"}</strong>
+                    <small>{selectedCompetitionId ? `competition #${selectedCompetitionId}` : "대회 선택 대기"}</small>
+                  </article>
+                  <article>
+                    <span>선택 팀</span>
+                    <strong>{selectedTeam?.name ?? "미선택"}</strong>
+                    <small>{selectedTeam ? `${selectedTeam.totalScore}점` : "팀을 먼저 선택하세요."}</small>
+                  </article>
+                </div>
+                <div className="overlay-action-row">
+                  <button type="button" className="ghost-button" onClick={() => { focusArenaSection("arena-intel"); setOverlayView(null); }}>Intel 열기</button>
+                  <button type="button" className="ghost-button" onClick={() => { focusArenaSection("arena-feed"); setOverlayView(null); }}>Briefing 열기</button>
+                  <button type="button" className="ghost-button" onClick={() => { focusArenaSection("ops-console"); setOverlayView(null); }} disabled={!hasStaffWorkspace}>Ops Console 열기</button>
+                </div>
+              </div>
+            ) : null}
+
+            {overlayView === "rules" ? (
+              <div className="fb-overlay-body">
+                <div className="overlay-rules-callout">
+                  <strong>{competition?.title ?? "Arena Rules"}</strong>
+                  <span>{competition ? `${competition.slug} · ${competition.mode}` : "현재 선택된 전장 기준 규칙 요약입니다."}</span>
+                </div>
+                <div className="overlay-rules-list">
+                  {arenaRules.map((rule) => (
+                    <article key={rule} className="overlay-rule-card">
+                      <span>Rule</span>
+                      <strong>{rule}</strong>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </section>
+        </div>
+      ) : null}
 
       {loading ? <div className="loading-curtain">세션과 대회 정보를 불러오는 중...</div> : null}
     </main>

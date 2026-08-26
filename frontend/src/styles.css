@@ -2410,6 +2410,9 @@ code,
 
 .masthead-link {
   position: relative;
+  border: 0;
+  padding: 0;
+  background: transparent;
   color: var(--accent);
   font-size: 0.92rem;
   letter-spacing: 0.08em;
@@ -2490,6 +2493,18 @@ h1 {
   padding: 8px 0 8px 14px;
   border-left: 1px solid var(--line);
   color: var(--muted-strong);
+}
+
+.masthead-mini-action {
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.74rem;
 }
 
 .workspace {
@@ -2766,6 +2781,139 @@ button[type="submit"]:hover {
 .fb-module-leaderboard .leaderboard-row,
 .fb-module-teams .activity-log-item {
   border-left-width: 1px;
+}
+
+.fb-overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(2, 8, 14, 0.82);
+  backdrop-filter: blur(6px);
+}
+
+.fb-overlay-panel {
+  width: min(980px, 100%);
+  max-height: min(86vh, 920px);
+  overflow: auto;
+  border: 1px solid rgba(126, 208, 224, 0.42);
+  background:
+    linear-gradient(180deg, rgba(7, 18, 31, 0.98), rgba(5, 16, 28, 0.98)),
+    url("/fbctf/img/bg--world.svg") center center / 60% no-repeat;
+  box-shadow: 0 28px 120px rgba(0, 0, 0, 0.55);
+}
+
+.fb-overlay-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 16px;
+  padding: 18px 20px;
+  border-bottom: 1px solid rgba(126, 208, 224, 0.28);
+  background: rgba(9, 24, 37, 0.82);
+}
+
+.fb-overlay-head h2 {
+  margin: 4px 0 0;
+  font-family: "Carbon", "Purista", sans-serif;
+  font-size: 2rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.fb-overlay-body {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+}
+
+.overlay-score-summary,
+.overlay-account-grid,
+.overlay-rules-list,
+.overlay-action-row {
+  display: grid;
+  gap: 12px;
+}
+
+.overlay-score-summary,
+.overlay-account-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.overlay-score-summary article,
+.overlay-account-grid article,
+.overlay-rule-card,
+.overlay-rules-callout {
+  padding: 14px 16px;
+  border: 1px solid rgba(126, 208, 224, 0.18);
+  background: rgba(11, 26, 40, 0.74);
+}
+
+.overlay-score-summary span,
+.overlay-account-grid span,
+.overlay-rule-card span {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.74rem;
+}
+
+.overlay-score-summary strong,
+.overlay-account-grid strong,
+.overlay-rule-card strong,
+.overlay-rules-callout strong {
+  display: block;
+  margin-top: 8px;
+}
+
+.overlay-score-summary small,
+.overlay-account-grid small,
+.overlay-rules-callout span {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted-strong);
+  line-height: 1.5;
+}
+
+.overlay-scoreboard-list {
+  display: grid;
+  gap: 8px;
+}
+
+.overlay-scoreboard-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid rgba(126, 208, 224, 0.16);
+  background: rgba(11, 26, 40, 0.72);
+  text-align: left;
+}
+
+.overlay-scoreboard-row.active {
+  border-color: rgba(216, 251, 255, 0.72);
+  background: rgba(20, 63, 88, 0.5);
+}
+
+.overlay-scoreboard-row span,
+.overlay-scoreboard-row em {
+  color: var(--muted);
+  font-style: normal;
+}
+
+.overlay-action-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  .overlay-score-summary,
+  .overlay-account-grid,
+  .overlay-action-row {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 1380px) {
