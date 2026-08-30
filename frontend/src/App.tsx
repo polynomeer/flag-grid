@@ -3151,7 +3151,7 @@ export function App() {
                 {canViewOperationsOverview && competitionOverview ? (
                   <section id="admin-configuration" className="panel ops-panel admin-box">
                     <div className="panel-head admin-box-header"><h2>Configuration Overview</h2><span>{competitionStatusLabel(competitionOverview.competition.status)}</span></div>
-                    <div className="ops-action-queue">
+                    <div className="ops-action-queue admin-config-summary">
                       {opsActionQueue.map((item, index) => (
                         <article key={`ops-action-${index}`} className={`ops-action-card ${item.tone}`}>
                           <span>{item.label}</span>
@@ -3160,59 +3160,79 @@ export function App() {
                         </article>
                       ))}
                     </div>
-                    <div className="ops-priority-strip">
-                      <article>
-                        <span>Status</span>
-                        <strong>{competitionStatusLabel(competitionOverview.competition.status)}</strong>
-                        <small>{competitionOverview.competition.title}</small>
-                      </article>
-                      <article>
-                        <span>Active Teams</span>
-                        <strong>{competitionOverview.teams.active}</strong>
-                        <small>{competitionOverview.teams.total} total teams</small>
-                      </article>
-                      <article>
-                        <span>Open Challenges</span>
-                        <strong>{competitionOverview.challenges.open}</strong>
-                        <small>{competitionOverview.challenges.total} total challenges</small>
-                      </article>
-                      <article>
-                        <span>Latest Announcement</span>
-                        <strong>{formatDateTime(competitionOverview.activity.lastAnnouncementAt)}</strong>
-                        <small>operations briefing feed</small>
-                      </article>
+                    <div className="admin-config-groups">
+                      <section className="admin-config-group">
+                        <header className="admin-config-group-head">
+                          <h3>Registration / Login</h3>
+                        </header>
+                        <div className="ops-priority-strip admin-config-strip">
+                          <article>
+                            <span>Status</span>
+                            <strong>{competitionStatusLabel(competitionOverview.competition.status)}</strong>
+                            <small>{competitionOverview.competition.title}</small>
+                          </article>
+                          <article>
+                            <span>Active Teams</span>
+                            <strong>{competitionOverview.teams.active}</strong>
+                            <small>{competitionOverview.teams.total} total teams</small>
+                          </article>
+                          <article>
+                            <span>Disabled Teams</span>
+                            <strong>{competitionOverview.teams.disabled}</strong>
+                            <small>registration visibility bridge</small>
+                          </article>
+                        </div>
+                      </section>
+                      <section className="admin-config-group">
+                        <header className="admin-config-group-head">
+                          <h3>Game</h3>
+                        </header>
+                        <div className="ops-priority-strip admin-config-strip">
+                          <article>
+                            <span>Open Challenges</span>
+                            <strong>{competitionOverview.challenges.open}</strong>
+                            <small>{competitionOverview.challenges.total} total challenges</small>
+                          </article>
+                          <article>
+                            <span>Draft Challenges</span>
+                            <strong>{competitionOverview.challenges.draft}</strong>
+                            <small>awaiting release</small>
+                          </article>
+                          <article>
+                            <span>Closed Challenges</span>
+                            <strong>{competitionOverview.challenges.closed}</strong>
+                            <small>removed from play</small>
+                          </article>
+                        </div>
+                      </section>
+                      <section className="admin-config-group">
+                        <header className="admin-config-group-head">
+                          <h3>Activity</h3>
+                        </header>
+                        <div className="ops-priority-strip admin-config-strip">
+                          <article>
+                            <span>Top Team</span>
+                            <strong>{competitionOverview.teams.topTeam ? competitionOverview.teams.topTeam.name : "none"}</strong>
+                            <small>{competitionOverview.teams.topTeam ? `${competitionOverview.teams.topTeam.totalScore} pts` : "leader data pending"}</small>
+                          </article>
+                          <article>
+                            <span>Latest Submission</span>
+                            <strong>{formatDateTime(competitionOverview.activity.lastSubmissionAt)}</strong>
+                            <small>live event stream</small>
+                          </article>
+                          <article>
+                            <span>Latest Announcement</span>
+                            <strong>{formatDateTime(competitionOverview.activity.lastAnnouncementAt)}</strong>
+                            <small>operations briefing feed</small>
+                          </article>
+                        </div>
+                      </section>
                     </div>
-                    <div className="ops-focus-grid">
-                      <article>
-                        <span>Top Team</span>
-                        <strong>{competitionOverview.teams.topTeam ? competitionOverview.teams.topTeam.name : "none"}</strong>
-                        <small>{competitionOverview.teams.topTeam ? `${competitionOverview.teams.topTeam.totalScore} pts` : "leader data pending"}</small>
-                      </article>
-                      <article>
-                        <span>Latest Submission</span>
-                        <strong>{formatDateTime(competitionOverview.activity.lastSubmissionAt)}</strong>
-                        <small>live event stream</small>
-                      </article>
-                    </div>
-                    <div className="ops-activity-strip">
-                      <article>
-                        <span>Latest Submission</span>
-                        <strong>{formatDateTime(competitionOverview.activity.lastSubmissionAt)}</strong>
-                      </article>
-                      <article>
-                        <span>Latest Announcement</span>
-                        <strong>{formatDateTime(competitionOverview.activity.lastAnnouncementAt)}</strong>
-                      </article>
-                      <article>
-                        <span>Latest Score Event</span>
-                        <strong>{formatDateTime(competitionOverview.activity.lastScoreEventAt)}</strong>
-                      </article>
-                    </div>
-                    <div className="subgrid compact-stats">
+                    <div className="subgrid compact-stats admin-config-stats">
                       <article><span>Teams</span><strong>{competitionOverview.teams.total}</strong><small>active {competitionOverview.teams.active} / disabled {competitionOverview.teams.disabled}</small></article>
-                      <article><span>Challenges</span><strong>{competitionOverview.challenges.total}</strong><small>draft {competitionOverview.challenges.draft} · open {competitionOverview.challenges.open} · closed {competitionOverview.challenges.closed}</small></article>
                       <article><span>Attachments</span><strong>{competitionOverview.attachments.total}</strong><small>uploaded {competitionOverview.attachments.uploaded} · pending {competitionOverview.attachments.pending}</small></article>
                       <article><span>Submissions</span><strong>{competitionOverview.activity.submissions}</strong><small>correct {competitionOverview.activity.correctSubmissions} · incorrect {competitionOverview.activity.incorrectSubmissions}</small></article>
+                      <article><span>Score Events</span><strong>{competitionOverview.activity.scoreEvents}</strong><small>latest {formatDateTime(competitionOverview.activity.lastScoreEventAt)}</small></article>
                     </div>
                   </section>
                 ) : null}
