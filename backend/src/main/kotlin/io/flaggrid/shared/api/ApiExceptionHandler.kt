@@ -5,8 +5,10 @@ import io.flaggrid.shared.domain.ConflictException
 import io.flaggrid.shared.domain.ForbiddenException
 import io.flaggrid.shared.domain.NotFoundException
 import io.flaggrid.shared.domain.UnauthorizedException
+import jakarta.validation.ConstraintViolationException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
@@ -48,6 +50,30 @@ class ApiExceptionHandler {
                     status = 400,
                     detail = ex.bindingResult.fieldErrors.joinToString("; ") { "${it.field}: ${it.defaultMessage}" },
                     code = "COMMON-VALIDATION",
+                )
+            )
+
+    @ExceptionHandler(ConstraintViolationException::class, IllegalArgumentException::class)
+    fun handleConstraintViolation(ex: Exception): ResponseEntity<ApiProblem> =
+        ResponseEntity.badRequest()
+            .body(
+                ApiProblem(
+                    title = "Validation failed",
+                    status = 400,
+                    detail = ex.message ?: "Request validation failed",
+                    code = "COMMON-VALIDATION",
+                )
+            )
+
+    @ExceptionHandler(DataIntegrityViolationException::class)
+    fun handleDataIntegrity(ex: DataIntegrityViolationException): ResponseEntity<ApiProblem> =
+        ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(
+                ApiProblem(
+                    title = "Conflict",
+                    status = 409,
+                    detail = ex.mostSpecificCause?.message ?: "Request conflicts with existing data",
+                    code = "COMMON-CONFLICT",
                 )
             )
 }

@@ -1,6 +1,7 @@
 package io.flaggrid.team.application
 
 import io.flaggrid.competition.application.CompetitionService
+import io.flaggrid.shared.domain.BadRequestException
 import io.flaggrid.shared.domain.ConflictException
 import io.flaggrid.shared.domain.NotFoundException
 import io.flaggrid.shared.domain.UnauthorizedException
@@ -23,6 +24,10 @@ class TeamService(
     private val teamMemberRepository: TeamMemberRepository,
     private val challengeSolveRepository: ChallengeSolveRepository,
 ) {
+    companion object {
+        private const val MAX_TEAM_OR_MEMBER_NAME_LENGTH = 100
+    }
+
     fun list(competitionId: Long): List<TeamResponse> {
         competitionService.getEntity(competitionId)
         return teamRepository.findAllByCompetitionIdOrderByIdAsc(competitionId).map { it.toResponse() }
@@ -34,6 +39,7 @@ class TeamService(
     }
 
     fun validateCanCreate(competitionId: Long, request: CreateTeamRequest, username: String) {
+        requireValidRosterName(request.name, "team name")
         if (teamRepository.existsByCompetitionIdAndName(competitionId, request.name)) {
             throw ConflictException(
                 code = "TEAM-001",
@@ -59,6 +65,7 @@ class TeamService(
     ): TeamResponse {
         val competition = competitionService.getEntity(competitionId)
         validateCanCreate(competitionId, request, ownerUsername)
+        val normalizedRosterEntries = normalizeRosterEntries(competitionId, ownerUsername, rosterEntries)
 
         val team = teamRepository.save(
             TeamEntity(
@@ -79,12 +86,7 @@ class TeamService(
                 joinedAt = Instant.now(),
             )
         )
-        rosterEntries
-            .asSequence()
-            .map(String::trim)
-            .filter(String::isNotBlank)
-            .filter { it != ownerUsername }
-            .distinct()
+        normalizedRosterEntries
             .forEach { rosterUsername ->
                 teamMemberRepository.save(
                     TeamMemberEntity(
@@ -98,6 +100,50 @@ class TeamService(
             }
         return team.toResponse()
     }
+
+    private fun normalizeRosterEntries(
+        competitionId: Long,
+        ownerUsername: String,
+        rosterEntries: List<String>,
+    ): List<String> =
+        rosterEntries
+            .asSequence()
+            .map(String::trim)
+            .filter(String::isNotBlank)
+            .filter { it != ownerUsername }
+            .onEach { requireValidRosterName(it, "team member name") }
+            .distinct()
+            .onEach { rosterUsername ->
+                if (teamMemberRepository.existsByCompetitionIdAndUsername(competitionId, rosterUsername)) {
+                    throw ConflictException(
+                        code = "TEAM-003",
+                        title = "Team member already joined",
+                        message = "User $rosterUsername already belongs to a team in competition $competitionId",
+                    )
+                }
+            }
+            .toList()
+
+    private fun requireValidRosterName(value: String, fieldName: String) {
+        val normalizedValue = value.trim()
+        if (normalizedValue.isBlank()) {
+            throw BadRequestException(
+                code = "TEAM-400",
+                title = "Invalid $fieldName",
+                message = "${fieldLabel(fieldName)} is required",
+            )
+        }
+        if (normalizedValue.length > MAX_TEAM_OR_MEMBER_NAME_LENGTH) {
+            throw BadRequestException(
+                code = "TEAM-400",
+                title = "Invalid $fieldName",
+                message = "${fieldLabel(fieldName)} must be at most $MAX_TEAM_OR_MEMBER_NAME_LENGTH characters",
+            )
+        }
+    }
+
+    private fun fieldLabel(fieldName: String): String =
+        fieldName.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
 
     fun listMembers(competitionId: Long, teamId: Long): List<TeamMemberResponse> {
         getEntity(competitionId, teamId)
