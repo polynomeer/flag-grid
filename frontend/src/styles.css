@@ -3731,18 +3731,16 @@ button[type="submit"]:hover {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(2, 8, 14, 0.82);
-  backdrop-filter: blur(6px);
+  background: rgba(12, 28, 44, 0.92);
+  backdrop-filter: none;
 }
 
 .fb-overlay-panel {
   width: min(980px, 100%);
   max-height: min(86vh, 920px);
   overflow: auto;
-  border: 1px solid rgba(126, 208, 224, 0.42);
-  background:
-    linear-gradient(180deg, rgba(7, 18, 31, 0.98), rgba(5, 16, 28, 0.98)),
-    url("/fbctf/img/bg--world.svg") center center / 60% no-repeat;
+  border: 2px solid rgba(126, 208, 224, 0.84);
+  background: rgba(13, 36, 58, 0.98);
   box-shadow: 0 28px 120px rgba(0, 0, 0, 0.55);
   animation: overlayRise 180ms ease;
 }
@@ -3753,8 +3751,8 @@ button[type="submit"]:hover {
   align-items: start;
   gap: 16px;
   padding: 18px 20px;
-  border-bottom: 1px solid rgba(126, 208, 224, 0.28);
-  background: rgba(9, 24, 37, 0.82);
+  border-bottom: 1px solid rgba(33, 180, 186, 0.84);
+  background: rgba(8, 20, 33, 0.32);
 }
 
 .fb-overlay-head h2 {
@@ -3768,7 +3766,22 @@ button[type="submit"]:hover {
 .fb-overlay-body {
   display: grid;
   gap: 18px;
-  padding: 20px;
+  padding: 24px 20px;
+}
+
+.overlay-close {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #7ed0e0;
+  font-family: "Purista", sans-serif;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.overlay-close:hover {
+  color: #d8fbff;
 }
 
 .overlay-score-summary,
@@ -3789,8 +3802,8 @@ button[type="submit"]:hover {
 .overlay-rule-card,
 .overlay-rules-callout {
   padding: 14px 16px;
-  border: 1px solid rgba(126, 208, 224, 0.18);
-  background: rgba(11, 26, 40, 0.74);
+  border: 1px solid rgba(33, 180, 186, 0.28);
+  background: rgba(8, 20, 33, 0.44);
 }
 
 .overlay-score-summary span,
@@ -3830,14 +3843,16 @@ button[type="submit"]:hover {
   align-items: center;
   gap: 12px;
   padding: 14px 16px;
-  border: 1px solid rgba(126, 208, 224, 0.16);
-  background: rgba(11, 26, 40, 0.72);
+  border-top: 1px solid rgba(33, 180, 186, 0.22);
+  border-bottom: 1px solid rgba(33, 180, 186, 0.22);
+  background: rgba(8, 20, 33, 0.36);
   text-align: left;
 }
 
 .overlay-scoreboard-row.active {
-  border-color: rgba(216, 251, 255, 0.72);
-  background: rgba(20, 63, 88, 0.5);
+  border-top-color: rgba(234, 212, 77, 0.72);
+  border-bottom-color: rgba(234, 212, 77, 0.72);
+  background: rgba(20, 63, 88, 0.34);
 }
 
 .overlay-scoreboard-row span,

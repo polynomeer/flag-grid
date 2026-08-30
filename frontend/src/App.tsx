@@ -2000,20 +2000,20 @@ export function App() {
         </section>
 
         {overlayView ? (
-          <div className="fb-overlay-backdrop" role="presentation" onClick={() => setOverlayView(null)}>
+          <div className="fb-overlay-backdrop fb-modal-wrapper visible modal--popup" role="presentation" onClick={() => setOverlayView(null)}>
             <section
-              className={`fb-overlay-panel fb-overlay-${overlayView}`}
+              className={`fb-overlay-panel fb-modal-content fb-overlay-${overlayView}`}
               role="dialog"
               aria-modal="true"
               aria-label={overlayView}
               onClick={(event) => event.stopPropagation()}
             >
-              <div className="fb-overlay-head">
+              <div className="fb-overlay-head modal-title">
                 <div>
                   <span className="eyebrow">FBCTF OVERLAY</span>
                   <h2>{overlayView === "scoreboard" ? "Scoreboard" : overlayView === "account" ? "Account" : "Rules"}</h2>
                 </div>
-                <button type="button" className="ghost-button" onClick={() => setOverlayView(null)}>Close</button>
+                <button type="button" className="overlay-close" onClick={() => setOverlayView(null)}>Close</button>
               </div>
               <div className="fb-overlay-body">
                 <div className="overlay-scoreboard-list">
@@ -3741,20 +3741,20 @@ export function App() {
       </section>
 
       {overlayView ? (
-        <div className="fb-overlay-backdrop" role="presentation" onClick={() => setOverlayView(null)}>
+        <div className="fb-overlay-backdrop fb-modal-wrapper visible modal--popup" role="presentation" onClick={() => setOverlayView(null)}>
           <section
-            className={`fb-overlay-panel fb-overlay-${overlayView}`}
+            className={`fb-overlay-panel fb-modal-content fb-overlay-${overlayView}`}
             role="dialog"
             aria-modal="true"
             aria-label={overlayView}
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="fb-overlay-head">
+            <div className="fb-overlay-head modal-title">
               <div>
                 <span className="eyebrow">FBCTF OVERLAY</span>
                 <h2>{overlayView === "scoreboard" ? "Scoreboard" : overlayView === "account" ? "Account" : "Rules"}</h2>
               </div>
-              <button type="button" className="ghost-button" onClick={() => setOverlayView(null)}>Close</button>
+              <button type="button" className="overlay-close" onClick={() => setOverlayView(null)}>Close</button>
             </div>
 
             {overlayView === "scoreboard" ? (
