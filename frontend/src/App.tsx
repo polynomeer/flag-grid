@@ -1798,10 +1798,13 @@ export function App() {
                     <li><span className="count-number">{publicCountdown.parts[2]}</span>MINUTES</li>
                     <li><span className="count-number">{publicCountdown.parts[3]}</span>SECONDS</li>
                   </ul>
-                  <div className="form-el--actions public-actions">
-                    <button type="button" className="guest-play-button" onClick={() => navigatePublicPage("registration")}>REGISTER TEAM</button>
-                    <button type="button" className="guest-play-button" onClick={() => navigatePublicPage("login")}>LOGIN</button>
-                  </div>
+                  <form className="fb-form inner-container public-countdown-form">
+                    <p>Get ready for the CTF to start and register your team now!</p>
+                    <div className="form-el--actions public-actions">
+                      <button type="button" className="guest-play-button" onClick={() => navigatePublicPage("registration")}>REGISTER TEAM</button>
+                      <button type="button" className="guest-play-button" onClick={() => navigatePublicPage("login")}>LOGIN</button>
+                    </div>
+                  </form>
                 </div>
               </main>
             </section>
@@ -1823,6 +1826,7 @@ export function App() {
                       </header>
                       <div className="rule-main">
                         <p>{body}</p>
+                        <p />
                       </div>
                     </section>
                   ))}
@@ -3215,16 +3219,26 @@ export function App() {
                 {canOperateCompetition ? (
                   <section className="panel ops-panel admin-box">
                     <div className="panel-head admin-box-header"><h2>Game Controls</h2></div>
-                    <div className="ops-form-sequence">
-                      <article className="ops-sequence-card">
-                        <span>Step 1</span>
-                        <strong>Select Target State</strong>
-                        <small>Transition from ready to running, freeze, and finish on the right operator timing.</small>
+                    <div className="ops-priority-strip ops-control-strip">
+                      <article>
+                        <span>Game Status</span>
+                        <strong>{competitionClock.statusLabel}</strong>
+                        <small>{competitionClock.phaseSummary}</small>
                       </article>
-                      <article className="ops-sequence-card">
-                        <span>Step 2</span>
-                        <strong>Apply Immediately</strong>
-                        <small>After transition, the player gameboard and admin overview are re-synced to the same state.</small>
+                      <article>
+                        <span>Start</span>
+                        <strong>{competition?.startsAt ? formatDateTime(competition.startsAt) : "Not started yet"}</strong>
+                        <small>competition schedule</small>
+                      </article>
+                      <article>
+                        <span>End</span>
+                        <strong>{competition?.endsAt ? formatDateTime(competition.endsAt) : "Not started yet"}</strong>
+                        <small>competition schedule</small>
+                      </article>
+                      <article>
+                        <span>Next Transition</span>
+                        <strong>{competitionClock.nextLabel}</strong>
+                        <small>{competitionClock.nextTime}</small>
                       </article>
                     </div>
                     {canReadAuditLogs ? (
@@ -3254,7 +3268,10 @@ export function App() {
                         </select>
                       </label>
                       <p className="form-note">Operator sequence example: READY to RUNNING to FROZEN to FINISHED.</p>
-                      <button type="submit" disabled={!selectedCompetitionId || busyAction === "competition-transition"}>Apply Competition State</button>
+                      <div className="ops-inline-actions">
+                        <button type="submit" disabled={!selectedCompetitionId || busyAction === "competition-transition"}>Apply Competition State</button>
+                        <button type="button" className="ghost-button" onClick={() => focusArenaSection("admin-configuration")}>Open Configuration</button>
+                      </div>
                     </form>
                   </section>
                 ) : null}

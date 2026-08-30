@@ -4132,6 +4132,17 @@ button[type="submit"]:hover {
   flex-wrap: wrap;
 }
 
+.public-countdown-form {
+  max-width: 40rem;
+  margin: 22px auto 0;
+}
+
+.public-countdown-form p {
+  margin: 0;
+  color: #b8d6de;
+  line-height: 1.7;
+}
+
 .public-secondary-cta {
   min-width: 76px;
   min-height: 32px;
@@ -4148,8 +4159,8 @@ button[type="submit"]:hover {
 .public-rules-page {
   display: grid;
   gap: 18px;
-  padding-left: 120px;
-  padding-right: 120px;
+  padding-left: 96px;
+  padding-right: 96px;
 }
 
 .public-form-subheader {
@@ -4177,7 +4188,7 @@ button[type="submit"]:hover {
 }
 
 .rule-section-header {
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .rule-section-header h3 {
@@ -4198,6 +4209,21 @@ button[type="submit"]:hover {
   margin: 0;
   color: #c0d7de;
   line-height: 1.72;
+}
+
+.rule-main p + p {
+  min-height: 1.2rem;
+}
+
+.ops-control-strip {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ops-inline-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
 .public-form-page {
