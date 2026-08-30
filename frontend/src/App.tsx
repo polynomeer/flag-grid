@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { ChangeEvent, FormEvent, MouseEvent, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 type AuthUser = { username: string; role: string };
@@ -20,6 +20,8 @@ type Team = {
   status: string;
   scoreVisibility: string;
   totalScore: number;
+  memberCount: number;
+  capturedChallengeCount: number;
 };
 type Hint = { id: number; title: string; cost: number; unlocked: boolean; bodyMarkdown?: string | null };
 type Attachment = {
@@ -181,7 +183,13 @@ type ArenaModuleKey = "registry" | "detail" | "intel" | "leaderboard" | "feed";
 type PublicPage = "main" | "countdown" | "rules" | "login" | "registration";
 type FilterTab = "category" | "status";
 type ModuleViewMode = "compact" | "full";
+type MapFocusMode = "your-team" | "opponent-team" | "all";
 type LoggedInPage = "game" | "viewmode" | "admin";
+type RegistrationResponse = {
+  username: string;
+  role: string;
+  team: Team;
+};
 const REGISTRATION_EMBLEMS = ["KR", "CT", "FB", "42", "OS", "PK", "AI", "DB", "RF", "IO", "VM", "NX"] as const;
 const PUBLIC_RULES = [
   ["Rule 1", "Cooperation", "No cooperation between teams with independent accounts. Sharing keys or revealing hints to other teams is prohibited."],
@@ -190,6 +198,36 @@ const PUBLIC_RULES = [
   ["Rule 4", "Bruteforcing", "No brute forcing of challenge flags or keys against the scoring site."],
   ["Rule 5", "Denial Of Service", "DoSing the platform or challenge systems is forbidden."],
   ["Legal", "Disclaimer", "Participation is at your own risk, and technical issues may occur without organizer liability."],
+] as const;
+const TUTORIAL_STEPS = [
+  {
+    title: "Tool Bars",
+    body: "Tool bars are located on all edges of the gameboard. Expand and collapse each module as needed during play.",
+  },
+  {
+    title: "Game Clock",
+    body: "Use the game clock to track pre-start, live scoring, freeze, and finish windows while the arena progresses.",
+  },
+  {
+    title: "Captures",
+    body: "Use the map focus toggle to isolate your team, opponents, or the full arena when reading the board and team list.",
+  },
+  {
+    title: "Command Line",
+    body: "Rules, announcements, and attachments work together. Review the challenge brief, then move into submission or download actions.",
+  },
+  {
+    title: "Navigation",
+    body: "Navigation gives quick access to tutorial, account, rules, scoreboard, view mode, and logout actions.",
+  },
+  {
+    title: "Scoreboard",
+    body: "Scoreboard tracks live ranking movement. Select a row to pivot the arena context toward that team.",
+  },
+  {
+    title: "Game On",
+    body: "Choose a challenge, submit a flag, and keep an eye on event feed, hints, and attachment drops.",
+  },
 ] as const;
 
 const teamStorageKey = (competitionId: number) => `flaggrid.team.${competitionId}`;
@@ -218,6 +256,10 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
 
 function normalizeSearchText(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9가-힣]+/g, " ").trim();
+}
+
+function isStrongPassword(value: string) {
+  return /^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/.test(value);
 }
 
 function buildPublicCountdown(startsAt: string | null) {
@@ -328,6 +370,9 @@ export function App() {
     ],
   });
   const [selectedRegistrationEmblem, setSelectedRegistrationEmblem] = useState<(typeof REGISTRATION_EMBLEMS)[number]>(REGISTRATION_EMBLEMS[0]);
+  const [customRegistrationEmblem, setCustomRegistrationEmblem] = useState<string>("");
+  const [tutorialStepIndex, setTutorialStepIndex] = useState<number | null>(null);
+  const [mapFocusMode, setMapFocusMode] = useState<MapFocusMode>("all");
   const [arenaModules, setArenaModules] = useState<Record<ArenaModuleKey, boolean>>(() => ({
     registry: true,
     detail: true,
@@ -581,6 +626,7 @@ export function App() {
   const eventPulseTimerRef = useRef<number | null>(null);
   const auditPanelRef = useRef<HTMLElement | null>(null);
   const importPanelRef = useRef<HTMLElement | null>(null);
+  const customEmblemInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     void bootstrap();
@@ -838,6 +884,60 @@ export function App() {
       setSelectedTeamId(null);
       setBusyAction(null);
       navigate("/");
+    }
+  }
+
+  async function handleRegister(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmedTeamName = registrationDraft.teamName.trim();
+    if (publicCompetition == null) {
+      setPageError("No competition is available for registration.");
+      return;
+    }
+    if (!isStrongPassword(registrationDraft.password)) {
+      setPageError("Password must be at least 8 characters and include a letter, number, and special character.");
+      return;
+    }
+    setPageError(null);
+    setAuthError(null);
+    setBusyAction("register");
+    try {
+      const response = await api<RegistrationResponse>("/auth/register", {
+        method: "POST",
+        body: JSON.stringify({
+          competitionId: publicCompetition.id,
+          teamName: trimmedTeamName,
+          password: registrationDraft.password,
+          token: registrationDraft.token,
+          emblem: customRegistrationEmblem || selectedRegistrationEmblem,
+          members: registrationDraft.members,
+        }),
+      });
+      setUser({ username: response.username, role: response.role });
+      setSelectedCompetitionId(response.team.competitionId);
+      setSelectedTeamId(response.team.id);
+      setLoginUsername(response.username);
+      setLoginPassword("");
+      setRegistrationDraft({
+        teamName: "",
+        password: "",
+        token: "",
+        members: [
+          { name: "", email: "" },
+          { name: "", email: "" },
+          { name: "", email: "" },
+          { name: "", email: "" },
+        ],
+      });
+      setCustomRegistrationEmblem("");
+      await loadCompetitionWorkspace(response.team.competitionId);
+      navigateAppPage("game");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Registration failed.";
+      setPageError(message);
+      setAuthError(message);
+    } finally {
+      setBusyAction(null);
     }
   }
 
@@ -1570,6 +1670,43 @@ export function App() {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  function openRulesPage() {
+    window.open("/?page=rules", "_blank", "noopener,noreferrer");
+  }
+
+  function openTutorial() {
+    setTutorialStepIndex(0);
+  }
+
+  function handleCustomEmblemLink(event: MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
+    customEmblemInputRef.current?.click();
+  }
+
+  function handleCustomEmblemClear(event: MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
+    setCustomRegistrationEmblem("");
+    if (customEmblemInputRef.current) {
+      customEmblemInputRef.current.value = "";
+    }
+  }
+
+  function handleCustomEmblemSelected(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (file.size > 1000 * 1024) {
+      setPageError("Please upload an image less than 1000KB.");
+      event.target.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setPageError(null);
+      setCustomRegistrationEmblem(typeof reader.result === "string" ? reader.result : "");
+    };
+    reader.readAsDataURL(file);
+  }
+
   function toggleArenaModule(moduleKey: ArenaModuleKey) {
     setArenaModules((current) => ({ ...current, [moduleKey]: !current[moduleKey] }));
   }
@@ -1588,6 +1725,23 @@ export function App() {
       members: current.members.map((member, memberIndex) => (memberIndex === index ? { ...member, [key]: value } : member)),
     }));
   }
+
+  const tutorialStep = tutorialStepIndex == null ? null : TUTORIAL_STEPS[tutorialStepIndex];
+  const focusedLeaderboardEntries = mapFocusMode === "your-team"
+    ? leaderboardModuleEntries.filter((entry) => entry.teamId === selectedTeamId)
+    : mapFocusMode === "opponent-team"
+      ? leaderboardModuleEntries.filter((entry) => entry.teamId !== selectedTeamId)
+      : leaderboardModuleEntries;
+  const focusedOverlayLeaderboard = mapFocusMode === "your-team"
+    ? expandedLeaderboard.filter((entry) => entry.teamId === selectedTeamId)
+    : mapFocusMode === "opponent-team"
+      ? expandedLeaderboard.filter((entry) => entry.teamId !== selectedTeamId)
+      : expandedLeaderboard;
+  const focusedWarMapChallenges = mapFocusMode === "your-team"
+    ? warMapChallenges.filter((item) => item.challenge.id === selectedChallenge?.id)
+    : mapFocusMode === "opponent-team"
+      ? warMapChallenges.filter((item) => item.challenge.id !== selectedChallenge?.id)
+      : warMapChallenges;
 
   if (user == null) {
     return (
@@ -1647,7 +1801,7 @@ export function App() {
                   </ul>
                   <form className="fb-form inner-container public-countdown-form">
                     <p>Get ready for the CTF to start and register your team now!</p>
-                    <div className="form-el--actions public-actions">
+                  <div className="form-el--actions public-actions">
                       <button type="button" className="guest-play-button" onClick={() => navigatePublicPage("registration")}>REGISTER TEAM</button>
                       <button type="button" className="guest-play-button" onClick={() => navigatePublicPage("login")}>LOGIN</button>
                     </div>
@@ -1719,10 +1873,10 @@ export function App() {
               <main className="public-page-main public-form-page page--registration">
                 <header className="public-section-header fb-container">
                   <h1 className="public-glitch-title">TEAM REGISTRATION</h1>
-                  <p className="inner-container public-typed-text">Register to play Capture The Flag with the fields below. Once backend onboarding is fully wired, this screen will create the team session directly like the original FBCTF flow.</p>
+                  <p className="inner-container public-typed-text">Register to play Capture The Flag with the fields below. Once you register, the arena session opens immediately with your new team.</p>
                 </header>
                 <div className="fb-registration public-registration-box">
-                  <form className="fb-form">
+                  <form className="fb-form" onSubmit={handleRegister}>
                     <fieldset className="form-set multiple-registration-list public-member-list">
                       {registrationDraft.members.map((member, index) => (
                         <div key={`member-${index}`} className="public-member-row fb-container container--small">
@@ -1753,8 +1907,17 @@ export function App() {
                     </fieldset>
                     <div className="fb-choose-emblem">
                       <h6>Choose an Emblem</h6>
-                      <h6><a href="#" onClick={(event) => event.preventDefault()}>or upload your own</a></h6>
+                      <h6><a href="#" onClick={handleCustomEmblemLink}>or upload your own</a></h6>
+                      <div className={`custom-emblem ${customRegistrationEmblem ? "active" : ""}`}>
+                        <input ref={customEmblemInputRef} name="custom-emblem" type="file" accept="image/*" onChange={handleCustomEmblemSelected} />
+                        <img src={customRegistrationEmblem} alt="" height={62} width={80} />
+                      </div>
                       <div className="emblem-carousel">
+                        <div id="custom-emblem-carousel-notice" className={customRegistrationEmblem ? "active" : ""}>
+                          <div className="center-wrapper">
+                            <h6><a href="#" onClick={handleCustomEmblemClear}>Clear your custom emblem to use a default emblem.</a></h6>
+                          </div>
+                        </div>
                         <div className="slides">
                           <ul className="registration-emblem-grid">
                             {REGISTRATION_EMBLEMS.map((emblem) => (
@@ -1773,12 +1936,15 @@ export function App() {
                       </div>
                     </div>
                     <div className="form-el--actions fb-container container--small public-actions public-actions-centered">
-                      <button type="button" className="guest-play-button">REGISTER</button>
+                      <button type="submit" className="guest-play-button" disabled={busyAction === "register"}>
+                        {busyAction === "register" ? "REGISTERING" : "REGISTER"}
+                      </button>
                     </div>
                     <div className="form-el--footer public-form-footer">
                       <button type="button" className="public-secondary-cta" onClick={() => navigatePublicPage("login")}>LOGIN</button>
                     </div>
-                    <p className="form-note public-form-note">Current backend onboarding still creates playable teams after login inside the arena. This page is being ported to the original FBCTF registration structure first.</p>
+                    <p className="form-note public-form-note">Login uses the registered team name and password. Member rows are stored as the initial roster for this competition.</p>
+                    {pageError ? <p className="notice error">{pageError}</p> : null}
                   </form>
                 </div>
               </main>
@@ -1930,10 +2096,11 @@ export function App() {
           </nav>
           <div className="masthead-subnav">
             <button type="button" className="masthead-subnav-link" onClick={() => navigateAppPage("viewmode")}>View Mode</button>
-            <button type="button" className="masthead-subnav-link" onClick={() => focusArenaSection("arena-feed")}>Tutorial</button>
+            <button type="button" className="masthead-subnav-link" onClick={openTutorial}>Tutorial</button>
             <button type="button" className="masthead-subnav-link" onClick={() => setOverlayView("account")}>Account</button>
             {hasStaffWorkspace ? <button type="button" className="masthead-subnav-link" onClick={() => navigateAppPage("admin")}>Admin</button> : null}
-            <button type="button" className="masthead-subnav-link" onClick={() => setOverlayView("rules")}>Rules</button>
+            <button type="button" className="masthead-subnav-link" onClick={openRulesPage}>Rules</button>
+            <button type="button" className="masthead-subnav-link" onClick={() => void handleLogout()}>Logout</button>
           </div>
         </div>
         <div className="masthead-brand">
@@ -1974,10 +2141,11 @@ export function App() {
                 <button type="button" className="fb-nav-button active" onClick={() => focusArenaSection("arena-registry")}>Navigation</button>
                 <ul className="subnav">
                   <li><button type="button" className="fb-subnav-button" onClick={() => navigateAppPage("viewmode")}>View Mode</button></li>
-                  <li><button type="button" className="fb-subnav-button" onClick={() => focusArenaSection("arena-feed")}>Tutorial</button></li>
+                  <li><button type="button" className="fb-subnav-button" onClick={openTutorial}>Tutorial</button></li>
                   <li><button type="button" className="fb-subnav-button" onClick={() => setOverlayView("account")}>Account</button></li>
                   {hasStaffWorkspace ? <li><button type="button" className="fb-subnav-button" onClick={() => navigateAppPage("admin")}>Admin</button></li> : null}
-                  <li><button type="button" className="fb-subnav-button" onClick={() => setOverlayView("rules")}>Rules</button></li>
+                  <li><button type="button" className="fb-subnav-button" onClick={openRulesPage}>Rules</button></li>
+                  <li><button type="button" className="fb-subnav-button" onClick={() => void handleLogout()}>Logout</button></li>
                 </ul>
               </li>
             </ul>
@@ -1993,9 +2161,9 @@ export function App() {
             </ul>
           </nav>
           <div className="radio-tabs fb-map-select gameboard-map-select">
-            <button type="button" className={`click-effect ${selectedTeam ? "active" : ""}`}><span className="your-name">You</span></button>
-            <button type="button" className="click-effect"><span className="opponent-name">Others</span></button>
-            <button type="button" className="click-effect active"><span>All</span></button>
+            <button type="button" className={`click-effect ${mapFocusMode === "your-team" ? "active" : ""}`} onClick={() => setMapFocusMode("your-team")}><span className="your-name">You</span></button>
+            <button type="button" className={`click-effect ${mapFocusMode === "opponent-team" ? "active" : ""}`} onClick={() => setMapFocusMode("opponent-team")}><span className="opponent-name">Others</span></button>
+            <button type="button" className={`click-effect ${mapFocusMode === "all" ? "active" : ""}`} onClick={() => setMapFocusMode("all")}><span>All</span></button>
           </div>
         </div>
       </section>
@@ -2316,11 +2484,11 @@ export function App() {
                   <div className="war-map-board">
                     <div className="war-map-stage">
                       <div className="war-map-glow" />
-                      {warMapChallenges.map((item) => (
+                      {focusedWarMapChallenges.map((item) => (
                         <button
                           key={`war-map-${item.challenge.id}`}
                           type="button"
-                          className={`war-map-marker ${item.isSelected ? "active" : ""}`}
+                          className={`war-map-marker ${item.isSelected ? "active" : ""} ${mapFocusMode === "opponent-team" ? "war-map-marker-muted" : ""}`}
                           style={{ left: item.slot.left, top: item.slot.top }}
                           onClick={() => setSelectedChallengeId(item.challenge.id)}
                         >
@@ -2420,7 +2588,7 @@ export function App() {
                   <div className="fb-section-border">
                     <div className="module-top">
                       <ul className="grid-list">
-                        {leaderboardModuleEntries.map((entry) => (
+                        {focusedLeaderboardEntries.map((entry) => (
                           <li key={`team-badge-${entry.teamId}`}>
                             <button type="button" className="team-badge-button" onClick={() => setSelectedTeamId(entry.teamId)}>
                               <span className={`team-badge-mark ${entry.teamId === selectedTeamId ? "active" : ""}`}>#{entry.rank}</span>
@@ -2428,6 +2596,7 @@ export function App() {
                             </button>
                           </li>
                         ))}
+                        {focusedLeaderboardEntries.length === 0 ? <li><span className="empty">No teams match this focus.</span></li> : null}
                       </ul>
                     </div>
                     <div className="module-scrollable">
@@ -2764,7 +2933,18 @@ export function App() {
                       <small>{competitionClock.phaseSummary}</small>
                     </article>
                   </div>
-                  <p className="form-note">Current port maps the original FBCTF bases page to competition lifecycle anchors and phase control checkpoints.</p>
+                  <div className="ops-check-strip ops-check-strip-compact">
+                    <article className="ops-check-card ops-check-ready">
+                      <span>Start Window</span>
+                      <strong>{competitionClock.nextLabel}</strong>
+                      <small>{competitionClock.nextTime}</small>
+                    </article>
+                    <article className="ops-check-card ops-check-watch">
+                      <span>Progress</span>
+                      <strong>{competitionClock.progressLabel}</strong>
+                      <small>{competitionClock.detail}</small>
+                    </article>
+                  </div>
                 </section>
               </section>
             ) : null}
@@ -2877,21 +3057,21 @@ export function App() {
                   <section id="admin-countries" className="admin-inline-box">
                     <div className="admin-inline-box-head">
                       <h3>Countries</h3>
-                      <span>{Math.max(leaderboardModuleEntries.length, 1)} visible slots</span>
+                      <span>{teams.length} team territories</span>
                     </div>
                     <div className="admin-logo-grid">
-                      {(leaderboardModuleEntries.length > 0 ? leaderboardModuleEntries : [{ rank: 0, teamId: 0, teamName: "No Team", totalScore: 0 }]).map((entry, index) => {
+                      {(teams.length > 0 ? teams : [{ id: 0, competitionId: selectedCompetitionId ?? 0, name: "No Team", status: "PENDING", scoreVisibility: "PUBLIC", totalScore: 0, memberCount: 0, capturedChallengeCount: 0 }]).map((entry, index) => {
                         const emblem = REGISTRATION_EMBLEMS[index % REGISTRATION_EMBLEMS.length];
                         return (
-                          <article key={`admin-country-${entry.teamId}-${emblem}`} className="admin-logo-card">
+                          <button key={`admin-country-${entry.id}-${emblem}`} type="button" className={`admin-logo-card ${entry.id === selectedTeamId ? "active" : ""}`} onClick={() => entry.id > 0 ? setSelectedTeamId(entry.id) : undefined}>
                             <span className="team-badge-mark">{emblem}</span>
-                            <strong>{entry.teamName}</strong>
-                            <small>{entry.rank > 0 ? `rank ${entry.rank} · ${entry.totalScore} pts` : "country ownership pending"}</small>
-                          </article>
+                            <strong>{entry.name}</strong>
+                            <small>{entry.id > 0 ? `${entry.capturedChallengeCount} captures · ${entry.memberCount} members` : "team data pending"}</small>
+                          </button>
                         );
                       })}
                     </div>
-                    <p className="form-note">Per-country ownership data is not fully ported yet, so the current countries page uses visible team slots as the migration bridge.</p>
+                    <p className="form-note">Territory cards now follow live team progress so operators can inspect capture pressure by team.</p>
                   </section>
                   <form className="stack-form compact form-spacer" onSubmit={handleChallengeTransition}>
                     <label>
@@ -2982,20 +3162,20 @@ export function App() {
                 <section id="admin-teams-logos" className="panel ops-panel admin-box">
                   <div className="panel-head admin-box-header"><h2>Teams: Logos</h2></div>
                   <div className="admin-logo-grid">
-                    {expandedLeaderboard.length > 0 ? expandedLeaderboard.map((entry) => (
+                    {teams.length > 0 ? teams.map((entry) => (
                       <button
-                        key={`admin-logo-${entry.teamId}`}
+                        key={`admin-logo-${entry.id}`}
                         type="button"
-                        className={`admin-logo-card ${entry.teamId === selectedTeamId ? "active" : ""}`}
-                        onClick={() => setSelectedTeamId(entry.teamId)}
+                        className={`admin-logo-card ${entry.id === selectedTeamId ? "active" : ""}`}
+                        onClick={() => setSelectedTeamId(entry.id)}
                       >
-                        <span className={`team-badge-mark ${entry.teamId === selectedTeamId ? "active" : ""}`}>{entry.teamName.slice(0, 2).toUpperCase()}</span>
-                        <strong>{entry.teamName}</strong>
-                        <small>Rank {entry.rank} · {entry.totalScore} pts</small>
+                        <span className={`team-badge-mark ${entry.id === selectedTeamId ? "active" : ""}`}>{entry.name.slice(0, 2).toUpperCase()}</span>
+                        <strong>{entry.name}</strong>
+                        <small>{entry.memberCount} members · {entry.capturedChallengeCount} captures</small>
                       </button>
                     )) : <p className="empty">team badges pending</p>}
                   </div>
-                  <p className="form-note">Current team badges are grouped into admin-only cards to echo the original FBCTF logos page.</p>
+                  <p className="form-note">Select a badge to pivot the rest of the admin workspace toward that team.</p>
                 </section>
 
                 <section id="admin-teams-sessions" className="panel ops-panel admin-box">
@@ -3009,7 +3189,7 @@ export function App() {
                     <article className="admin-session-card">
                       <span>Selected Team</span>
                       <strong>{selectedTeam?.name ?? "none"}</strong>
-                      <small>{selectedTeam ? `${selectedTeam.totalScore} pts · ${teamStatusLabel(selectedTeam.status)}` : "team selection pending"}</small>
+                      <small>{selectedTeam ? `${selectedTeam.totalScore} pts · ${selectedTeam.memberCount} members · ${selectedTeam.capturedChallengeCount} captures` : "team selection pending"}</small>
                     </article>
                     <article className="admin-session-card">
                       <span>Event Stream</span>
@@ -3022,7 +3202,10 @@ export function App() {
                       <small>{competitionClock.nextLabel} · {competitionClock.nextTime}</small>
                     </article>
                   </div>
-                  <p className="form-note">This maps the original FBCTF sessions page to the current auth session, selected team, live stream, and game clock bundle.</p>
+                  <div className="ops-inline-actions">
+                    <button type="button" className="ghost-button" onClick={() => setOverlayView("account")}>Open Account</button>
+                    <button type="button" className="ghost-button" onClick={() => void handleLogout()}>Logout Session</button>
+                  </div>
                 </section>
 
                 <section id="admin-scoreboard" className="panel ops-panel admin-box">
@@ -3204,7 +3387,7 @@ export function App() {
             {overlayView === "scoreboard" ? (
               <div className="fb-overlay-body">
                 <div className="overlay-scoreboard-list">
-                  {expandedLeaderboard.map((entry) => (
+                  {focusedOverlayLeaderboard.map((entry) => (
                     <button
                       key={`overlay-leader-${entry.teamId}`}
                       type="button"
@@ -3219,6 +3402,7 @@ export function App() {
                       <em>{entry.totalScore} pts</em>
                     </button>
                   ))}
+                  {focusedOverlayLeaderboard.length === 0 ? <p className="empty">No teams match this focus.</p> : null}
                 </div>
               </div>
             ) : null}
@@ -3234,8 +3418,13 @@ export function App() {
                   <article>
                     <span>Selected Team</span>
                     <strong>{selectedTeam?.name ?? "none"}</strong>
-                    <small>{selectedTeam ? `${selectedTeam.totalScore} pts` : "select a team first"}</small>
+                    <small>{selectedTeam ? `${selectedTeam.totalScore} pts · ${selectedTeam.memberCount} members` : "select a team first"}</small>
                   </article>
+                </div>
+                <div className="ops-inline-actions">
+                  <button type="button" className="ghost-button" onClick={() => void handleLogout()} disabled={busyAction === "logout"}>
+                    {busyAction === "logout" ? "Logging out..." : "Logout"}
+                  </button>
                 </div>
               </div>
             ) : null}
@@ -3252,6 +3441,43 @@ export function App() {
                 </div>
               </div>
             ) : null}
+          </section>
+        </div>
+      ) : null}
+
+      {tutorialStep ? (
+        <div className="fb-overlay-backdrop fb-modal-wrapper visible modal--popup" role="presentation" onClick={() => setTutorialStepIndex(null)}>
+          <section className="fb-overlay-panel fb-modal-content fb-tutorial" role="dialog" aria-modal="true" aria-label="tutorial" onClick={(event) => event.stopPropagation()}>
+            <div className="modal-title">
+              <h4>tutorial <span className="highlighted">{tutorialStep.title}</span></h4>
+            </div>
+            <div className="tutorial-content">
+              <div className="main-text">
+                <p>{tutorialStep.body}</p>
+              </div>
+              <div className="tutorial-navigation fb-column-container">
+                <ul className="tutorial-progress">
+                  {TUTORIAL_STEPS.map((step, index) => (
+                    <li key={step.title} className={index === tutorialStepIndex ? "active" : ""}>{index + 1}</li>
+                  ))}
+                </ul>
+                <div className="tutorial-actionable">
+                  <button type="button" className="guest-play-button" onClick={() => {
+                    if (tutorialStepIndex == null) return;
+                    if (tutorialStepIndex === TUTORIAL_STEPS.length - 1) {
+                      setTutorialStepIndex(null);
+                      return;
+                    }
+                    setTutorialStepIndex(tutorialStepIndex + 1);
+                  }}>
+                    {tutorialStepIndex === TUTORIAL_STEPS.length - 1 ? "PLAY" : "NEXT"}
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div className="tutorial-skip">
+              <button type="button" className="fb-cta js-close-tutorial" onClick={() => setTutorialStepIndex(null)}>Skip to play</button>
+            </div>
           </section>
         </div>
       ) : null}
