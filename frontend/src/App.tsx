@@ -2150,12 +2150,15 @@ export function App() {
             <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-configuration")}>Configuration</button>
             <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-controls")}>Controls</button>
             <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-announcements")}>Announcements</button>
-            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-levels-quiz")}>Levels: Quiz</button>
-            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-levels-flags")}>Levels: Flags</button>
-            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-levels-categories")}>Levels: Categories</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-levels-quiz")}>Quiz</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-levels-flags")}>Flags</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-bases")}>Bases</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-levels-categories")}>Categories</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-countries")}>Countries</button>
             <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-teams-manage")}>Teams</button>
-            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-teams-logos")}>Teams: Logos</button>
-            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-teams-sessions")}>Teams: Sessions</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-teams-logos")}>Logos</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-teams-sessions")}>Sessions</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-scoreboard")}>Scoreboard</button>
             <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-logs")}>Game Logs</button>
           </nav>
           <div className="admin-nav-controls">
@@ -2177,10 +2180,11 @@ export function App() {
       ) : null}
       {isAdminPage ? (
         <section className="admin-subnav-shell" aria-label="admin subsections">
+          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-scoreboard")}>Scoreboard</button>
           <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-import-export")}>Import / Export</button>
-          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-announcements")}>Live Briefings</button>
-          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-controls")}>State Actions</button>
-          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-logs")}>Audit Trail</button>
+          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-announcements")}>Announcements</button>
+          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-controls")}>Controls</button>
+          <button type="button" className="admin-subnav-link" onClick={() => focusArenaSection("admin-logs")}>Logs</button>
         </section>
       ) : null}
 
@@ -3129,7 +3133,7 @@ export function App() {
 
             {(canViewOperationsOverview || canOperateCompetition) ? (
               <section id="admin-controls" className="ops-cluster admin-sections">
-                <div className="ops-section-label admin-section-heading">Controls Rail</div>
+                <div className="ops-section-label admin-section-heading">Configuration / Controls</div>
                 {canViewOperationsOverview && competitionOverview ? (
                   <section id="admin-configuration" className="panel ops-panel admin-box">
                     <div className="panel-head admin-box-header"><h2>Configuration Overview</h2><span>{competitionStatusLabel(competitionOverview.competition.status)}</span></div>
@@ -3244,12 +3248,30 @@ export function App() {
                     </form>
                   </section>
                 ) : null}
+                <section id="admin-bases" className="panel ops-panel admin-box">
+                  <div className="panel-head admin-box-header"><h2>Bases</h2></div>
+                  <div className="ops-priority-strip">
+                    {arenaTimeline.map((item) => (
+                      <article key={`base-${item.label}`}>
+                        <span>{item.label}</span>
+                        <strong className={item.tone}>{item.value}</strong>
+                        <small>{competition?.title ?? "competition pending"}</small>
+                      </article>
+                    ))}
+                    <article>
+                      <span>Phase</span>
+                      <strong>{competitionClock.statusLabel}</strong>
+                      <small>{competitionClock.phaseSummary}</small>
+                    </article>
+                  </div>
+                  <p className="form-note">Current port maps the original FBCTF bases page to competition lifecycle anchors and phase control checkpoints.</p>
+                </section>
               </section>
             ) : null}
 
             {canManageChallenges ? (
               <section id="admin-teams" className="ops-cluster admin-sections">
-                <div className="ops-section-label admin-section-heading">Challenge Operations Bay</div>
+                <div className="ops-section-label admin-section-heading">Quiz / Flags / Categories</div>
                 <section id="admin-levels-quiz" className="panel ops-panel admin-box">
                   <div className="panel-head admin-box-header"><h2>Levels: Quiz</h2></div>
                   <div className="ops-form-sequence">
@@ -3376,6 +3398,25 @@ export function App() {
                     </div>
                     <p className="form-note">This keeps the FBCTF category-management flow directly reachable from the active challenge workspace.</p>
                   </section>
+                  <section id="admin-countries" className="admin-inline-box">
+                    <div className="admin-inline-box-head">
+                      <h3>Countries</h3>
+                      <span>{Math.max(leaderboardModuleEntries.length, 1)} visible slots</span>
+                    </div>
+                    <div className="admin-logo-grid">
+                      {(leaderboardModuleEntries.length > 0 ? leaderboardModuleEntries : [{ rank: 0, teamId: 0, teamName: "No Team", totalScore: 0 }]).map((entry, index) => {
+                        const emblem = REGISTRATION_EMBLEMS[index % REGISTRATION_EMBLEMS.length];
+                        return (
+                          <article key={`admin-country-${entry.teamId}-${emblem}`} className="admin-logo-card">
+                            <span className="team-badge-mark">{emblem}</span>
+                            <strong>{entry.teamName}</strong>
+                            <small>{entry.rank > 0 ? `rank ${entry.rank} · ${entry.totalScore} pts` : "country ownership pending"}</small>
+                          </article>
+                        );
+                      })}
+                    </div>
+                    <p className="form-note">Per-country ownership data is not fully ported yet, so the current countries page uses visible team slots as the migration bridge.</p>
+                  </section>
                   <form className="stack-form compact form-spacer" onSubmit={handleChallengeTransition}>
                     <label>
                       <span>Challenge Status</span>
@@ -3415,7 +3456,7 @@ export function App() {
 
             {(canOperateCompetition || canAdjustScores || canReadAuditLogs || canUseImportExport) ? (
               <section className="ops-cluster admin-sections">
-                <div className="ops-section-label admin-section-heading">Operations Control Room</div>
+                <div className="ops-section-label admin-section-heading">Announcements / Teams / Logs</div>
                 {canOperateCompetition ? (
                   <section id="admin-announcements" className="panel ops-panel admin-box">
                     <div className="panel-head admin-box-header"><h2>Announcements</h2></div>
@@ -3530,6 +3571,40 @@ export function App() {
                     </article>
                   </div>
                   <p className="form-note">This maps the original FBCTF sessions page to the current auth session, selected team, live stream, and game clock bundle.</p>
+                </section>
+
+                <section id="admin-scoreboard" className="panel ops-panel admin-box">
+                  <div className="panel-head admin-box-header"><h2>Scoreboard</h2></div>
+                  <div className="audit-summary-strip">
+                    <article className="audit-summary-card">
+                      <span>Leader</span>
+                      <strong>{leaderEntry?.teamName ?? "pending"}</strong>
+                      <small>{leaderEntry ? `${leaderEntry.totalScore} pts` : "leaderboard pending"}</small>
+                    </article>
+                    <article className="audit-summary-card">
+                      <span>Selected Team</span>
+                      <strong>{selectedTeam?.name ?? "none"}</strong>
+                      <small>{selectedLeaderboardEntry ? `rank ${selectedLeaderboardEntry.rank} · ${selectedLeaderboardEntry.totalScore} pts` : "team pending"}</small>
+                    </article>
+                    <article className="audit-summary-card">
+                      <span>Projected Swing</span>
+                      <strong>{projectedRank != null ? `#${projectedRank}` : "pending"}</strong>
+                      <small>{projectedTeamScore != null ? `${projectedTeamScore} pts · ${projectedSwingLabel}` : "challenge selection required"}</small>
+                    </article>
+                  </div>
+                  <div className="leaderboard" data-testid="admin-scoreboard-list">
+                    {leaderboard.map((entry) => (
+                      <button
+                        key={`admin-scoreboard-${entry.teamId}`}
+                        type="button"
+                        className={`leaderboard-row ${entry.teamId === selectedTeamId ? "active" : ""}`}
+                        onClick={() => setSelectedTeamId(entry.teamId)}
+                      >
+                        <strong>#{entry.rank}</strong><span>{entry.teamName}</span><em>{entry.totalScore} pts</em>
+                      </button>
+                    ))}
+                  </div>
+                  {leaderboard.length === 0 ? <p className="empty">scoreboard pending</p> : null}
                 </section>
 
                 {canReadAuditLogs ? (
