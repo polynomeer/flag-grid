@@ -3507,18 +3507,6 @@ export function App() {
                 {canOperateCompetition ? (
                   <section id="admin-announcements" className="panel ops-panel admin-box">
                     <div className="panel-head admin-box-header"><h2>Announcements</h2></div>
-                    <div className="ops-form-sequence">
-                      <article className="ops-sequence-card">
-                        <span>Draft</span>
-                        <strong>Title And Body First</strong>
-                        <small>Finalize the core message before it hits the player feed.</small>
-                      </article>
-                      <article className="ops-sequence-card">
-                        <span>Publish</span>
-                        <strong>Verify Live Propagation</strong>
-                        <small>Confirm the same message appears in the battle feed and briefing cards.</small>
-                      </article>
-                    </div>
                     <div className="ops-check-strip ops-check-strip-compact">
                       {announcementOpsChecks.map((item) => (
                         <article key={item.label} className={`ops-check-card ${item.tone}`}>
@@ -3540,16 +3528,21 @@ export function App() {
                 {canAdjustScores ? (
                   <section id="admin-teams-manage" className="panel ops-panel admin-box">
                     <div className="panel-head admin-box-header"><h2>Teams</h2></div>
-                    <div className="ops-form-sequence">
-                      <article className="ops-sequence-card">
-                        <span>Target</span>
-                        <strong>Team And Score Input</strong>
-                        <small>Confirm the team and delta first to reduce accidental adjustments.</small>
+                    <div className="audit-summary-strip admin-team-summary">
+                      <article className="audit-summary-card">
+                        <span>Selected Team</span>
+                        <strong>{selectedTeam?.name ?? "pending"}</strong>
+                        <small>{selectedTeam ? `${selectedTeam.totalScore} pts · ${teamStatusLabel(selectedTeam.status)}` : "choose a target team first"}</small>
                       </article>
-                      <article className="ops-sequence-card">
-                        <span>Reason</span>
-                        <strong>Record The Cause</strong>
-                        <small>Keep the rationale specific enough for the audit trail.</small>
+                      <article className="audit-summary-card">
+                        <span>Current Delta</span>
+                        <strong>{adjustPoints}</strong>
+                        <small>positive or negative manual adjustment</small>
+                      </article>
+                      <article className="audit-summary-card">
+                        <span>Audit Reason</span>
+                        <strong>{adjustReason || "pending"}</strong>
+                        <small>recorded in operations history</small>
                       </article>
                     </div>
                     <div className="ops-check-strip ops-check-strip-compact">
@@ -3595,7 +3588,7 @@ export function App() {
 
                 <section id="admin-teams-sessions" className="panel ops-panel admin-box">
                   <div className="panel-head admin-box-header"><h2>Teams: Sessions</h2></div>
-                  <div className="admin-session-grid">
+                  <div className="admin-session-grid admin-session-grid-wide">
                     <article className="admin-session-card">
                       <span>Current Session</span>
                       <strong>{user?.username ?? "guest"}</strong>

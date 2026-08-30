@@ -3603,10 +3603,48 @@ button[type="submit"]:hover {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.admin-session-grid-wide {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.admin-team-summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 @media (max-width: 900px) {
+  .admin-session-grid-wide,
+  .admin-team-summary {
+    grid-template-columns: 1fr;
+  }
+
   .admin-session-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.admin-page-shell .ops-check-strip-compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-page-shell .audit-summary-strip {
+  margin-top: 18px;
+}
+
+.admin-page-shell .audit-summary-card strong {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.admin-page-shell .admin-logo-card,
+.admin-page-shell .admin-session-card,
+.admin-page-shell .audit-summary-card {
+  background: rgba(8, 18, 30, 0.84);
+  border-color: rgba(52, 98, 133, 0.42);
+}
+
+.admin-page-shell .hint-draft-card {
+  background: rgba(8, 18, 30, 0.78);
+  border-color: rgba(52, 98, 133, 0.32);
 }
 
 .viewmode-shell {
