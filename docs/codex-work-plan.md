@@ -12,6 +12,7 @@
 - 커밋은 작업 단위별로 나누고 Conventional Commit 형식을 유지합니다.
 - 프런트엔드 시각 언어와 화면 구성은 우선 FBCTF 포팅 방향으로 맞춥니다.
 - FBCTF 원본 UI 이식 시 화면 구조뿐 아니라 네비게이션 동선과 세션 동작도 함께 맞춥니다.
+- 공개 페이지 포팅은 `landing -> login -> registration -> rules -> countdown` 순으로 원본 구조를 우선 맞춥니다.
 
 ## 현재 상태 요약
 ### 완료된 기반 작업

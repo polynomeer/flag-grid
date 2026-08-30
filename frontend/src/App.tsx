@@ -1819,13 +1819,10 @@ export function App() {
 
           {publicPage === "login" ? (
             <section className="public-page-shell guest-public-page">
-              <main className="public-page-main public-form-page page--team-registration">
+              <main className="public-page-main public-form-page page--login">
                 <header className="public-section-header fb-container">
                   <h1 className="public-glitch-title">TEAM LOGIN</h1>
                   <p className="inner-container public-typed-text">Please login here with username and password. If you have not registered, you may do so by clicking Sign Up below.</p>
-                </header>
-                <header className="public-section-header fb-container public-form-subheader">
-                  <p className="inner-container public-typed-text">Or register to use username and password here. Once you have registered, you will be logged in.</p>
                 </header>
                 <div className="fb-registration public-login-box">
                   <form className="fb-form" onSubmit={handleLogin} data-testid="login-form">
@@ -1841,6 +1838,8 @@ export function App() {
                     </fieldset>
                     <div className="form-el--actions fb-container container--small public-actions public-actions-centered">
                       <button data-testid="login-submit" type="submit" className="guest-play-button" disabled={busyAction === "login"}>{busyAction === "login" ? "LOGGING IN" : "LOGIN"}</button>
+                    </div>
+                    <div className="form-el--footer public-form-footer">
                       <button type="button" className="public-secondary-cta" onClick={() => navigatePublicPage("registration")}>SIGN UP</button>
                     </div>
                     {authError ? <p className="notice error">{authError}</p> : null}
@@ -1855,9 +1854,7 @@ export function App() {
               <main className="public-page-main public-form-page page--registration">
                 <header className="public-section-header fb-container">
                   <h1 className="public-glitch-title">TEAM REGISTRATION</h1>
-                </header>
-                <header className="public-section-header fb-container public-form-subheader">
-                  <p className="inner-container public-typed-text">Or register to use username and password here. Once you have registered, you will be logged in.</p>
+                  <p className="inner-container public-typed-text">Register to play Capture The Flag with the fields below. Once backend onboarding is fully wired, this screen will create the team session directly like the original FBCTF flow.</p>
                 </header>
                 <div className="fb-registration public-registration-box">
                   <form className="fb-form">
@@ -1910,10 +1907,13 @@ export function App() {
                         </div>
                       </div>
                     </div>
-                    <p className="form-note public-form-note">Current backend onboarding still creates playable teams after login inside the arena. This page now mirrors the original FBCTF registration structure first.</p>
                     <div className="form-el--actions fb-container container--small public-actions public-actions-centered">
-                      <button type="button" className="guest-play-button" onClick={() => navigatePublicPage("login")}>SIGN UP</button>
+                      <button type="button" className="guest-play-button">REGISTER</button>
                     </div>
+                    <div className="form-el--footer public-form-footer">
+                      <button type="button" className="public-secondary-cta" onClick={() => navigatePublicPage("login")}>LOGIN</button>
+                    </div>
+                    <p className="form-note public-form-note">Current backend onboarding still creates playable teams after login inside the arena. This page is being ported to the original FBCTF registration structure first.</p>
                   </form>
                 </div>
               </main>

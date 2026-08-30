@@ -4340,6 +4340,16 @@ button[type="submit"]:hover {
   margin-top: 26px;
 }
 
+.public-form-footer {
+  display: flex;
+  justify-content: center;
+  padding: 10px 20px 0;
+}
+
+.public-form-footer .public-secondary-cta {
+  min-width: 148px;
+}
+
 .public-form-note {
   width: min(640px, calc(100% - 40px));
   margin: 18px auto 0;
