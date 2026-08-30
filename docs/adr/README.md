@@ -30,3 +30,4 @@
 - `ADR-023`: `admin` 내부 패널은 `admin-box` 계층으로 정렬
 - `ADR-024`: `admin` 페이지는 2차 운영 탭 감각까지 부분 매핑
 - `ADR-025`: `Teams: Logos`와 `Teams: Sessions`는 현재 데이터로 대응
+- `ADR-026`: 게임보드 좌우 컬럼 순서는 FBCTF 원본 배치를 우선

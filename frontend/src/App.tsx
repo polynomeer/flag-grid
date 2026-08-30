@@ -2362,112 +2362,272 @@ export function App() {
           </section>
 
           <section className="content-grid fb-gameboard-grid">
-            <div id="arena-registry" className={`fb-column fb-column-left fb-module-container container--column column-left panel fb-module fb-module-filter ${arenaModules.registry ? "module-open" : "module-closed"}`}>
-              <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("registry")}><h2>Filter</h2><span>{selectedChallenge ? `selected #${selectedChallenge.id}` : "no selection"}</span></button>
-              <div className="module-body">
-              <p className="rail-note">Scan the currently open arena by category and score, then continue directly into the main board flow.</p>
-              <div className="registry-summary">
-                <article><span>Open</span><strong>{openChallengeCount}</strong></article>
-                <article><span>Draft</span><strong>{draftChallengeCount}</strong></article>
-                <article><span>Closed</span><strong>{closedChallengeCount}</strong></article>
-              </div>
-              <div className="registry-priority-banner">
-                <span>Priority Target</span>
-                <strong>{priorityChallenge ? `${priorityChallenge.challenge.title} · ${priorityChallenge.challenge.score} pts` : "priority pending"}</strong>
-                <small>
-                  {priorityChallenge
-                    ? `${priorityChallenge.focusLabel} · ${priorityChallenge.challenge.category} · ${priorityChallenge.challenge.hints.length} hints`
-                    : "Priority is not calculated when no challenge matches the active filters."}
-                </small>
-              </div>
-              <div className="module-content">
-                <div className="fb-section-border">
-                  <div className="radio-tabs">
-                    <button type="button" className={`click-effect ${filterTab === "category" ? "active" : ""}`} onClick={() => setFilterTab("category")}><span>Category</span></button>
-                    <button type="button" className={`click-effect ${filterTab === "status" ? "active" : ""}`} onClick={() => setFilterTab("status")}><span>Status</span></button>
-                  </div>
-                  <div className="tab-content-container module-scrollable">
-                    {filterTab === "category" ? (
-                      <div className="radio-tab-content active" data-tab="category" id="category-filter-content">
-                        <ul className="radio-list">
-                          <li>
-                            <button type="button" className={`click-effect ${challengeCategoryFilter === "ALL" ? "active" : ""}`} onClick={() => setChallengeCategoryFilter("ALL")}>
-                              <span>All</span>
+            <div className="side-stack fb-column fb-column-left fb-module-container container--column column-left">
+              <section id="arena-leaderboard" className={`panel board-panel fb-module fb-module-leaderboard ${arenaModules.leaderboard ? "module-open" : "module-closed"}`}>
+                <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("leaderboard")}><h2>Leaderboard</h2><span>{leaderboard.length} teams</span></button>
+                <div className="module-body">
+                <div className="module-viewmode-strip">
+                  <button type="button" className={`gameboard-toggle ${leaderboardViewMode === "compact" ? "active" : ""}`} onClick={() => setLeaderboardViewMode("compact")}>Module</button>
+                  <button type="button" className={`gameboard-toggle ${leaderboardViewMode === "full" ? "active" : ""}`} onClick={() => setLeaderboardViewMode("full")}>View Mode</button>
+                </div>
+                {leaderboardViewMode === "compact" ? (
+                <div className="module-content module-content-open">
+                  <div className="fb-section-border">
+                    <div className="module-top player-info">
+                      <h5 className="player-name">{selectedTeam?.name ?? "NO TEAM"}</h5>
+                      <span className="player-rank">YOUR RANK: {selectedLeaderboardEntry ? selectedLeaderboardEntry.rank : "N/A"}</span>
+                      <br />
+                      <span className="player-score">YOUR SCORE: {selectedTeam?.totalScore ?? 0} pts</span>
+                    </div>
+                    <div className="module-scrollable leaderboard-info">
+                      <ul className="leaderboard-module-list">
+                        {leaderboardModuleEntries.map((entry) => (
+                          <li key={`leader-module-${entry.teamId}`} className="fb-user-card">
+                            <button type="button" className="fb-user-card-button" onClick={() => setSelectedTeamId(entry.teamId)}>
+                              <div className="user-avatar">
+                                <span className={`team-badge-mark ${entry.teamId === selectedTeamId ? "active" : ""}`}>#{entry.rank}</span>
+                              </div>
+                              <div className="player-info">
+                                <h6>{entry.teamName}</h6>
+                                <span className="player-rank">Rank {entry.rank}</span>
+                                <br />
+                                <span className="player-score">{entry.totalScore} pts</span>
+                              </div>
                             </button>
                           </li>
-                          {challengeCategories.map((category) => (
-                            <li key={category}>
-                              <button type="button" className={`click-effect ${challengeCategoryFilter === category ? "active" : ""}`} onClick={() => setChallengeCategoryFilter(category)}>
-                                <span>{category}</span>
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ) : (
-                      <div className="radio-tab-content active" data-tab="status" id="status-filter-content">
-                        <ul className="radio-list">
-                          {[
-                            ["ALL", "All"],
-                            ["OPEN", "Completed"],
-                            ["DRAFT", "Remaining"],
-                            ["CLOSED", "Closed"],
-                          ].map(([value, label]) => (
-                            <li key={value}>
-                              <button type="button" className={`click-effect ${challengeStatusFilter === value ? "active" : ""}`} onClick={() => setChallengeStatusFilter(value as "ALL" | "OPEN" | "DRAFT" | "CLOSED")}>
-                                <span>{label}</span>
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div className="challenge-list" data-testid="challenge-list">
-                {rankedChallenges.length === 0 ? <p className="empty">No challenge matches the current filters.</p> : null}
-                {rankedChallenges.map(({ challenge, focusLabel }, index) => (
+                ) : (
+                  <div className="module-content module-scrollable leaderboard-viewmode">
+                    <ul className="leaderboard-module-list">
+                      {expandedLeaderboard.map((entry) => (
+                        <li key={`leaderboard-viewmode-${entry.teamId}`} className="fb-user-card">
+                          <div className="user-avatar">
+                            <span className={`team-badge-mark ${entry.teamId === selectedTeamId ? "active" : ""}`}>{entry.teamName.slice(0, 2).toUpperCase()}</span>
+                          </div>
+                          <div className="player-info">
+                            <h6>{entry.teamName}</h6>
+                            <span className="player-rank">Rank {entry.rank}</span>
+                            <br />
+                            <span className="player-score">{entry.totalScore} pts</span>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <div className="leader-impact-strip">
+                  {leaderboardImpactCards.map((item) => (
+                    <article key={item.label} className={`leader-impact-card ${item.tone}`}>
+                      <span>{item.label}</span>
+                      <strong>{item.headline}</strong>
+                      <small>{item.detail}</small>
+                    </article>
+                  ))}
+                </div>
+                <div className="leader-impact-actions">
                   <button
-                    key={challenge.id}
-                    data-testid={`challenge-card-${challenge.id}`}
-                    className={`challenge-card ${challenge.id === selectedChallenge?.id ? "active" : ""}`}
                     type="button"
-                    onClick={() => setSelectedChallengeId(challenge.id)}
+                    className="ghost-button"
+                    disabled={!teamAheadEntry}
+                    onClick={() => teamAheadEntry && setSelectedTeamId(teamAheadEntry.teamId)}
                   >
-                    <div className="challenge-rank">{String(index + 1).padStart(2, "0")}</div>
-                    <div className="challenge-card-body">
-                      <strong>{challenge.title}</strong>
-                      <p>{challenge.category}</p>
-                      <small className="challenge-state">{challengeStatusLabel(challenge.status)}</small>
-                      <div className="challenge-card-tags">
-                        <span className="challenge-focus-tag">{focusLabel}</span>
-                        <span>{challenge.hints.length} hints</span>
-                        <span>{challenge.attachments.length} attachments</span>
+                    {teamAheadEntry ? `Track ${teamAheadEntry.teamName}` : "chase pending"}
+                  </button>
+                  <button
+                    type="button"
+                    className="ghost-button"
+                    disabled={!selectedChallenge}
+                    onClick={() => selectedChallenge && setSelectedChallengeId(selectedChallenge.id)}
+                  >
+                    {selectedChallenge ? `Keep ${selectedChallenge.title}` : "challenge pending"}
+                  </button>
+                  <button
+                    type="button"
+                    className="ghost-button"
+                    disabled={!nextChallengeCandidate}
+                    onClick={() => nextChallengeCandidate && setSelectedChallengeId(nextChallengeCandidate.id)}
+                  >
+                    {nextChallengeCandidate ? `Switch ${nextChallengeCandidate.title}` : "no next target"}
+                  </button>
+                </div>
+                <div className="leaderboard-snapshot">
+                  {leaderboardWindow.length > 0 ? (
+                    leaderboardWindow.map((entry) => {
+                      const width = leaderboardMaxScore > 0 ? Math.max((entry.totalScore / leaderboardMaxScore) * 100, 8) : 8;
+                      const isSelected = entry.teamId === selectedTeamId;
+                      return (
+                        <button
+                          key={`snapshot-${entry.teamId}`}
+                          type="button"
+                          className={`leaderboard-snapshot-row ${isSelected ? "active" : ""}`}
+                          onClick={() => setSelectedTeamId(entry.teamId)}
+                        >
+                          <span>#{entry.rank}</span>
+                          <strong>{entry.teamName}</strong>
+                          <div className="leaderboard-score-rail">
+                            <div className="leaderboard-score-fill" style={{ width: `${width}%` }} />
+                          </div>
+                          <em>{entry.totalScore} pts</em>
+                        </button>
+                      );
+                    })
+                  ) : (
+                    <p className="empty">leaderboard pending</p>
+                  )}
+                </div>
+                <div className="podium-strip">
+                  {podiumEntries.length > 0 ? (
+                    podiumEntries.map((entry) => (
+                      <button
+                        key={`podium-${entry.teamId}`}
+                        type="button"
+                        className={`podium-card ${entry.teamId === selectedTeamId ? "active" : ""}`}
+                        onClick={() => setSelectedTeamId(entry.teamId)}
+                      >
+                        <span>#{entry.rank}</span>
+                        <strong>{entry.teamName}</strong>
+                        <small>{entry.totalScore} pts</small>
+                      </button>
+                    ))
+                  ) : (
+                    <p className="empty">leaderboard pending</p>
+                  )}
+                </div>
+                <div className="leaderboard" data-testid="leaderboard">
+                  {leaderboard.map((entry) => (
+                    <button
+                      key={entry.teamId}
+                      data-testid={`leaderboard-row-${entry.teamId}`}
+                      className={`leaderboard-row ${entry.teamId === selectedTeamId ? "active" : ""}`}
+                      type="button"
+                      onClick={() => setSelectedTeamId(entry.teamId)}
+                    >
+                      <strong>#{entry.rank}</strong><span>{entry.teamName}</span><em>{entry.totalScore} pts</em>
+                    </button>
+                  ))}
+                </div>
+                {lastSubmission ? <div className="last-result"><span>Latest Submission #{lastSubmission.submissionId}</span><strong>{lastSubmission.result}</strong></div> : null}
+                </div>
+              </section>
+
+              <section id="arena-feed" className={`panel board-panel fb-module fb-module-announcements ${arenaModules.feed ? "module-open" : "module-closed"}`}>
+                <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("feed")}><h2>Announcements</h2><span>{announcements.length} items</span></button>
+                <div className="module-body">
+                <div className="module-viewmode-strip">
+                  <button type="button" className={`gameboard-toggle ${activityViewMode === "compact" ? "active" : ""}`} onClick={() => setActivityViewMode("compact")}>Module</button>
+                  <button type="button" className={`gameboard-toggle ${activityViewMode === "full" ? "active" : ""}`} onClick={() => setActivityViewMode("full")}>View Mode</button>
+                </div>
+                <div className={`feed-signal feed-signal-${eventPulseTone}`}>
+                  <strong>Latest Briefing</strong>
+                  <span>{recentAnnouncements[0] ? recentAnnouncements[0].title : "no announcements yet"}</span>
+                </div>
+                <div className="feed-lanes">
+                  <section className="feed-lane">
+                    <div className="feed-lane-head">
+                      <h3>Live Telemetry</h3>
+                      <span>{liveEvents.length} items</span>
+                    </div>
+                    <div className="feed-ticker">
+                      {liveEventCards.length === 0 ? <p className="empty">waiting for live events</p> : null}
+                      {liveEventCards.map((event, index) => (
+                        <article key={`live-event-${event.receivedAt}-${index}`} className={`feed-ticker-item feed-ticker-item-${event.tone}`}>
+                          <strong>{event.label}</strong>
+                          <small>{new Date(event.receivedAt).toLocaleTimeString()}</small>
+                          <div className="feed-ticker-actions">
+                            <button
+                              type="button"
+                              className="ghost-button"
+                              onClick={() => setSelectedChallengeId((event.relatedChallenge ?? selectedChallenge ?? nextChallengeCandidate)?.id ?? null)}
+                              disabled={event.relatedChallenge == null && selectedChallenge == null && nextChallengeCandidate == null}
+                            >
+                              {event.relatedChallenge
+                                ? `Open ${event.relatedChallenge.title}`
+                                : nextChallengeCandidate
+                                  ? `Recommend ${nextChallengeCandidate.title}`
+                                  : "challenge pending"}
+                            </button>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                  <section className="feed-lane">
+                    <div className="feed-lane-head">
+                      <h3>Operations Briefing</h3>
+                      <span>{recentAnnouncements.length} items</span>
+                    </div>
+                    <div className="feed-ticker feed-ticker-briefing">
+                      {briefingCards.length === 0 ? <p className="empty">briefing pending</p> : null}
+                      {briefingCards.map((announcement) => (
+                        <article key={`ticker-${announcement.id}`} className="feed-ticker-item feed-ticker-item-announcement">
+                          <strong>{announcement.title}</strong>
+                          <small>{new Date(announcement.createdAt).toLocaleString()}</small>
+                          <div className="feed-ticker-actions">
+                            <button
+                              type="button"
+                              className="ghost-button"
+                              onClick={() => setSelectedChallengeId((announcement.relatedChallenge ?? priorityChallenge?.challenge ?? nextChallengeCandidate)?.id ?? null)}
+                              disabled={announcement.relatedChallenge == null && priorityChallenge == null && nextChallengeCandidate == null}
+                            >
+                              {announcement.relatedChallenge
+                                ? `Open ${announcement.relatedChallenge.title}`
+                                : priorityChallenge
+                                  ? `Review ${priorityChallenge.challenge.title}`
+                                  : "challenge pending"}
+                            </button>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                </div>
+                <div className="announcement-list">
+                  {activityViewMode === "compact" ? (
+                    <div className="module-content module-content-open">
+                      <div className="fb-section-border">
+                        <div className="module-scrollable">
+                          <ul className="activity-stream announcements-list">
+                            {announcements.map((announcement) => (
+                              <li key={announcement.id}>
+                                [{new Date(announcement.createdAt).toLocaleTimeString()}]
+                                <span className="announcement-highlight">
+                                  {announcement.title}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       </div>
                     </div>
-                    <div className="challenge-meta"><span>{challenge.score} pts</span><em className={statusTone(challenge.status)}>{challengeStatusLabel(challenge.status)}</em></div>
-                  </button>
-                ))}
-              </div>
-              <div className="fb-listview-inline">
-                <div className="panel-head"><h2>List View</h2><span>{listViewChallenges.length} items</span></div>
-                <div className="listview-table-wrap">
-                  <table className="listview-table">
-                    <tbody>
-                      {listViewChallenges.map(({ challenge }) => (
-                        <tr key={`listview-${challenge.id}`} onClick={() => setSelectedChallengeId(challenge.id)}>
-                          <td>{challenge.title}</td>
-                          <td>{challenge.score}</td>
-                          <td>{challenge.category}</td>
-                          <td>{challengeStatusLabel(challenge.status)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                  ) : (
+                    <div className="module-content">
+                      <div className="fb-section-border">
+                        <div className="module-scrollable">
+                          <ul className="activity-stream announcements-list">
+                            {liveEventCards.map((item, index) => (
+                              <li key={`activity-viewmode-live-${index}`} className="opponent-team">
+                                [{new Date(item.receivedAt).toLocaleTimeString()}]
+                                <span className="opponent-name">{item.label}</span>
+                              </li>
+                            ))}
+                            {briefingCards.map((item) => (
+                              <li key={`activity-viewmode-briefing-${item.id}`} className="opponent-team">
+                                [{new Date(item.createdAt).toLocaleTimeString()}]
+                                <span className="announcement-highlight">{item.title}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              </div>
-              </div>
+                </div>
+              </section>
             </div>
 
             <div className="fb-column fb-column-center fb-module-container">
@@ -2783,271 +2943,113 @@ export function App() {
                 </div>
               </section>
 
-              <section id="arena-leaderboard" className={`panel board-panel fb-module fb-module-leaderboard ${arenaModules.leaderboard ? "module-open" : "module-closed"}`}>
-                <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("leaderboard")}><h2>Leaderboard</h2><span>{leaderboard.length} teams</span></button>
+              <div id="arena-registry" className={`panel fb-module fb-module-filter ${arenaModules.registry ? "module-open" : "module-closed"}`}>
+                <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("registry")}><h2>Filter</h2><span>{selectedChallenge ? `selected #${selectedChallenge.id}` : "no selection"}</span></button>
                 <div className="module-body">
-                <div className="module-viewmode-strip">
-                  <button type="button" className={`gameboard-toggle ${leaderboardViewMode === "compact" ? "active" : ""}`} onClick={() => setLeaderboardViewMode("compact")}>Module</button>
-                  <button type="button" className={`gameboard-toggle ${leaderboardViewMode === "full" ? "active" : ""}`} onClick={() => setLeaderboardViewMode("full")}>View Mode</button>
+                <p className="rail-note">Scan the currently open arena by category and score, then continue directly into the main board flow.</p>
+                <div className="registry-summary">
+                  <article><span>Open</span><strong>{openChallengeCount}</strong></article>
+                  <article><span>Draft</span><strong>{draftChallengeCount}</strong></article>
+                  <article><span>Closed</span><strong>{closedChallengeCount}</strong></article>
                 </div>
-                {leaderboardViewMode === "compact" ? (
-                <div className="module-content module-content-open">
+                <div className="registry-priority-banner">
+                  <span>Priority Target</span>
+                  <strong>{priorityChallenge ? `${priorityChallenge.challenge.title} · ${priorityChallenge.challenge.score} pts` : "priority pending"}</strong>
+                  <small>
+                    {priorityChallenge
+                      ? `${priorityChallenge.focusLabel} · ${priorityChallenge.challenge.category} · ${priorityChallenge.challenge.hints.length} hints`
+                      : "Priority is not calculated when no challenge matches the active filters."}
+                  </small>
+                </div>
+                <div className="module-content">
                   <div className="fb-section-border">
-                    <div className="module-top player-info">
-                      <h5 className="player-name">{selectedTeam?.name ?? "NO TEAM"}</h5>
-                      <span className="player-rank">YOUR RANK: {selectedLeaderboardEntry ? selectedLeaderboardEntry.rank : "N/A"}</span>
-                      <br />
-                      <span className="player-score">YOUR SCORE: {selectedTeam?.totalScore ?? 0} pts</span>
+                    <div className="radio-tabs">
+                      <button type="button" className={`click-effect ${filterTab === "category" ? "active" : ""}`} onClick={() => setFilterTab("category")}><span>Category</span></button>
+                      <button type="button" className={`click-effect ${filterTab === "status" ? "active" : ""}`} onClick={() => setFilterTab("status")}><span>Status</span></button>
                     </div>
-                    <div className="module-scrollable leaderboard-info">
-                      <ul className="leaderboard-module-list">
-                        {leaderboardModuleEntries.map((entry) => (
-                          <li key={`leader-module-${entry.teamId}`} className="fb-user-card">
-                            <button type="button" className="fb-user-card-button" onClick={() => setSelectedTeamId(entry.teamId)}>
-                              <div className="user-avatar">
-                                <span className={`team-badge-mark ${entry.teamId === selectedTeamId ? "active" : ""}`}>#{entry.rank}</span>
-                              </div>
-                              <div className="player-info">
-                                <h6>{entry.teamName}</h6>
-                                <span className="player-rank">Rank {entry.rank}</span>
-                                <br />
-                                <span className="player-score">{entry.totalScore} pts</span>
-                              </div>
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
+                    <div className="tab-content-container module-scrollable">
+                      {filterTab === "category" ? (
+                        <div className="radio-tab-content active" data-tab="category" id="category-filter-content">
+                          <ul className="radio-list">
+                            <li>
+                              <button type="button" className={`click-effect ${challengeCategoryFilter === "ALL" ? "active" : ""}`} onClick={() => setChallengeCategoryFilter("ALL")}>
+                                <span>All</span>
+                              </button>
+                            </li>
+                            {challengeCategories.map((category) => (
+                              <li key={category}>
+                                <button type="button" className={`click-effect ${challengeCategoryFilter === category ? "active" : ""}`} onClick={() => setChallengeCategoryFilter(category)}>
+                                  <span>{category}</span>
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : (
+                        <div className="radio-tab-content active" data-tab="status" id="status-filter-content">
+                          <ul className="radio-list">
+                            {[
+                              ["ALL", "All"],
+                              ["OPEN", "Completed"],
+                              ["DRAFT", "Remaining"],
+                              ["CLOSED", "Closed"],
+                            ].map(([value, label]) => (
+                              <li key={value}>
+                                <button type="button" className={`click-effect ${challengeStatusFilter === value ? "active" : ""}`} onClick={() => setChallengeStatusFilter(value as "ALL" | "OPEN" | "DRAFT" | "CLOSED")}>
+                                  <span>{label}</span>
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
-                ) : (
-                  <div className="module-content module-scrollable leaderboard-viewmode">
-                    <ul className="leaderboard-module-list">
-                      {expandedLeaderboard.map((entry) => (
-                        <li key={`leaderboard-viewmode-${entry.teamId}`} className="fb-user-card">
-                          <div className="user-avatar">
-                            <span className={`team-badge-mark ${entry.teamId === selectedTeamId ? "active" : ""}`}>{entry.teamName.slice(0, 2).toUpperCase()}</span>
-                          </div>
-                          <div className="player-info">
-                            <h6>{entry.teamName}</h6>
-                            <span className="player-rank">Rank {entry.rank}</span>
-                            <br />
-                            <span className="player-score">{entry.totalScore} pts</span>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                <div className="leader-impact-strip">
-                  {leaderboardImpactCards.map((item) => (
-                    <article key={item.label} className={`leader-impact-card ${item.tone}`}>
-                      <span>{item.label}</span>
-                      <strong>{item.headline}</strong>
-                      <small>{item.detail}</small>
-                    </article>
-                  ))}
-                </div>
-                <div className="leader-impact-actions">
-                  <button
-                    type="button"
-                    className="ghost-button"
-                    disabled={!teamAheadEntry}
-                    onClick={() => teamAheadEntry && setSelectedTeamId(teamAheadEntry.teamId)}
-                  >
-                    {teamAheadEntry ? `Track ${teamAheadEntry.teamName}` : "chase pending"}
-                  </button>
-                  <button
-                    type="button"
-                    className="ghost-button"
-                    disabled={!selectedChallenge}
-                    onClick={() => selectedChallenge && setSelectedChallengeId(selectedChallenge.id)}
-                  >
-                    {selectedChallenge ? `Keep ${selectedChallenge.title}` : "challenge pending"}
-                  </button>
-                  <button
-                    type="button"
-                    className="ghost-button"
-                    disabled={!nextChallengeCandidate}
-                    onClick={() => nextChallengeCandidate && setSelectedChallengeId(nextChallengeCandidate.id)}
-                  >
-                    {nextChallengeCandidate ? `Switch ${nextChallengeCandidate.title}` : "no next target"}
-                  </button>
-                </div>
-                <div className="leaderboard-snapshot">
-                  {leaderboardWindow.length > 0 ? (
-                    leaderboardWindow.map((entry) => {
-                      const width = leaderboardMaxScore > 0 ? Math.max((entry.totalScore / leaderboardMaxScore) * 100, 8) : 8;
-                      const isSelected = entry.teamId === selectedTeamId;
-                      return (
-                        <button
-                          key={`snapshot-${entry.teamId}`}
-                          type="button"
-                          className={`leaderboard-snapshot-row ${isSelected ? "active" : ""}`}
-                          onClick={() => setSelectedTeamId(entry.teamId)}
-                        >
-                          <span>#{entry.rank}</span>
-                          <strong>{entry.teamName}</strong>
-                          <div className="leaderboard-score-rail">
-                            <div className="leaderboard-score-fill" style={{ width: `${width}%` }} />
-                          </div>
-                          <em>{entry.totalScore} pts</em>
-                        </button>
-                      );
-                    })
-                  ) : (
-                    <p className="empty">leaderboard pending</p>
-                  )}
-                </div>
-                <div className="podium-strip">
-                  {podiumEntries.length > 0 ? (
-                    podiumEntries.map((entry) => (
-                      <button
-                        key={`podium-${entry.teamId}`}
-                        type="button"
-                        className={`podium-card ${entry.teamId === selectedTeamId ? "active" : ""}`}
-                        onClick={() => setSelectedTeamId(entry.teamId)}
-                      >
-                        <span>#{entry.rank}</span>
-                        <strong>{entry.teamName}</strong>
-                        <small>{entry.totalScore} pts</small>
-                      </button>
-                    ))
-                  ) : (
-                    <p className="empty">leaderboard pending</p>
-                  )}
-                </div>
-                <div className="leaderboard" data-testid="leaderboard">
-                  {leaderboard.map((entry) => (
+                <div className="challenge-list" data-testid="challenge-list">
+                  {rankedChallenges.length === 0 ? <p className="empty">No challenge matches the current filters.</p> : null}
+                  {rankedChallenges.map(({ challenge, focusLabel }, index) => (
                     <button
-                      key={entry.teamId}
-                      data-testid={`leaderboard-row-${entry.teamId}`}
-                      className={`leaderboard-row ${entry.teamId === selectedTeamId ? "active" : ""}`}
+                      key={challenge.id}
+                      data-testid={`challenge-card-${challenge.id}`}
+                      className={`challenge-card ${challenge.id === selectedChallenge?.id ? "active" : ""}`}
                       type="button"
-                      onClick={() => setSelectedTeamId(entry.teamId)}
+                      onClick={() => setSelectedChallengeId(challenge.id)}
                     >
-                      <strong>#{entry.rank}</strong><span>{entry.teamName}</span><em>{entry.totalScore} pts</em>
+                      <div className="challenge-rank">{String(index + 1).padStart(2, "0")}</div>
+                      <div className="challenge-card-body">
+                        <strong>{challenge.title}</strong>
+                        <p>{challenge.category}</p>
+                        <small className="challenge-state">{challengeStatusLabel(challenge.status)}</small>
+                        <div className="challenge-card-tags">
+                          <span className="challenge-focus-tag">{focusLabel}</span>
+                          <span>{challenge.hints.length} hints</span>
+                          <span>{challenge.attachments.length} attachments</span>
+                        </div>
+                      </div>
+                      <div className="challenge-meta"><span>{challenge.score} pts</span><em className={statusTone(challenge.status)}>{challengeStatusLabel(challenge.status)}</em></div>
                     </button>
                   ))}
                 </div>
-                {lastSubmission ? <div className="last-result"><span>Latest Submission #{lastSubmission.submissionId}</span><strong>{lastSubmission.result}</strong></div> : null}
-                </div>
-              </section>
-
-              <section id="arena-feed" className={`panel board-panel fb-module fb-module-announcements ${arenaModules.feed ? "module-open" : "module-closed"}`}>
-                <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("feed")}><h2>Announcements</h2><span>{announcements.length} items</span></button>
-                <div className="module-body">
-                <div className="module-viewmode-strip">
-                  <button type="button" className={`gameboard-toggle ${activityViewMode === "compact" ? "active" : ""}`} onClick={() => setActivityViewMode("compact")}>Module</button>
-                  <button type="button" className={`gameboard-toggle ${activityViewMode === "full" ? "active" : ""}`} onClick={() => setActivityViewMode("full")}>View Mode</button>
-                </div>
-                <div className={`feed-signal feed-signal-${eventPulseTone}`}>
-                  <strong>Latest Briefing</strong>
-                  <span>{recentAnnouncements[0] ? recentAnnouncements[0].title : "no announcements yet"}</span>
-                </div>
-                <div className="feed-lanes">
-                  <section className="feed-lane">
-                    <div className="feed-lane-head">
-                      <h3>Live Telemetry</h3>
-                      <span>{liveEvents.length} items</span>
-                    </div>
-                    <div className="feed-ticker">
-                      {liveEventCards.length === 0 ? <p className="empty">waiting for live events</p> : null}
-                      {liveEventCards.map((event, index) => (
-                        <article key={`live-event-${event.receivedAt}-${index}`} className={`feed-ticker-item feed-ticker-item-${event.tone}`}>
-                          <strong>{event.label}</strong>
-                          <small>{new Date(event.receivedAt).toLocaleTimeString()}</small>
-                          <div className="feed-ticker-actions">
-                            <button
-                              type="button"
-                              className="ghost-button"
-                              onClick={() => setSelectedChallengeId((event.relatedChallenge ?? selectedChallenge ?? nextChallengeCandidate)?.id ?? null)}
-                              disabled={event.relatedChallenge == null && selectedChallenge == null && nextChallengeCandidate == null}
-                            >
-                              {event.relatedChallenge
-                                ? `Open ${event.relatedChallenge.title}`
-                                : nextChallengeCandidate
-                                  ? `Recommend ${nextChallengeCandidate.title}`
-                                  : "challenge pending"}
-                            </button>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                  </section>
-                  <section className="feed-lane">
-                    <div className="feed-lane-head">
-                      <h3>Operations Briefing</h3>
-                      <span>{recentAnnouncements.length} items</span>
-                    </div>
-                    <div className="feed-ticker feed-ticker-briefing">
-                      {briefingCards.length === 0 ? <p className="empty">briefing pending</p> : null}
-                      {briefingCards.map((announcement) => (
-                        <article key={`ticker-${announcement.id}`} className="feed-ticker-item feed-ticker-item-announcement">
-                          <strong>{announcement.title}</strong>
-                          <small>{new Date(announcement.createdAt).toLocaleString()}</small>
-                          <div className="feed-ticker-actions">
-                            <button
-                              type="button"
-                              className="ghost-button"
-                              onClick={() => setSelectedChallengeId((announcement.relatedChallenge ?? priorityChallenge?.challenge ?? nextChallengeCandidate)?.id ?? null)}
-                              disabled={announcement.relatedChallenge == null && priorityChallenge == null && nextChallengeCandidate == null}
-                            >
-                              {announcement.relatedChallenge
-                                ? `Open ${announcement.relatedChallenge.title}`
-                                : priorityChallenge
-                                  ? `Review ${priorityChallenge.challenge.title}`
-                                  : "challenge pending"}
-                            </button>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                  </section>
-                </div>
-                <div className="announcement-list">
-                  {activityViewMode === "compact" ? (
-                    <div className="module-content module-content-open">
-                      <div className="fb-section-border">
-                        <div className="module-scrollable">
-                          <ul className="activity-stream announcements-list">
-                            {announcements.map((announcement) => (
-                              <li key={announcement.id}>
-                                [{new Date(announcement.createdAt).toLocaleTimeString()}]
-                                <span className="announcement-highlight">
-                                  {announcement.title}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="module-content">
-                      <div className="fb-section-border">
-                        <div className="module-scrollable">
-                          <ul className="activity-stream announcements-list">
-                            {liveEventCards.map((item, index) => (
-                              <li key={`activity-viewmode-live-${index}`} className="opponent-team">
-                                [{new Date(item.receivedAt).toLocaleTimeString()}]
-                                <span className="opponent-name">{item.label}</span>
-                              </li>
-                            ))}
-                            {briefingCards.map((item) => (
-                              <li key={`activity-viewmode-briefing-${item.id}`} className="opponent-team">
-                                [{new Date(item.createdAt).toLocaleTimeString()}]
-                                <span className="announcement-highlight">{item.title}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                <div className="fb-listview-inline">
+                  <div className="panel-head"><h2>List View</h2><span>{listViewChallenges.length} items</span></div>
+                  <div className="listview-table-wrap">
+                    <table className="listview-table">
+                      <tbody>
+                        {listViewChallenges.map(({ challenge }) => (
+                          <tr key={`listview-${challenge.id}`} onClick={() => setSelectedChallengeId(challenge.id)}>
+                            <td>{challenge.title}</td>
+                            <td>{challenge.score}</td>
+                            <td>{challenge.category}</td>
+                            <td>{challengeStatusLabel(challenge.status)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
                 </div>
-              </section>
+              </div>
             </div>
           </section>
 
