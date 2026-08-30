@@ -15,6 +15,7 @@
 - 공개 페이지 포팅은 `landing -> login -> registration -> rules -> countdown` 순으로 원본 구조를 우선 맞춥니다.
 - 관리자 콘솔 포팅은 `nav -> controls -> configuration detail` 순으로 원본 운영 동선을 우선 맞춥니다.
 - 게임보드 포팅은 `column order -> module chrome -> table/list typography` 순으로 원본 표면을 좁힙니다.
+- 메인 게임보드 상단은 `header -> compact status strip -> map/modules` 흐름을 유지하고, 원본에 없는 대형 hero 요약 패널은 두지 않습니다.
 - 관리자 세부 편집 포팅은 `summary strip -> action form -> inline detail box` 순으로 원본 섹션 리듬을 맞춥니다.
 - 시각 미세조정은 마지막 단계에서 `line weight -> spacing -> contrast` 순으로 FBCTF 원본에 수렴시킵니다.
 

@@ -2294,21 +2294,21 @@ export function App() {
         </aside>
 
         <section className="main-stage fb-gameboard-stage">
-          <section className={`panel hero-panel event-pulse-${eventPulseTone}`}>
+          <section className={`panel hero-panel hero-panel-compact event-pulse-${eventPulseTone}`}>
             <div className="panel-head">
               <h2 data-testid="competition-title">{competition?.title ?? "Select a Competition"}</h2>
               {competition ? <span className={statusTone(competition.status)}>{competitionStatusLabel(competition.status)}</span> : null}
             </div>
-            <div className="hero-banner">
+            <div className="hero-panel-brief">
               <strong>{competition ? `${competition.slug} // ${competition.mode}` : "No Arena Selected"}</strong>
               <span>
                 {selectedTeam
-                  ? `${selectedTeam.name} is attached to the current arena.`
+                  ? `${selectedTeam.name} · ${selectedTeam.totalScore} pts · rank ${selectedLeaderboardEntry?.rank ?? "-"}`
                   : "Select a team or create a new one to enter the arena."}
               </span>
             </div>
-            <div className="arena-clock-grid">
-              <article className={`arena-phase-card arena-phase-card-wide ${competitionClock.tone}`}>
+            <div className="hero-status-strip">
+              <article className={`arena-phase-card ${competitionClock.tone}`}>
                 <span>Game Clock</span>
                 <strong>{competitionClock.headline}</strong>
                 <small>{competitionClock.detail}</small>
@@ -2319,55 +2319,15 @@ export function App() {
                 <small>{competitionClock.nextTime}</small>
               </article>
               <article className="arena-phase-card">
-                <span>Arena Status</span>
-                <strong>{competitionClock.statusLabel}</strong>
-                <small>{competitionClock.phaseSummary}</small>
+                <span>Live Feed</span>
+                <strong>{eventStreamLabel(eventStreamState)}</strong>
+                <small>{lastEventLabel ?? "Workspace refreshes automatically when new events arrive."}</small>
               </article>
-            </div>
-            <div className="hero-metrics">
-              <article><span>Mode</span><strong>{competition?.mode ?? "-"}</strong></article>
-              <article><span>Open Challenges</span><strong>{openChallengeCount}</strong></article>
-              <article><span>Teams</span><strong>{teams.length}</strong></article>
-              <article><span>Current Score</span><strong>{selectedTeam?.totalScore ?? "-"}</strong></article>
-            </div>
-            <div className="hero-statusbar">
-              <article><span>Current Session</span><strong>{user ? `${user.username} / ${roleLabel(user.role)}` : "guest"}</strong></article>
-              <article><span>Selected Squad</span><strong>{selectedTeam ? selectedTeam.name : "team pending"}</strong></article>
-              <article><span>Current Rank</span><strong>{selectedLeaderboardEntry ? `#${selectedLeaderboardEntry.rank}` : "-"}</strong></article>
-            </div>
-            <div className="gameboard-toggle-strip">
-              <button type="button" className={`gameboard-toggle ${selectedTeam ? "active" : ""}`}>You</button>
-              <button type="button" className="gameboard-toggle">Others</button>
-              <button type="button" className="gameboard-toggle active">All</button>
-            </div>
-            <div className="arena-ribbon">
-              <article className="arena-ribbon-card">
-                <span>Arena Timeline</span>
-                <div className="timeline-strip">
-                  {arenaTimeline.map((item) => (
-                    <div key={item.label} className="timeline-node">
-                      <strong className={item.tone}>{item.label}</strong>
-                      <small>{item.value}</small>
-                    </div>
-                  ))}
-                </div>
+              <article className="arena-phase-card">
+                <span>Open Challenges</span>
+                <strong>{openChallengeCount}</strong>
+                <small>{teams.length} teams · {competitionClock.statusLabel}</small>
               </article>
-              <article className="arena-ribbon-card">
-                <span>Category Density</span>
-                <div className="tag-cloud">
-                  {challengeCategorySummary.length > 0 ? (
-                    challengeCategorySummary.map(([category, count]) => (
-                      <span key={category} className="tag-chip">{category} · {count}</span>
-                    ))
-                  ) : (
-                    <span className="tag-chip">category pending</span>
-                  )}
-                </div>
-              </article>
-            </div>
-            <div className={`stream-status stream-status-${eventPulseTone}`} aria-live="polite">
-              <strong>{eventStreamLabel(eventStreamState)}</strong>
-              <span>{lastEventLabel ?? "Workspace refreshes automatically when new events arrive."}</span>
             </div>
             {pageError ? <p className="notice error" data-testid="page-error">{pageError}</p> : null}
             {submissionState ? <p className="notice success" data-testid="submission-state">{submissionState}</p> : null}

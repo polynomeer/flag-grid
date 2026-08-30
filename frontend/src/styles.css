@@ -646,6 +646,10 @@ textarea:disabled {
     radial-gradient(circle at bottom right, rgba(255, 91, 31, 0.12), transparent 18%);
 }
 
+.hero-panel-compact {
+  padding: 16px 18px 18px;
+}
+
 .event-pulse-announcement {
   box-shadow: 0 0 0 1px rgba(255, 91, 31, 0.16), 0 24px 80px rgba(0, 0, 0, 0.45), 0 0 38px rgba(255, 91, 31, 0.14);
 }
@@ -658,38 +662,37 @@ textarea:disabled {
   box-shadow: 0 0 0 1px rgba(115, 161, 204, 0.2), 0 24px 80px rgba(0, 0, 0, 0.45), 0 0 34px rgba(115, 161, 204, 0.14);
 }
 
-.hero-banner {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 14px;
-  padding: 14px 16px;
-  border: 1px solid rgba(89, 240, 194, 0.16);
-  background: rgba(89, 240, 194, 0.04);
+.hero-panel-brief {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
 }
 
-.hero-banner strong {
-  font-size: 1rem;
+.hero-panel-brief strong {
+  font-size: 0.94rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.hero-banner span {
+.hero-panel-brief span {
   color: var(--muted-strong);
-  line-height: 1.55;
+  line-height: 1.4;
+  text-align: right;
 }
 
-.arena-clock-grid {
+.hero-status-strip {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 0.8fr));
-  gap: 12px;
-  margin-bottom: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .arena-clock-card,
 .arena-phase-card {
   display: grid;
-  gap: 10px;
-  padding: 16px;
+  gap: 8px;
+  padding: 12px 13px;
   border: 1px solid rgba(115, 161, 204, 0.14);
   background: rgba(255, 255, 255, 0.03);
 }
@@ -771,18 +774,6 @@ textarea:disabled {
     radial-gradient(circle at top left, rgba(255, 91, 31, 0.14), transparent 32%);
 }
 
-.hero-metrics {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.hero-metrics article {
-  padding: 14px;
-  border: 1px solid rgba(115, 161, 204, 0.14);
-  background: rgba(255, 255, 255, 0.03);
-}
-
 .stream-status {
   display: grid;
   gap: 6px;
@@ -818,64 +809,6 @@ textarea:disabled {
   background: rgba(115, 161, 204, 0.08);
 }
 
-.hero-metrics span {
-  display: block;
-  margin-bottom: 10px;
-  color: var(--muted);
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.hero-metrics strong {
-  font-size: 1.34rem;
-}
-
-.hero-statusbar {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 14px;
-}
-
-.hero-statusbar article {
-  padding: 13px 14px;
-  border: 1px solid rgba(115, 161, 204, 0.14);
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.hero-statusbar span {
-  display: block;
-  margin-bottom: 8px;
-  color: var(--muted);
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.hero-statusbar strong {
-  display: block;
-  font-size: 0.98rem;
-  text-transform: uppercase;
-}
-
-.arena-ribbon {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: 12px;
-  margin-top: 14px;
-}
-
-.arena-ribbon-card {
-  display: grid;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid rgba(115, 161, 204, 0.14);
-  background: rgba(255, 255, 255, 0.03);
-}
-
-.arena-ribbon-card > span,
-.timeline-node small,
 .registry-summary span,
 .challenge-command-bar span,
 .feed-signal strong,
@@ -884,38 +817,6 @@ textarea:disabled {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-size: 0.76rem;
-}
-
-.timeline-strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.timeline-node {
-  display: grid;
-  gap: 6px;
-}
-
-.timeline-node strong {
-  font-size: 1rem;
-  text-transform: uppercase;
-}
-
-.tag-cloud {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.tag-chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 34px;
-  padding: 8px 12px;
-  border: 1px solid rgba(89, 240, 194, 0.18);
-  background: rgba(89, 240, 194, 0.06);
-  color: var(--muted-strong);
 }
 
 .detail-statusbar {
