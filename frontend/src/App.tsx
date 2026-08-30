@@ -1747,15 +1747,29 @@ export function App() {
       <main className="guest-landing-shell">
         <section className="guest-landing-frame">
           <nav className="fb-navigation fb-main-nav guest-landing-nav" aria-label="guest navigation">
-            <button type="button" className={`guest-nav-link ${publicPage === "countdown" ? "active" : ""}`} onClick={() => navigatePublicPage("countdown")}>PLAY CTF</button>
-            <button type="button" className={`guest-nav-link ${publicPage === "rules" ? "active" : ""}`} onClick={() => navigatePublicPage("rules")}>RULES</button>
+            <ul className="nav-left">
+              <li>
+                <button type="button" className={`guest-nav-link ${publicPage === "countdown" ? "active" : ""}`} onClick={() => navigatePublicPage("countdown")}>PLAY CTF</button>
+              </li>
+              <li aria-hidden="true" />
+              <li>
+                <button type="button" className={`guest-nav-link ${publicPage === "rules" ? "active" : ""}`} onClick={() => navigatePublicPage("rules")}>RULES</button>
+              </li>
+            </ul>
             <div className="branding guest-branding">
               <button type="button" className="branding-rules guest-branding-button" onClick={() => navigatePublicPage("main")}>
                 POWERED BY FACEBOOK
               </button>
             </div>
-            <button type="button" className={`guest-nav-link ${publicPage === "registration" ? "active" : ""}`} onClick={() => navigatePublicPage("registration")}>REGISTRATION</button>
-            <button type="button" className={`guest-nav-link ${publicPage === "login" ? "active" : ""}`} onClick={() => navigatePublicPage("login")}>LOGIN</button>
+            <ul className="nav-right">
+              <li>
+                <button type="button" className={`guest-nav-link ${publicPage === "registration" ? "active" : ""}`} onClick={() => navigatePublicPage("registration")}>REGISTRATION</button>
+              </li>
+              <li aria-hidden="true" />
+              <li>
+                <button type="button" className={`guest-nav-link ${publicPage === "login" ? "active" : ""}`} onClick={() => navigatePublicPage("login")}>LOGIN</button>
+              </li>
+            </ul>
           </nav>
 
           {publicPage === "main" ? (

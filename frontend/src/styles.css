@@ -3905,13 +3905,27 @@ button[type="submit"]:hover {
 .guest-landing-nav {
   position: relative;
   z-index: 1;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: flex;
   align-items: center;
   gap: 20px;
   width: 100%;
   margin: 0;
   padding-top: 4px;
+}
+
+.guest-landing-nav .nav-left,
+.guest-landing-nav .nav-right {
+  display: grid;
+  grid-template-columns: 1fr 44px 1fr;
+  align-items: center;
+}
+
+.guest-landing-nav .nav-left {
+  justify-items: start;
+}
+
+.guest-landing-nav .nav-right {
+  justify-items: end;
 }
 
 .guest-nav-link {
@@ -3930,16 +3944,6 @@ button[type="submit"]:hover {
 .fb-nav-button.active,
 .fb-subnav-button:hover {
   color: #cff8fa;
-}
-
-.guest-landing-nav > :first-child,
-.guest-landing-nav > :nth-child(2) {
-  justify-self: start;
-}
-
-.guest-landing-nav > :nth-child(4),
-.guest-landing-nav > :nth-child(5) {
-  justify-self: end;
 }
 
 .guest-branding {
@@ -4539,16 +4543,16 @@ button[type="submit"]:hover {
   }
 
   .guest-landing-nav {
+    display: grid;
     grid-template-columns: 1fr;
     justify-items: center;
     gap: 14px;
   }
 
-  .guest-landing-nav > :first-child,
-  .guest-landing-nav > :nth-child(2),
-  .guest-landing-nav > :nth-child(4),
-  .guest-landing-nav > :nth-child(5) {
-    justify-self: center;
+  .guest-landing-nav .nav-left,
+  .guest-landing-nav .nav-right {
+    grid-template-columns: 1fr;
+    justify-items: center;
   }
 
   .guest-hero-copy {
