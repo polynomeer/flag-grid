@@ -16,6 +16,7 @@
 - 관리자 콘솔 포팅은 `nav -> controls -> configuration detail` 순으로 원본 운영 동선을 우선 맞춥니다.
 - 게임보드 포팅은 `column order -> module chrome -> table/list typography` 순으로 원본 표면을 좁힙니다.
 - 관리자 세부 편집 포팅은 `summary strip -> action form -> inline detail box` 순으로 원본 섹션 리듬을 맞춥니다.
+- 시각 미세조정은 마지막 단계에서 `line weight -> spacing -> contrast` 순으로 FBCTF 원본에 수렴시킵니다.
 
 ## 현재 상태 요약
 ### 완료된 기반 작업

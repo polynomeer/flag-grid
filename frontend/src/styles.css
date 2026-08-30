@@ -502,9 +502,9 @@ textarea:disabled {
 .challenge-card {
   width: 100%;
   text-align: left;
-  padding: 15px 16px;
-  border: 1px solid rgba(115, 161, 204, 0.12);
-  background: linear-gradient(180deg, rgba(11, 23, 35, 0.98), rgba(8, 17, 27, 0.96));
+  padding: 13px 14px;
+  border: 1px solid rgba(52, 98, 133, 0.34);
+  background: linear-gradient(180deg, rgba(8, 18, 30, 0.94), rgba(7, 16, 28, 0.94));
 }
 
 .competition-chip.active,
@@ -1815,6 +1815,8 @@ textarea:disabled {
   gap: 12px;
   width: 100%;
   text-align: left;
+  border-color: rgba(52, 98, 133, 0.42);
+  background: rgba(8, 18, 30, 0.84);
 }
 
 .leaderboard-row strong {
@@ -1899,13 +1901,13 @@ textarea:disabled {
 .chase-card,
 .activity-log-item {
   padding: 12px 14px;
-  border: 1px solid rgba(115, 161, 204, 0.12);
-  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(52, 98, 133, 0.34);
+  background: rgba(8, 18, 30, 0.76);
 }
 
 .activity-log-item {
   position: relative;
-  padding-left: 30px;
+  padding-left: 28px;
 }
 
 .activity-log-item::before {
@@ -2192,8 +2194,10 @@ textarea:disabled {
 
 .feed-ticker-item {
   padding: 10px 12px;
+  border-top: 1px solid rgba(52, 98, 133, 0.42);
+  border-bottom: 1px solid rgba(52, 98, 133, 0.42);
   border-left: 2px solid rgba(255, 91, 31, 0.28);
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(8, 18, 30, 0.74);
 }
 
 .feed-ticker-item-announcement {
@@ -3166,12 +3170,18 @@ button[type="submit"]:hover {
 
 .activity-stream {
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 
 .activity-stream li {
   color: var(--muted-strong);
   line-height: 1.5;
+  padding: 8px 0;
+  border-top: 1px solid rgba(52, 98, 133, 0.3);
+}
+
+.activity-stream li:last-child {
+  border-bottom: 1px solid rgba(52, 98, 133, 0.3);
 }
 
 .activity-stream li span {
@@ -3826,6 +3836,19 @@ button[type="submit"]:hover {
 .listview-table td,
 .ops-action-card {
   backdrop-filter: blur(2px);
+}
+
+.fb-module-teams .team-row,
+.fb-module-leaderboard .leaderboard-row,
+.fb-module-announcements .feed-ticker-item,
+.fb-module-activity .activity-stream li {
+  box-shadow: none;
+}
+
+.fb-module-teams .team-row + .team-row,
+.fb-module-leaderboard .leaderboard-row + .leaderboard-row,
+.fb-module-announcements .feed-ticker-item + .feed-ticker-item {
+  margin-top: 6px;
 }
 
 .fb-module-leaderboard .leaderboard-row {
