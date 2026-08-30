@@ -22,6 +22,11 @@ class AuthController(
         session: HttpSession,
     ): AuthUserResponse = authService.login(request, session)
 
+    @PostMapping("/logout")
+    fun logout(session: HttpSession) {
+        authService.logout(session)
+    }
+
     @GetMapping("/me")
     fun me(session: HttpSession): AuthUserResponse = authService.currentUser(session)
 }

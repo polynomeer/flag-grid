@@ -977,6 +977,23 @@ export function App() {
     }
   }
 
+  async function handleLogout() {
+    setAuthError(null);
+    setBusyAction("logout");
+    try {
+      await api("/auth/logout", { method: "POST" });
+    } catch {
+      // Clear local session state even if the backend session has already expired.
+    } finally {
+      setUser(null);
+      setOverlayView(null);
+      setSubmissionState(null);
+      setSelectedTeamId(null);
+      setBusyAction(null);
+      navigate("/");
+    }
+  }
+
   async function handleCreateTeam(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (selectedCompetitionId == null) return;
@@ -2127,15 +2144,14 @@ export function App() {
             <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-configuration")}>Configuration</button>
             <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-controls")}>Controls</button>
             <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-announcements")}>Announcements</button>
-            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-levels-quiz")}>Quiz</button>
-            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-levels-flags")}>Flags</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-levels-quiz")}>Levels: Quiz</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-levels-flags")}>Levels: Flags</button>
             <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-bases")}>Bases</button>
-            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-levels-categories")}>Categories</button>
-            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-countries")}>Countries</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-levels-categories")}>Levels: Categories</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-countries")}>Levels: Countries</button>
             <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-teams-manage")}>Teams</button>
-            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-teams-logos")}>Logos</button>
-            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-teams-sessions")}>Sessions</button>
-            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-scoreboard")}>Scoreboard</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-teams-logos")}>Teams: Logos</button>
+            <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-teams-sessions")}>Teams: Sessions</button>
             <button type="button" className="admin-nav-link" onClick={() => focusArenaSection("admin-logs")}>Game Logs</button>
           </nav>
           <div className="admin-nav-controls">
@@ -2150,7 +2166,8 @@ export function App() {
           </div>
           <div className="admin-nav-footer">
             <button type="button" className="admin-nav-link" onClick={() => navigateAppPage("game")}>Gameboard</button>
-            <button type="button" className="admin-nav-link" onClick={() => setOverlayView("account")}>Account</button>
+            <button type="button" className="admin-nav-link" onClick={handleLogout}>Logout</button>
+            <span className="admin-nav-spacer" aria-hidden="true" />
             <span className="admin-nav-brand">Powered By Facebook</span>
           </div>
         </section>

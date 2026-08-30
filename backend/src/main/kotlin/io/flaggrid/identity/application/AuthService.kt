@@ -32,6 +32,11 @@ class AuthService {
         return user.toResponse()
     }
 
+    fun logout(session: HttpSession) {
+        session.removeAttribute(SESSION_KEY)
+        session.invalidate()
+    }
+
     fun requireUser(session: HttpSession): AuthUser {
         val user = session.getAttribute(SESSION_KEY) as? AuthUser
             ?: throw UnauthorizedException(

@@ -30,7 +30,7 @@ class AuthInterceptor : HandlerInterceptor {
         if (method == "POST" && path.matches(Regex("/api/v1/attachment-upload-sessions/[0-9a-fA-F-]+/complete"))) {
             return true
         }
-        if (path == "/api/v1/auth/login") {
+        if (path == "/api/v1/auth/login" || path == "/api/v1/auth/logout") {
             return true
         }
 

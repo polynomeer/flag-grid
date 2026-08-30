@@ -3295,14 +3295,13 @@ button[type="submit"]:hover {
 
 .admin-nav-links,
 .admin-nav-footer {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 0;
 }
 
 .admin-nav-links {
-  justify-content: center;
   align-content: start;
+  grid-auto-rows: minmax(0, auto);
 }
 
 .admin-nav-controls {
@@ -3335,15 +3334,14 @@ button[type="submit"]:hover {
 }
 
 .admin-nav-footer {
-  justify-content: flex-end;
-  align-items: center;
-  padding: 20px;
+  align-content: end;
+  padding: 20px 20px 0;
   border-left: 1px solid rgba(52, 98, 133, 0.42);
 }
 
 .admin-nav-link {
-  min-height: 32px;
-  padding: 14px 18px;
+  min-height: 34px;
+  padding: 12px 18px;
   border: 0;
   border-top: 1px solid rgba(52, 98, 133, 0.42);
   background: transparent;
@@ -3355,11 +3353,20 @@ button[type="submit"]:hover {
 
 .admin-nav-links .admin-nav-link {
   display: block;
-  width: 100%;
   text-align: left;
 }
 
-.admin-nav-links .admin-nav-link:last-child {
+.admin-nav-footer .admin-nav-link,
+.admin-nav-spacer,
+.admin-nav-brand {
+  display: block;
+  width: 100%;
+}
+
+.admin-nav-links .admin-nav-link:last-child,
+.admin-nav-footer .admin-nav-link:last-of-type,
+.admin-nav-spacer,
+.admin-nav-brand {
   border-bottom: 1px solid rgba(52, 98, 133, 0.42);
 }
 
@@ -3369,10 +3376,17 @@ button[type="submit"]:hover {
 }
 
 .admin-nav-brand {
+  padding: 12px 18px;
+  border-top: 1px solid rgba(52, 98, 133, 0.42);
   color: rgba(183, 215, 223, 0.64);
   font-size: 0.68rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
+}
+
+.admin-nav-spacer {
+  min-height: 34px;
+  border-top: 1px solid rgba(52, 98, 133, 0.42);
 }
 
 .admin-page-shell .masthead-nav-left button:nth-child(1),
