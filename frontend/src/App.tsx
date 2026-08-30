@@ -183,6 +183,14 @@ type FilterTab = "category" | "status";
 type ModuleViewMode = "compact" | "full";
 type LoggedInPage = "game" | "viewmode" | "admin";
 const REGISTRATION_EMBLEMS = ["KR", "CT", "FB", "42", "OS", "PK", "AI", "DB", "RF", "IO", "VM", "NX"] as const;
+const PUBLIC_RULES = [
+  ["Rule 1", "Cooperation", "No cooperation between teams with independent accounts. Sharing keys or revealing hints to other teams is prohibited."],
+  ["Rule 2", "Attacking Scoreboard", "Do not attack the competition infrastructure. If you find a bug, report it to organizers immediately."],
+  ["Rule 3", "Sabotage", "Do not hinder or sabotage other teams' progress in any way."],
+  ["Rule 4", "Bruteforcing", "No brute forcing of challenge flags or keys against the scoring site."],
+  ["Rule 5", "Denial Of Service", "DoSing the platform or challenge systems is forbidden."],
+  ["Legal", "Disclaimer", "Participation is at your own risk, and technical issues may occur without organizer liability."],
+] as const;
 
 const teamStorageKey = (competitionId: number) => `flaggrid.team.${competitionId}`;
 const arenaModuleStorageKey = "flaggrid.arena.modules";
@@ -1720,184 +1728,183 @@ export function App() {
   if (user == null) {
     return (
       <main className="guest-landing-shell">
-        <section className="guest-landing-nav" aria-label="guest navigation">
-          <button type="button" className={`guest-nav-link ${publicPage === "countdown" ? "active" : ""}`} onClick={() => navigatePublicPage("countdown")}>PLAY CTF</button>
-          <button type="button" className={`guest-nav-link ${publicPage === "rules" ? "active" : ""}`} onClick={() => navigatePublicPage("rules")}>RULES</button>
-          <div className="guest-brand-lockup">
-            <span />
-            <strong>POWERED BY FACEBOOK</strong>
-            <span />
-          </div>
-          <button type="button" className={`guest-nav-link ${publicPage === "registration" ? "active" : ""}`} onClick={() => navigatePublicPage("registration")}>REGISTRATION</button>
-          <button type="button" className={`guest-nav-link ${publicPage === "login" ? "active" : ""}`} onClick={() => navigatePublicPage("login")}>LOGIN</button>
-        </section>
-
-        {publicPage === "main" ? (
-          <section className="guest-landing-hero">
-            <div className="guest-world-map" aria-hidden="true" />
-            <div className="guest-hero-copy">
-              <h1>CONQUER THE WORLD</h1>
-              <button type="button" className="guest-play-button" onClick={() => navigatePublicPage("countdown")}>PLAY</button>
+        <section className="guest-landing-frame">
+          <nav className="fb-navigation fb-main-nav guest-landing-nav" aria-label="guest navigation">
+            <button type="button" className={`guest-nav-link ${publicPage === "countdown" ? "active" : ""}`} onClick={() => navigatePublicPage("countdown")}>PLAY CTF</button>
+            <button type="button" className={`guest-nav-link ${publicPage === "rules" ? "active" : ""}`} onClick={() => navigatePublicPage("rules")}>RULES</button>
+            <div className="branding guest-branding">
+              <button type="button" className="branding-rules guest-branding-button" onClick={() => navigatePublicPage("main")}>
+                POWERED BY FACEBOOK
+              </button>
             </div>
-          </section>
-        ) : null}
+            <button type="button" className={`guest-nav-link ${publicPage === "registration" ? "active" : ""}`} onClick={() => navigatePublicPage("registration")}>REGISTRATION</button>
+            <button type="button" className={`guest-nav-link ${publicPage === "login" ? "active" : ""}`} onClick={() => navigatePublicPage("login")}>LOGIN</button>
+          </nav>
 
-        {publicPage === "countdown" ? (
-          <section className="public-page-shell public-page-centered">
-            <main className="public-page-main public-page-status">
-              <div className="public-page-copy">
-                <h3 className="title-lead">UPCOMING GAME</h3>
-                <h1 className="public-glitch-title">{publicCountdown.headline}</h1>
-                <ul className="public-countdown">
-                  <li><span className="count-number">{publicCountdown.parts[0]}</span>DAYS</li>
-                  <li><span className="count-number">{publicCountdown.parts[1]}</span>HOURS</li>
-                  <li><span className="count-number">{publicCountdown.parts[2]}</span>MINUTES</li>
-                  <li><span className="count-number">{publicCountdown.parts[3]}</span>SECONDS</li>
-                </ul>
-                <div className="public-actions">
-                  <button type="button" className="guest-play-button" onClick={() => navigatePublicPage("registration")}>REGISTER TEAM</button>
-                  <button type="button" className="guest-play-button" onClick={() => navigatePublicPage("login")}>LOGIN</button>
+          {publicPage === "main" ? (
+            <section className="guest-landing-hero fb-row-container full-height fb-scroll">
+              <main className="fb-main page--landing row-fluid no-shrink center-vertically fb-img-glitch guest-public-main">
+                <div className="fb-container fb-centered-main guest-public-center">
+                  <div className="guest-world-map" aria-hidden="true" />
+                  <div className="guest-hero-copy">
+                    <h1 className="public-glitch-title guest-hero-title">CONQUER THE WORLD</h1>
+                    <button type="button" className="guest-play-button" onClick={() => navigatePublicPage("countdown")}>PLAY</button>
+                  </div>
                 </div>
-              </div>
-            </main>
-          </section>
-        ) : null}
+              </main>
+            </section>
+          ) : null}
 
-        {publicPage === "rules" ? (
-          <section className="public-page-shell">
-            <main className="public-page-main public-rules-page">
-              <header className="public-section-header fb-container">
-                <h1 className="public-glitch-title">OFFICIAL CTF RULES</h1>
-                <p className="inner-container public-typed-text">Following actions are prohibited, unless explicitly told otherwise by event Admins.</p>
-              </header>
-              <div className="fb-rules">
-                {[
-                  ["Rule 1", "Cooperation", "No cooperation between teams with independent accounts. Sharing keys or revealing hints to other teams is prohibited."],
-                  ["Rule 2", "Attacking Scoreboard", "Do not attack the competition infrastructure. If you find a bug, report it to organizers immediately."],
-                  ["Rule 3", "Sabotage", "Do not hinder or sabotage other teams' progress in any way."],
-                  ["Rule 4", "Bruteforcing", "No brute forcing of challenge flags or keys against the scoring site."],
-                  ["Rule 5", "Denial Of Service", "DoSing the platform or challenge systems is forbidden."],
-                  ["Legal", "Disclaimer", "Participation is at your own risk, and technical issues may occur without organizer liability."],
-                ].map(([label, title, body]) => (
-                  <section key={label} className="public-rule-section">
-                    <header className="rule-section-header">
-                      <h3>{label}</h3>
-                      <h6>{title}</h6>
-                    </header>
-                    <div className="rule-main">
-                      <p>{body}</p>
-                    </div>
-                  </section>
-                ))}
-              </div>
-            </main>
-          </section>
-        ) : null}
-
-        {publicPage === "login" ? (
-          <section className="public-page-shell">
-            <main className="public-page-main public-form-page">
-              <header className="public-section-header fb-container">
-                <h1 className="public-glitch-title">TEAM LOGIN</h1>
-                <p className="inner-container public-typed-text">Please login here with username and password. If you have not registered, you may do so by clicking Sign Up below.</p>
-              </header>
-              <header className="public-section-header fb-container public-form-subheader">
-                <p className="inner-container public-typed-text">Or register to use username and password here. Once you have registered, you will be logged in.</p>
-              </header>
-              <div className="fb-registration public-login-box">
-                <form className="fb-form" onSubmit={handleLogin} data-testid="login-form">
-                  <fieldset className="form-set fb-container container--small">
-                    <div className="form-el el--text">
-                      <label>Team Name</label>
-                      <input data-testid="login-username" name="team_name" autoComplete="off" value={loginUsername} onChange={(e) => setLoginUsername(e.target.value)} />
-                    </div>
-                    <div className="form-el el--text">
-                      <label>Password</label>
-                      <input data-testid="login-password" name="password" autoComplete="off" type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} />
-                    </div>
-                  </fieldset>
-                  <div className="form-el--actions fb-container container--small public-actions public-actions-centered">
-                    <button data-testid="login-submit" type="submit" className="guest-play-button" disabled={busyAction === "login"}>{busyAction === "login" ? "LOGGING IN" : "LOGIN"}</button>
-                    <button type="button" className="public-secondary-cta" onClick={() => navigatePublicPage("registration")}>SIGN UP</button>
+          {publicPage === "countdown" ? (
+            <section className="public-page-shell public-page-centered guest-public-page">
+              <main className="public-page-main public-page-status page--game-status guest-public-main">
+                <div className="public-page-copy fb-centered-main guest-public-center">
+                  <h3 className="title-lead">UPCOMING GAME</h3>
+                  <h1 className="public-glitch-title">{publicCountdown.headline}</h1>
+                  <ul className="public-countdown upcoming-game-countdown">
+                    <li><span className="count-number">{publicCountdown.parts[0]}</span>DAYS</li>
+                    <li><span className="count-number">{publicCountdown.parts[1]}</span>HOURS</li>
+                    <li><span className="count-number">{publicCountdown.parts[2]}</span>MINUTES</li>
+                    <li><span className="count-number">{publicCountdown.parts[3]}</span>SECONDS</li>
+                  </ul>
+                  <div className="form-el--actions public-actions">
+                    <button type="button" className="guest-play-button" onClick={() => navigatePublicPage("registration")}>REGISTER TEAM</button>
+                    <button type="button" className="guest-play-button" onClick={() => navigatePublicPage("login")}>LOGIN</button>
                   </div>
-                  {authError ? <p className="notice error">{authError}</p> : null}
-                </form>
-              </div>
-            </main>
-          </section>
-        ) : null}
+                </div>
+              </main>
+            </section>
+          ) : null}
 
-        {publicPage === "registration" ? (
-          <section className="public-page-shell">
-            <main className="public-page-main public-form-page">
-              <header className="public-section-header fb-container">
-                <h1 className="public-glitch-title">TEAM REGISTRATION</h1>
-              </header>
-              <header className="public-section-header fb-container public-form-subheader">
-                <p className="inner-container public-typed-text">Or register to use username and password here. Once you have registered, you will be logged in.</p>
-              </header>
-              <div className="fb-registration public-registration-box">
-                <form className="fb-form">
-                  <fieldset className="form-set multiple-registration-list public-member-list">
-                    {registrationDraft.members.map((member, index) => (
-                      <div key={`member-${index}`} className="public-member-row fb-container container--small">
-                        <div className="form-el el--text registration-name">
-                          <label>Name</label>
-                          <input name={`registration_name_${index}`} autoComplete="off" value={member.name} onChange={(e) => updateRegistrationMember(index, "name", e.target.value)} />
+          {publicPage === "rules" ? (
+            <section className="public-page-shell guest-public-page">
+              <main className="public-page-main public-rules-page page--rules">
+                <header className="public-section-header fb-container">
+                  <h1 className="public-glitch-title">OFFICIAL CTF RULES</h1>
+                  <p className="inner-container public-typed-text">Following actions are prohibited, unless explicitly told otherwise by event Admins.</p>
+                </header>
+                <div className="fb-rules">
+                  {PUBLIC_RULES.map(([label, title, body]) => (
+                    <section key={label} className="public-rule-section">
+                      <header className="rule-section-header">
+                        <h3>{label}</h3>
+                        <h6>{title}</h6>
+                      </header>
+                      <div className="rule-main">
+                        <p>{body}</p>
+                      </div>
+                    </section>
+                  ))}
+                </div>
+              </main>
+            </section>
+          ) : null}
+
+          {publicPage === "login" ? (
+            <section className="public-page-shell guest-public-page">
+              <main className="public-page-main public-form-page page--team-registration">
+                <header className="public-section-header fb-container">
+                  <h1 className="public-glitch-title">TEAM LOGIN</h1>
+                  <p className="inner-container public-typed-text">Please login here with username and password. If you have not registered, you may do so by clicking Sign Up below.</p>
+                </header>
+                <header className="public-section-header fb-container public-form-subheader">
+                  <p className="inner-container public-typed-text">Or register to use username and password here. Once you have registered, you will be logged in.</p>
+                </header>
+                <div className="fb-registration public-login-box">
+                  <form className="fb-form" onSubmit={handleLogin} data-testid="login-form">
+                    <fieldset className="form-set fb-container container--small">
+                      <div className="form-el el--text">
+                        <label>Team Name</label>
+                        <input data-testid="login-username" name="team_name" autoComplete="off" value={loginUsername} onChange={(e) => setLoginUsername(e.target.value)} />
+                      </div>
+                      <div className="form-el el--text">
+                        <label>Password</label>
+                        <input data-testid="login-password" name="password" autoComplete="off" type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} />
+                      </div>
+                    </fieldset>
+                    <div className="form-el--actions fb-container container--small public-actions public-actions-centered">
+                      <button data-testid="login-submit" type="submit" className="guest-play-button" disabled={busyAction === "login"}>{busyAction === "login" ? "LOGGING IN" : "LOGIN"}</button>
+                      <button type="button" className="public-secondary-cta" onClick={() => navigatePublicPage("registration")}>SIGN UP</button>
+                    </div>
+                    {authError ? <p className="notice error">{authError}</p> : null}
+                  </form>
+                </div>
+              </main>
+            </section>
+          ) : null}
+
+          {publicPage === "registration" ? (
+            <section className="public-page-shell guest-public-page">
+              <main className="public-page-main public-form-page page--registration">
+                <header className="public-section-header fb-container">
+                  <h1 className="public-glitch-title">TEAM REGISTRATION</h1>
+                </header>
+                <header className="public-section-header fb-container public-form-subheader">
+                  <p className="inner-container public-typed-text">Or register to use username and password here. Once you have registered, you will be logged in.</p>
+                </header>
+                <div className="fb-registration public-registration-box">
+                  <form className="fb-form">
+                    <fieldset className="form-set multiple-registration-list public-member-list">
+                      {registrationDraft.members.map((member, index) => (
+                        <div key={`member-${index}`} className="public-member-row fb-container container--small">
+                          <div className="form-el el--text registration-name">
+                            <label>Name</label>
+                            <input name={`registration_name_${index}`} autoComplete="off" value={member.name} onChange={(e) => updateRegistrationMember(index, "name", e.target.value)} />
+                          </div>
+                          <div className="form-el el--text registration-email">
+                            <label>Email</label>
+                            <input name={`registration_email_${index}`} autoComplete="off" type="email" value={member.email} onChange={(e) => updateRegistrationMember(index, "email", e.target.value)} />
+                          </div>
                         </div>
-                        <div className="form-el el--text registration-email">
-                          <label>Email</label>
-                          <input name={`registration_email_${index}`} autoComplete="off" type="email" value={member.email} onChange={(e) => updateRegistrationMember(index, "email", e.target.value)} />
+                      ))}
+                    </fieldset>
+                    <fieldset className="form-set fb-container container--small public-registration-fields">
+                      <div className="form-el el--text">
+                        <label>Team Name</label>
+                        <input name="team_name" autoComplete="off" value={registrationDraft.teamName} onChange={(e) => setRegistrationDraft((current) => ({ ...current, teamName: e.target.value }))} />
+                      </div>
+                      <div className="form-el el--text">
+                        <label>Password</label>
+                        <input name="password" autoComplete="off" type="password" value={registrationDraft.password} onChange={(e) => setRegistrationDraft((current) => ({ ...current, password: e.target.value }))} />
+                      </div>
+                      <div className="form-el el--text">
+                        <label>Token</label>
+                        <input name="token" autoComplete="off" value={registrationDraft.token} onChange={(e) => setRegistrationDraft((current) => ({ ...current, token: e.target.value }))} />
+                      </div>
+                    </fieldset>
+                    <div className="fb-choose-emblem">
+                      <h6>Choose an Emblem</h6>
+                      <h6><a href="#" onClick={(event) => event.preventDefault()}>or upload your own</a></h6>
+                      <div className="emblem-carousel">
+                        <div className="slides">
+                          <ul className="registration-emblem-grid">
+                            {REGISTRATION_EMBLEMS.map((emblem) => (
+                              <li key={emblem}>
+                                <button
+                                  type="button"
+                                  className={`registration-emblem-button ${selectedRegistrationEmblem === emblem ? "active" : ""}`}
+                                  onClick={() => setSelectedRegistrationEmblem(emblem)}
+                                >
+                                  <span className={`team-badge-mark ${selectedRegistrationEmblem === emblem ? "active" : ""}`}>{emblem}</span>
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
                         </div>
                       </div>
-                    ))}
-                  </fieldset>
-                  <fieldset className="form-set fb-container container--small public-registration-fields">
-                    <div className="form-el el--text">
-                      <label>Team Name</label>
-                      <input name="team_name" autoComplete="off" value={registrationDraft.teamName} onChange={(e) => setRegistrationDraft((current) => ({ ...current, teamName: e.target.value }))} />
                     </div>
-                    <div className="form-el el--text">
-                      <label>Password</label>
-                      <input name="password" autoComplete="off" type="password" value={registrationDraft.password} onChange={(e) => setRegistrationDraft((current) => ({ ...current, password: e.target.value }))} />
+                    <p className="form-note public-form-note">Current backend onboarding still creates playable teams after login inside the arena. This page now mirrors the original FBCTF registration structure first.</p>
+                    <div className="form-el--actions fb-container container--small public-actions public-actions-centered">
+                      <button type="button" className="guest-play-button" onClick={() => navigatePublicPage("login")}>SIGN UP</button>
                     </div>
-                    <div className="form-el el--text">
-                      <label>Token</label>
-                      <input name="token" autoComplete="off" value={registrationDraft.token} onChange={(e) => setRegistrationDraft((current) => ({ ...current, token: e.target.value }))} />
-                    </div>
-                  </fieldset>
-                  <div className="fb-choose-emblem">
-                    <h6>Choose an Emblem</h6>
-                    <h6><a href="#" onClick={(event) => event.preventDefault()}>or upload your own</a></h6>
-                    <div className="emblem-carousel">
-                      <div className="slides">
-                        <ul className="registration-emblem-grid">
-                          {REGISTRATION_EMBLEMS.map((emblem) => (
-                            <li key={emblem}>
-                              <button
-                                type="button"
-                                className={`registration-emblem-button ${selectedRegistrationEmblem === emblem ? "active" : ""}`}
-                                onClick={() => setSelectedRegistrationEmblem(emblem)}
-                              >
-                                <span className={`team-badge-mark ${selectedRegistrationEmblem === emblem ? "active" : ""}`}>{emblem}</span>
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
-                  <p className="form-note public-form-note">Current backend onboarding still creates playable teams after login inside the arena. This page now mirrors the original FBCTF registration structure first.</p>
-                  <div className="form-el--actions fb-container container--small public-actions public-actions-centered">
-                    <button type="button" className="guest-play-button" onClick={() => navigatePublicPage("login")}>SIGN UP</button>
-                  </div>
-                </form>
-              </div>
-            </main>
-          </section>
-        ) : null}
+                  </form>
+                </div>
+              </main>
+            </section>
+          ) : null}
 
-        {loading ? <div className="loading-curtain">Loading session and competition workspace...</div> : null}
+          {loading ? <div className="loading-curtain">Loading session and competition workspace...</div> : null}
+        </section>
       </main>
     );
   }
@@ -2056,6 +2063,7 @@ export function App() {
 
   return (
     <main className={`app-shell fbctf-port-shell ${isAdminPage ? "admin-page-shell" : ""}`}>
+      {isAdminPage ? (
       <section className="masthead">
         <div className="masthead-nav-stack masthead-nav-left" aria-label="arena navigation">
           <nav className="masthead-nav">
@@ -2098,6 +2106,41 @@ export function App() {
           </div>
         </div>
       </section>
+      ) : (
+      <section className="fb-gameboard-top-shell">
+        <div className="gameboard-header">
+          <nav className="fb-navigation fb-gameboard-nav" aria-label="arena navigation">
+            <ul className="nav-left">
+              <li>
+                <button type="button" className="fb-nav-button active" onClick={() => focusArenaSection("arena-registry")}>Navigation</button>
+                <ul className="subnav">
+                  <li><button type="button" className="fb-subnav-button" onClick={() => navigateAppPage("viewmode")}>View Mode</button></li>
+                  <li><button type="button" className="fb-subnav-button" onClick={() => focusArenaSection("arena-feed")}>Tutorial</button></li>
+                  <li><button type="button" className="fb-subnav-button" onClick={() => setOverlayView("account")}>Account</button></li>
+                  {hasStaffWorkspace ? <li><button type="button" className="fb-subnav-button" onClick={() => navigateAppPage("admin")}>Admin</button></li> : null}
+                  <li><button type="button" className="fb-subnav-button" onClick={() => setOverlayView("rules")}>Rules</button></li>
+                </ul>
+              </li>
+            </ul>
+            <div className="branding">
+              <button type="button" className="branding-rules gameboard-branding-button" onClick={() => navigateAppPage("game")}>
+                POWERED BY FACEBOOK
+              </button>
+            </div>
+            <ul className="nav-right">
+              <li>
+                <button type="button" className="fb-nav-button" onClick={() => setOverlayView("scoreboard")}>Scoreboard</button>
+              </li>
+            </ul>
+          </nav>
+          <div className="radio-tabs fb-map-select gameboard-map-select">
+            <button type="button" className={`click-effect ${selectedTeam ? "active" : ""}`}><span className="your-name">You</span></button>
+            <button type="button" className="click-effect"><span className="opponent-name">Others</span></button>
+            <button type="button" className="click-effect active"><span>All</span></button>
+          </div>
+        </div>
+      </section>
+      )}
       {isAdminPage ? (
         <section className="admin-nav-shell" aria-label="admin navigation">
           <div className="admin-nav-header">
