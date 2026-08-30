@@ -1912,42 +1912,19 @@ export function App() {
   if (appPage === "viewmode") {
     return (
       <main className="app-shell fbctf-port-shell viewmode-shell">
-        <section className="masthead masthead-viewmode">
-          <nav className="masthead-nav masthead-nav-left" aria-label="viewmode navigation">
-            <button type="button" className="masthead-link" onClick={() => navigateAppPage("game")}>Gameboard</button>
-          </nav>
-          <div className="masthead-brand">
-            <p className="eyebrow">POWERED BY FACEBOOK</p>
-            <h1>FlagGrid</h1>
-            <p className="lede">Focus the screen on leaderboard movement, activity, and the live game clock in the original FBCTF viewmode spirit.</p>
-          </div>
-          <nav className="masthead-nav masthead-nav-right" aria-label="viewmode controls">
-            <button type="button" className="masthead-link" onClick={() => setOverlayView("scoreboard")}>Scoreboard</button>
-            <button type="button" className="masthead-link" onClick={() => navigateAppPage("game")}>Return</button>
-          </nav>
-        </section>
-
-        <section className="viewmode-stage">
-          <div className="war-map-board viewmode-map-board">
-            <div className="war-map-stage">
-              <div className="war-map-glow" />
-              <div className="war-map-surface" />
-              {warMapChallenges.map((item) => (
-                <button
-                  key={`viewmode-war-${item.challenge.id}`}
-                  type="button"
-                  className={`war-map-pin ${item.isSelected ? "active" : ""}`}
-                  style={{ left: item.slot.left, top: item.slot.top }}
-                  onClick={() => setSelectedChallengeId(item.challenge.id)}
-                >
-                  <span>{item.challenge.title}</span>
+        <section className="fb-gameboard gameboard--viewmode">
+          <div className="gameboard-header">
+            <nav className="fb-navigation fb-gameboard-nav" aria-label="viewmode navigation">
+              <div className="branding">
+                <button type="button" className="branding-rules gameboard-branding-button" onClick={() => navigateAppPage("game")}>
+                  POWERED BY FACEBOOK
                 </button>
-              ))}
-            </div>
+              </div>
+            </nav>
           </div>
-
-          <section className="viewmode-grid">
-            <section className="panel fb-module fb-module-leaderboard module-open">
+          <div className="fb-map viewmode-map-surface" />
+          <section className="fb-module-container container--row viewmode-row">
+            <aside className="panel fb-module fb-module-leaderboard module--outer-left module-open">
               <div className="panel-head"><h2>Leaderboard</h2><span>{expandedLeaderboard.length} teams</span></div>
               <div className="module-body">
                 <div className="module-content module-scrollable leaderboard-viewmode">
@@ -1968,9 +1945,9 @@ export function App() {
                   </ul>
                 </div>
               </div>
-            </section>
+            </aside>
 
-            <section className="panel fb-module fb-module-announcements module-open">
+            <aside className="panel fb-module fb-module-announcements module--inner-right activity-viewmode module-open">
               <div className="panel-head"><h2>Activity</h2><span>{liveEventCards.length + briefingCards.length} items</span></div>
               <div className="module-body">
                 <div className="module-content">
@@ -1994,9 +1971,9 @@ export function App() {
                   </div>
                 </div>
               </div>
-            </section>
+            </aside>
 
-            <section className="panel fb-module fb-module-clock module-open">
+            <aside className="panel fb-module fb-module-clock module--outer-right module-open">
               <div className="panel-head"><h2>Game Clock</h2><span>{competitionClock.progressLabel}</span></div>
               <div className="module-body">
                 <div className="module-content module-scrollable">
@@ -2018,7 +1995,7 @@ export function App() {
                   </div>
                 </div>
               </div>
-            </section>
+            </aside>
           </section>
         </section>
 

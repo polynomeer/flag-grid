@@ -3553,29 +3553,50 @@ button[type="submit"]:hover {
   }
 }
 
-.masthead-viewmode {
-  min-height: 110px;
+.viewmode-shell {
+  width: 100%;
+  min-height: 100dvh;
+  padding: 0;
 }
 
-.viewmode-stage {
-  display: grid;
-  gap: 16px;
+.viewmode-shell .fb-gameboard {
+  min-height: 100dvh;
 }
 
-.viewmode-map-board {
-  min-height: 290px;
+.viewmode-shell .gameboard-header {
+  padding-top: 14px;
 }
 
-.viewmode-grid {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr 0.8fr;
-  gap: 12px;
-  align-items: start;
+.viewmode-shell .fb-navigation {
+  justify-content: center;
+}
+
+.viewmode-shell .fb-navigation > * {
+  flex: 0 1 auto;
+}
+
+.viewmode-map-surface {
+  bottom: 33%;
+}
+
+.viewmode-row {
+  grid-template-columns: 29% minmax(0, 1fr) 29%;
+  align-items: end;
+}
+
+.viewmode-row > aside {
+  min-height: 0;
+}
+
+.viewmode-row .module--outer-left,
+.viewmode-row .module--outer-right {
+  align-self: end;
 }
 
 @media (max-width: 1100px) {
-  .viewmode-grid {
+  .viewmode-row {
     grid-template-columns: 1fr;
+    align-items: start;
   }
 }
 
