@@ -2831,10 +2831,11 @@ button[type="submit"]:hover {
 .fb-gameboard-stage {
   display: grid;
   gap: 10px;
+  position: relative;
 }
 
 .fb-gameboard-grid {
-  grid-template-columns: minmax(250px, 22%) minmax(0, 1fr) minmax(280px, 25%);
+  grid-template-columns: minmax(250px, 23%) minmax(0, 1fr) minmax(280px, 23%);
   align-items: start;
 }
 
@@ -2846,6 +2847,16 @@ button[type="submit"]:hover {
 
 .fb-module {
   padding: 0;
+}
+
+.fb-module-container.container--column {
+  gap: 20px;
+}
+
+.fb-module-container.container--row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 29%);
+  gap: 20px;
 }
 
 .fb-module > .panel-head,
@@ -2863,7 +2874,9 @@ button[type="submit"]:hover {
 .fb-module-board,
 .fb-module-leaderboard,
 .fb-module-announcements,
-.fb-module-teams {
+.fb-module-teams,
+.fb-module-activity,
+.fb-module-clock {
   background:
     linear-gradient(180deg, rgba(7, 18, 31, 0.98), rgba(5, 16, 28, 0.96));
 }
@@ -2879,6 +2892,10 @@ button[type="submit"]:hover {
 
 .module-body > * {
   margin: 0 14px 14px;
+}
+
+.tray-module .module-body > * {
+  margin-top: 0;
 }
 
 .module-closed {
@@ -3624,6 +3641,24 @@ button[type="submit"]:hover {
 .fb-module-announcements .announcement-list,
 .fb-module-teams .activity-log {
   margin-top: 14px;
+}
+
+.gameboard-bottom-tray {
+  align-items: start;
+  margin-top: 10px;
+}
+
+.gameboard-bottom-tray .tray-module {
+  min-height: 0;
+}
+
+.gameboard-bottom-tray .fb-module-activity .module-scrollable {
+  max-height: 220px;
+  overflow: auto;
+}
+
+.gameboard-bottom-tray .fb-module-clock .game-clock {
+  font-size: clamp(1rem, 1.8vw, 1.45rem);
 }
 
 .fb-module-announcements .feed-ticker-item,
@@ -4474,6 +4509,10 @@ button[type="submit"]:hover {
     grid-column: 1 / -1;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  .gameboard-bottom-tray {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 1180px) {
@@ -4502,6 +4541,10 @@ button[type="submit"]:hover {
 
   .fb-gameboard-grid,
   .fb-column-right {
+    grid-template-columns: 1fr;
+  }
+
+  .fb-module-container.container--row {
     grid-template-columns: 1fr;
   }
 }

@@ -2358,32 +2358,8 @@ export function App() {
           </section>
 
           <section className="content-grid fb-gameboard-grid">
-            <div className="fb-column fb-column-left">
-            <div className="panel fb-module fb-module-clock module-open">
-              <div className="panel-head"><h2>Game Clock</h2><span>{competitionClock.progressLabel}</span></div>
-              <div className="module-body">
-                <div className="module-content module-scrollable">
-                  <div className="game-clock fb-numbers">
-                    <span className="clock-hours">{competitionClock.headline}</span>
-                  </div>
-                  <div className="game-progress fb-progress-bar">
-                    <span className="label label--left">[Start]</span>
-                    <span className="label label--right">[End]</span>
-                    <div className="indicator game-progress-indicator">
-                      {gameClockSegments.map((active, index) => (
-                        <span key={`clock-segment-${index}`} className={`indicator-cell ${active ? "active" : ""}`} />
-                      ))}
-                    </div>
-                  </div>
-                  <div className="clock-meta-grid">
-                    <article><span>Next Transition</span><strong>{competitionClock.nextLabel}</strong><small>{competitionClock.nextTime}</small></article>
-                    <article><span>Status</span><strong>{competitionClock.statusLabel}</strong><small>{competitionClock.phaseSummary}</small></article>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div id="arena-registry" className={`panel fb-module fb-module-filter ${arenaModules.registry ? "module-open" : "module-closed"}`}>
-              <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("registry")}><h2>Challenge Registry</h2><span>{selectedChallenge ? `selected #${selectedChallenge.id}` : "no selection"}</span></button>
+            <div id="arena-registry" className={`fb-column fb-column-left fb-module-container container--column column-left panel fb-module fb-module-filter ${arenaModules.registry ? "module-open" : "module-closed"}`}>
+              <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("registry")}><h2>Filter</h2><span>{selectedChallenge ? `selected #${selectedChallenge.id}` : "no selection"}</span></button>
               <div className="module-body">
               <p className="rail-note">Scan the currently open arena by category and score, then continue directly into the main board flow.</p>
               <div className="registry-summary">
@@ -2489,9 +2465,8 @@ export function App() {
               </div>
               </div>
             </div>
-            </div>
 
-            <div className="fb-column fb-column-center">
+            <div className="fb-column fb-column-center fb-module-container">
             <div className={`panel detail-panel fb-module fb-module-board ${arenaModules.detail ? "module-open" : "module-closed"}`}>
               <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("detail")}><h2>{selectedChallenge?.title ?? "Select a Challenge"}</h2>{selectedChallenge ? <span>{selectedChallenge.score} pts</span> : null}</button>
               <div className="module-body">
@@ -2698,9 +2673,9 @@ export function App() {
             </div>
             </div>
 
-            <div className="side-stack fb-column fb-column-right">
+            <div className="side-stack fb-column fb-column-right fb-module-container container--column column-right">
               <section id="arena-intel" className={`panel board-panel fb-module fb-module-teams ${arenaModules.intel ? "module-open" : "module-closed"}`}>
-                <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("intel")}><h2>Team Intel</h2><span>{selectedTeam ? selectedTeam.name : "team required"}</span></button>
+                <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("intel")}><h2>Teams</h2><span>{selectedTeam ? selectedTeam.name : "team required"}</span></button>
                 <div className="module-body">
                 <div className="module-content module-content-open">
                   <div className="fb-section-border">
@@ -2956,7 +2931,7 @@ export function App() {
               </section>
 
               <section id="arena-feed" className={`panel board-panel fb-module fb-module-announcements ${arenaModules.feed ? "module-open" : "module-closed"}`}>
-                <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("feed")}><h2>Battle Feed</h2><span>{announcements.length} items</span></button>
+                <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("feed")}><h2>Announcements</h2><span>{announcements.length} items</span></button>
                 <div className="module-body">
                 <div className="module-viewmode-strip">
                   <button type="button" className={`gameboard-toggle ${activityViewMode === "compact" ? "active" : ""}`} onClick={() => setActivityViewMode("compact")}>Module</button>
@@ -3070,6 +3045,54 @@ export function App() {
                 </div>
               </section>
             </div>
+          </section>
+
+          <section className="fb-module-container container--row gameboard-bottom-tray">
+            <aside className="panel fb-module fb-module-activity tray-module module-open">
+              <div className="panel-head"><h2>Activity</h2><span>{activityLogItems.length} items</span></div>
+              <div className="module-body">
+                <div className="module-content module-content-open">
+                  <div className="fb-section-border">
+                    <div className="module-scrollable">
+                      {activityLogItems.length === 0 ? <p className="empty">activity log pending</p> : null}
+                      <ul className="activity-stream">
+                        {activityLogItems.map((item, index) => (
+                          <li key={`tray-${item.label}-${index}`} className={item.tone}>
+                            [{item.label}]
+                            <span className={item.tone === "your-team" ? "your-name" : item.tone === "opponent-team" ? "opponent-name" : "announcement-highlight"}>
+                              {item.value}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </aside>
+            <aside className="panel fb-module fb-module-clock tray-module module-open">
+              <div className="panel-head"><h2>Game Clock</h2><span>{competitionClock.progressLabel}</span></div>
+              <div className="module-body">
+                <div className="module-content module-scrollable">
+                  <div className="game-clock fb-numbers">
+                    <span className="clock-hours">{competitionClock.headline}</span>
+                  </div>
+                  <div className="game-progress fb-progress-bar">
+                    <span className="label label--left">[Start]</span>
+                    <span className="label label--right">[End]</span>
+                    <div className="indicator game-progress-indicator">
+                      {gameClockSegments.map((active, index) => (
+                        <span key={`tray-clock-segment-${index}`} className={`indicator-cell ${active ? "active" : ""}`} />
+                      ))}
+                    </div>
+                  </div>
+                  <div className="clock-meta-grid">
+                    <article><span>Next Transition</span><strong>{competitionClock.nextLabel}</strong><small>{competitionClock.nextTime}</small></article>
+                    <article><span>Status</span><strong>{competitionClock.statusLabel}</strong><small>{competitionClock.phaseSummary}</small></article>
+                  </div>
+                </div>
+              </div>
+            </aside>
           </section>
         </section>
 
