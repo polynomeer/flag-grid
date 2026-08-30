@@ -3817,7 +3817,6 @@ button[type="submit"]:hover {
   color: #d8fbff;
 }
 
-.overlay-score-summary,
 .overlay-account-grid,
 .overlay-rules-list,
 .overlay-action-row {
@@ -3825,21 +3824,21 @@ button[type="submit"]:hover {
   gap: 12px;
 }
 
-.overlay-score-summary,
 .overlay-account-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.overlay-score-summary article,
+.overlay-account-grid-compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .overlay-account-grid article,
-.overlay-rule-card,
-.overlay-rules-callout {
+.overlay-rule-card {
   padding: 14px 16px;
   border: 1px solid rgba(33, 180, 186, 0.28);
   background: rgba(8, 20, 33, 0.44);
 }
 
-.overlay-score-summary span,
 .overlay-account-grid span,
 .overlay-rule-card span {
   color: var(--muted);
@@ -3848,17 +3847,13 @@ button[type="submit"]:hover {
   font-size: 0.74rem;
 }
 
-.overlay-score-summary strong,
 .overlay-account-grid strong,
-.overlay-rule-card strong,
-.overlay-rules-callout strong {
+.overlay-rule-card strong {
   display: block;
   margin-top: 8px;
 }
 
-.overlay-score-summary small,
-.overlay-account-grid small,
-.overlay-rules-callout span {
+.overlay-account-grid small {
   display: block;
   margin-top: 6px;
   color: var(--muted-strong);

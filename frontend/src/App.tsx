@@ -3324,23 +3324,6 @@ export function App() {
 
             {overlayView === "scoreboard" ? (
               <div className="fb-overlay-body">
-                <div className="overlay-score-summary">
-                  <article>
-                    <span>Selected Team</span>
-                    <strong>{selectedTeam?.name ?? "none"}</strong>
-                    <small>{selectedLeaderboardEntry ? `rank ${selectedLeaderboardEntry.rank} · ${selectedLeaderboardEntry.totalScore} pts` : "leaderboard pending"}</small>
-                  </article>
-                  <article>
-                    <span>Lead</span>
-                    <strong>{leaderEntry?.teamName ?? "pending"}</strong>
-                    <small>{leaderEntry ? `${leaderEntry.totalScore} pts` : "leader data unavailable"}</small>
-                  </article>
-                  <article>
-                    <span>Projected Swing</span>
-                    <strong>{projectedRank != null ? `#${projectedRank}` : "pending"}</strong>
-                    <small>{projectedTeamScore != null ? `${projectedTeamScore} pts · ${projectedSwingLabel}` : "calculated when a challenge is selected"}</small>
-                  </article>
-                </div>
                 <div className="overlay-scoreboard-list">
                   {expandedLeaderboard.map((entry) => (
                     <button
@@ -3363,16 +3346,11 @@ export function App() {
 
             {overlayView === "account" ? (
               <div className="fb-overlay-body">
-                <div className="overlay-account-grid">
+                <div className="overlay-account-grid overlay-account-grid-compact">
                   <article>
                     <span>Session User</span>
                     <strong>{user?.username ?? "guest"}</strong>
                     <small>{user ? roleLabel(user.role) : "login required"}</small>
-                  </article>
-                  <article>
-                    <span>Connected Arena</span>
-                    <strong>{competition?.title ?? "none"}</strong>
-                    <small>{selectedCompetitionId ? `competition #${selectedCompetitionId}` : "competition pending"}</small>
                   </article>
                   <article>
                     <span>Selected Team</span>
@@ -3380,20 +3358,11 @@ export function App() {
                     <small>{selectedTeam ? `${selectedTeam.totalScore} pts` : "select a team first"}</small>
                   </article>
                 </div>
-                <div className="overlay-action-row">
-                  <button type="button" className="ghost-button" onClick={() => { focusArenaSection("arena-intel"); setOverlayView(null); }}>Open Intel</button>
-                  <button type="button" className="ghost-button" onClick={() => { focusArenaSection("arena-feed"); setOverlayView(null); }}>Open Briefing</button>
-                  <button type="button" className="ghost-button" onClick={() => { focusArenaSection("ops-console"); setOverlayView(null); }} disabled={!hasStaffWorkspace}>Open Ops Console</button>
-                </div>
               </div>
             ) : null}
 
             {overlayView === "rules" ? (
               <div className="fb-overlay-body">
-                <div className="overlay-rules-callout">
-                  <strong>{competition?.title ?? "Arena Rules"}</strong>
-                  <span>{competition ? `${competition.slug} · ${competition.mode}` : "Rules summary for the currently selected arena."}</span>
-                </div>
                 <div className="overlay-rules-list">
                   {arenaRules.map((rule) => (
                     <article key={rule} className="overlay-rule-card">
