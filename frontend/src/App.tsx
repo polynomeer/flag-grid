@@ -2628,20 +2628,6 @@ export function App() {
                 Dedicated operator rail separated from the player gameboard. Only controls allowed by the current role are shown.
               </p>
               {opsNotice ? <p className={`notice ${opsNotice.tone === "error" ? "error" : "success"}`}>{opsNotice.message}</p> : null}
-              <div className="ops-summary-strip">
-                <article>
-                  <span>Role</span>
-                  <strong>{roleLabel(user?.role) ?? "guest"}</strong>
-                </article>
-                <article>
-                  <span>Competition</span>
-                  <strong>{competition?.slug ?? "not selected"}</strong>
-                </article>
-                <article>
-                  <span>Actions</span>
-                  <strong>{opsCapabilities.length}</strong>
-                </article>
-              </div>
               <div className="ops-capability-cloud">
                 {opsCapabilities.map((capability) => (
                   <span key={capability} className="ops-capability-chip">{capability}</span>
@@ -2655,15 +2641,6 @@ export function App() {
                 {canViewOperationsOverview && competitionOverview ? (
                   <section id="admin-configuration" className="panel ops-panel admin-box">
                     <div className="panel-head admin-box-header"><h2>Configuration Overview</h2><span>{competitionStatusLabel(competitionOverview.competition.status)}</span></div>
-                    <div className="ops-action-queue admin-config-summary">
-                      {opsActionQueue.map((item, index) => (
-                        <article key={`ops-action-${index}`} className={`ops-action-card ${item.tone}`}>
-                          <span>{item.label}</span>
-                          <strong>{item.headline}</strong>
-                          <small>{item.detail}</small>
-                        </article>
-                      ))}
-                    </div>
                     <div className="admin-config-groups">
                       <section className="admin-config-group">
                         <header className="admin-config-group-head">
@@ -2732,39 +2709,11 @@ export function App() {
                         </div>
                       </section>
                     </div>
-                    <div className="subgrid compact-stats admin-config-stats">
-                      <article><span>Teams</span><strong>{competitionOverview.teams.total}</strong><small>active {competitionOverview.teams.active} / disabled {competitionOverview.teams.disabled}</small></article>
-                      <article><span>Attachments</span><strong>{competitionOverview.attachments.total}</strong><small>uploaded {competitionOverview.attachments.uploaded} · pending {competitionOverview.attachments.pending}</small></article>
-                      <article><span>Submissions</span><strong>{competitionOverview.activity.submissions}</strong><small>correct {competitionOverview.activity.correctSubmissions} · incorrect {competitionOverview.activity.incorrectSubmissions}</small></article>
-                      <article><span>Score Events</span><strong>{competitionOverview.activity.scoreEvents}</strong><small>latest {formatDateTime(competitionOverview.activity.lastScoreEventAt)}</small></article>
-                    </div>
                   </section>
                 ) : null}
                 {canOperateCompetition ? (
                   <section className="panel ops-panel admin-box">
                     <div className="panel-head admin-box-header"><h2>Game Controls</h2></div>
-                    <div className="ops-priority-strip ops-control-strip">
-                      <article>
-                        <span>Game Status</span>
-                        <strong>{competitionClock.statusLabel}</strong>
-                        <small>{competitionClock.phaseSummary}</small>
-                      </article>
-                      <article>
-                        <span>Start</span>
-                        <strong>{competition?.startsAt ? formatDateTime(competition.startsAt) : "Not started yet"}</strong>
-                        <small>competition schedule</small>
-                      </article>
-                      <article>
-                        <span>End</span>
-                        <strong>{competition?.endsAt ? formatDateTime(competition.endsAt) : "Not started yet"}</strong>
-                        <small>competition schedule</small>
-                      </article>
-                      <article>
-                        <span>Next Transition</span>
-                        <strong>{competitionClock.nextLabel}</strong>
-                        <small>{competitionClock.nextTime}</small>
-                      </article>
-                    </div>
                     {canReadAuditLogs ? (
                       <div className="ops-audit-bridge">
                         <article className="ops-audit-bridge-card">
@@ -2825,18 +2774,6 @@ export function App() {
                 <div className="ops-section-label admin-section-heading">Quiz / Flags / Categories</div>
                 <section id="admin-levels-quiz" className="panel ops-panel admin-box">
                   <div className="panel-head admin-box-header"><h2>Levels: Quiz</h2></div>
-                  <div className="ops-form-sequence">
-                    <article className="ops-sequence-card">
-                      <span>Step 1</span>
-                      <strong>Base Metadata</strong>
-                      <small>Lock slug, title, category, body, and score before deeper edits.</small>
-                    </article>
-                    <article className="ops-sequence-card">
-                      <span>Step 2</span>
-                      <strong>Hints And Flag</strong>
-                      <small>Finish the flag and hint costs before the challenge goes live.</small>
-                    </article>
-                  </div>
                   <form className="stack-form compact" onSubmit={handleChallengeCreate}>
                     <label><span>Slug</span><input value={challengeForm.slug} onChange={(e) => setChallengeForm((c) => ({ ...c, slug: e.target.value }))} /></label>
                     <label><span>Title</span><input value={challengeForm.title} onChange={(e) => setChallengeForm((c) => ({ ...c, title: e.target.value }))} /></label>
@@ -2868,18 +2805,6 @@ export function App() {
                   <div className="admin-subsection-ribbon">
                     <button type="button" className="ghost-button" onClick={() => focusArenaSection("admin-levels-categories")}>Open Categories</button>
                     <button type="button" className="ghost-button" onClick={() => focusArenaSection("admin-import-export")}>Open Utilities</button>
-                  </div>
-                  <div className="ops-form-sequence">
-                    <article className="ops-sequence-card">
-                      <span>Edit</span>
-                      <strong>Draft-First Updates</strong>
-                      <small>Draft challenges can still change slug, score, flag, and hints together.</small>
-                    </article>
-                    <article className="ops-sequence-card">
-                      <span>After Release</span>
-                      <strong>Body-Focused Corrections</strong>
-                      <small>Once public, keep edits to title, category, and body to avoid player confusion.</small>
-                    </article>
                   </div>
                   <div className="ops-check-strip">
                     {challengeReadinessChecks.length > 0 ? (
@@ -3032,23 +2957,6 @@ export function App() {
                 {canAdjustScores ? (
                   <section id="admin-teams-manage" className="panel ops-panel admin-box">
                     <div className="panel-head admin-box-header"><h2>Teams</h2></div>
-                    <div className="audit-summary-strip admin-team-summary">
-                      <article className="audit-summary-card">
-                        <span>Selected Team</span>
-                        <strong>{selectedTeam?.name ?? "pending"}</strong>
-                        <small>{selectedTeam ? `${selectedTeam.totalScore} pts · ${teamStatusLabel(selectedTeam.status)}` : "choose a target team first"}</small>
-                      </article>
-                      <article className="audit-summary-card">
-                        <span>Current Delta</span>
-                        <strong>{adjustPoints}</strong>
-                        <small>positive or negative manual adjustment</small>
-                      </article>
-                      <article className="audit-summary-card">
-                        <span>Audit Reason</span>
-                        <strong>{adjustReason || "pending"}</strong>
-                        <small>recorded in operations history</small>
-                      </article>
-                    </div>
                     <div className="ops-check-strip ops-check-strip-compact">
                       {scoreAdjustmentChecks.map((item) => (
                         <article key={item.label} className={`ops-check-card ${item.tone}`}>
@@ -3119,23 +3027,6 @@ export function App() {
 
                 <section id="admin-scoreboard" className="panel ops-panel admin-box">
                   <div className="panel-head admin-box-header"><h2>Scoreboard</h2></div>
-                  <div className="audit-summary-strip">
-                    <article className="audit-summary-card">
-                      <span>Leader</span>
-                      <strong>{leaderEntry?.teamName ?? "pending"}</strong>
-                      <small>{leaderEntry ? `${leaderEntry.totalScore} pts` : "leaderboard pending"}</small>
-                    </article>
-                    <article className="audit-summary-card">
-                      <span>Selected Team</span>
-                      <strong>{selectedTeam?.name ?? "none"}</strong>
-                      <small>{selectedLeaderboardEntry ? `rank ${selectedLeaderboardEntry.rank} · ${selectedLeaderboardEntry.totalScore} pts` : "team pending"}</small>
-                    </article>
-                    <article className="audit-summary-card">
-                      <span>Projected Swing</span>
-                      <strong>{projectedRank != null ? `#${projectedRank}` : "pending"}</strong>
-                      <small>{projectedTeamScore != null ? `${projectedTeamScore} pts · ${projectedSwingLabel}` : "challenge selection required"}</small>
-                    </article>
-                  </div>
                   <div className="leaderboard" data-testid="admin-scoreboard-list">
                     {leaderboard.map((entry) => (
                       <button
@@ -3205,18 +3096,6 @@ export function App() {
                 {canUseImportExport ? (
                   <section id="admin-import-export" ref={importPanelRef} className="panel ops-panel admin-box">
                     <div className="panel-head admin-box-header"><h2>Utilities</h2></div>
-                    <div className="ops-form-sequence">
-                      <article className="ops-sequence-card">
-                        <span>Export</span>
-                        <strong>Create Current Competition Bundle</strong>
-                        <small>Package the live competition so it can be cloned or transferred later.</small>
-                      </article>
-                      <article className="ops-sequence-card">
-                        <span>Import</span>
-                        <strong>Stage Before Apply</strong>
-                        <small>Upload bundles into validation first, then review the result before applying.</small>
-                      </article>
-                    </div>
                     <div className="ops-check-strip ops-check-strip-import">
                       {importExportChecks.map((item) => (
                         <article key={item.label} className={`ops-check-card ${item.tone}`}>
