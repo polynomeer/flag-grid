@@ -1,6 +1,7 @@
 package io.flaggrid.team.api
 
 import io.flaggrid.team.application.CreateTeamRequest
+import io.flaggrid.team.application.CurrentTeamMembershipResponse
 import io.flaggrid.team.application.JoinTeamRequest
 import io.flaggrid.team.application.TeamMemberResponse
 import io.flaggrid.team.application.TeamResponse
@@ -26,6 +27,13 @@ class TeamController(
     @GetMapping
     fun listTeams(@PathVariable competitionId: Long): Map<String, List<TeamResponse>> =
         mapOf("items" to teamService.list(competitionId))
+
+    @GetMapping("/me")
+    fun currentTeamMembership(
+        @PathVariable competitionId: Long,
+        session: HttpSession,
+    ): CurrentTeamMembershipResponse =
+        teamService.currentMembership(competitionId, authService.requireUser(session).username)
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

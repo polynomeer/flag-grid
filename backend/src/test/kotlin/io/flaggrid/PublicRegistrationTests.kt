@@ -77,6 +77,12 @@ class PublicRegistrationTests {
             .andExpect(jsonPath("$.username", equalTo("Red Squadron")))
 
         mockMvc.perform(
+            get("/api/v1/competitions/$competitionId/teams/me").session(registrationSession)
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.teamId", equalTo(1)))
+
+        mockMvc.perform(
             get("/api/v1/competitions/$competitionId/teams")
         )
             .andExpect(status().isOk)

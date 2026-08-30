@@ -3,6 +3,7 @@ package io.flaggrid.team.application
 import io.flaggrid.competition.application.CompetitionService
 import io.flaggrid.shared.domain.ConflictException
 import io.flaggrid.shared.domain.NotFoundException
+import io.flaggrid.shared.domain.UnauthorizedException
 import io.flaggrid.team.domain.TeamMemberRole
 import io.flaggrid.team.domain.ScoreVisibility
 import io.flaggrid.team.domain.TeamStatus
@@ -139,6 +140,16 @@ class TeamService(
 
     fun findTeamIdByUsername(competitionId: Long, username: String): Long? =
         teamMemberRepository.findByCompetitionIdAndUsername(competitionId, username)?.team?.id
+
+    fun currentMembership(competitionId: Long, username: String): CurrentTeamMembershipResponse {
+        val teamId = findTeamIdByUsername(competitionId, username)
+            ?: throw UnauthorizedException(
+                code = "TEAM-403",
+                title = "Team membership required",
+                message = "User $username has not joined a team in competition $competitionId",
+            )
+        return CurrentTeamMembershipResponse(teamId = teamId)
+    }
 
     fun getEntity(competitionId: Long, teamId: Long): TeamEntity =
         teamRepository.findById(teamId)

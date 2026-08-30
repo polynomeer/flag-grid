@@ -190,6 +190,9 @@ type RegistrationResponse = {
   role: string;
   team: Team;
 };
+type CurrentTeamMembershipResponse = {
+  teamId: number;
+};
 const REGISTRATION_EMBLEMS = ["KR", "CT", "FB", "42", "OS", "PK", "AI", "DB", "RF", "IO", "VM", "NX"] as const;
 const PUBLIC_RULES = [
   ["Rule 1", "Cooperation", "No cooperation between teams with independent accounts. Sharing keys or revealing hints to other teams is prohibited."],
@@ -802,12 +805,46 @@ export function App() {
 
   async function loadCompetitions() {
     try {
-      const data = await api<{ items: Competition[] }>("/competitions");
-      setCompetitions(data.items);
-      setSelectedCompetitionId((current) => current ?? data.items[0]?.id ?? null);
+      const items = await fetchCompetitions();
+      setCompetitions(items);
+      setSelectedCompetitionId((current) => current ?? items[0]?.id ?? null);
     } catch (error) {
       setPageError(error instanceof Error ? error.message : "Failed to load competition list.");
     }
+  }
+
+  async function fetchCompetitions() {
+    const data = await api<{ items: Competition[] }>("/competitions");
+    return data.items;
+  }
+
+  async function resolveCurrentTeamId(competitionId: number, viewer: AuthUser | null) {
+    if (viewer == null) return null;
+    try {
+      const membership = await api<CurrentTeamMembershipResponse>(`/competitions/${competitionId}/teams/me`);
+      return membership.teamId;
+    } catch {
+      return null;
+    }
+  }
+
+  async function syncSessionWorkspace(
+    nextUser: AuthUser,
+    preferredCompetitionId?: number | null,
+    preferredTeamId?: number | null,
+  ) {
+    const items = await fetchCompetitions();
+    setCompetitions(items);
+    const competitionId = preferredCompetitionId ?? selectedCompetitionId ?? items[0]?.id ?? null;
+    setSelectedCompetitionId(competitionId);
+    if (competitionId == null) {
+      setSelectedTeamId(null);
+      return;
+    }
+
+    const teamId = preferredTeamId ?? await resolveCurrentTeamId(competitionId, nextUser);
+    setSelectedTeamId(teamId);
+    await loadCompetitionWorkspace(competitionId);
   }
 
   async function loadCompetitionWorkspace(competitionId: number) {
@@ -862,7 +899,8 @@ export function App() {
         body: JSON.stringify({ username: loginUsername, password: loginPassword }),
       });
       setUser(loggedIn);
-      await refreshCompetitionData();
+      await syncSessionWorkspace(loggedIn);
+      navigateAppPage("game");
     } catch (error) {
       setAuthError(error instanceof Error ? error.message : "Login failed.");
     } finally {
@@ -914,8 +952,6 @@ export function App() {
         }),
       });
       setUser({ username: response.username, role: response.role });
-      setSelectedCompetitionId(response.team.competitionId);
-      setSelectedTeamId(response.team.id);
       setLoginUsername(response.username);
       setLoginPassword("");
       setRegistrationDraft({
@@ -930,7 +966,7 @@ export function App() {
         ],
       });
       setCustomRegistrationEmblem("");
-      await loadCompetitionWorkspace(response.team.competitionId);
+      await syncSessionWorkspace({ username: response.username, role: response.role }, response.team.competitionId, response.team.id);
       navigateAppPage("game");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Registration failed.";
@@ -2234,7 +2270,9 @@ export function App() {
             <form className="stack-form" onSubmit={handleLogin} data-testid="login-form">
               <label><span>Username</span><input data-testid="login-username" value={loginUsername} onChange={(e) => setLoginUsername(e.target.value)} /></label>
               <label><span>Password</span><input data-testid="login-password" type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} /></label>
-              <button data-testid="login-submit" type="submit" disabled={busyAction === "login"}>{busyAction === "login" ? "Logging In..." : "Start Session"}</button>
+              <button data-testid="login-submit" type="submit" disabled={busyAction === "login"}>
+                {busyAction === "login" ? "Logging In..." : user ? "Switch Session" : "Start Session"}
+              </button>
               {authError ? <p className="notice error">{authError}</p> : null}
             </form>
           </section>
@@ -2829,7 +2867,7 @@ export function App() {
                           <article>
                             <span>Disabled Teams</span>
                             <strong>{competitionOverview.teams.disabled}</strong>
-                            <small>registration visibility bridge</small>
+                            <small>inactive or hidden from active play</small>
                           </article>
                         </div>
                       </section>

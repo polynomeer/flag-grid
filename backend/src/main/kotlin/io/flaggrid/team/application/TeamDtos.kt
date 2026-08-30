@@ -27,3 +27,7 @@ data class TeamMemberResponse(
     val username: String,
     val role: String,
 )
+
+data class CurrentTeamMembershipResponse(
+    val teamId: Long,
+)
