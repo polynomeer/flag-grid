@@ -1,18 +1,23 @@
 package io.flaggrid.identity.application
 
 import io.flaggrid.identity.domain.Role
+import io.flaggrid.shared.domain.BadRequestException
+import io.flaggrid.shared.domain.ConflictException
 import io.flaggrid.shared.domain.UnauthorizedException
 import jakarta.servlet.http.HttpSession
 import org.springframework.stereotype.Service
+import java.util.concurrent.ConcurrentHashMap
 
 @Service
 class AuthService {
-    private val users = mapOf(
-        "admin" to AuthUser("admin", "admin123!", Role.ADMIN),
-        "operator" to AuthUser("operator", "operator123!", Role.OPERATOR),
-        "author" to AuthUser("author", "author123!", Role.AUTHOR),
-        "player" to AuthUser("player", "player123!", Role.USER),
-        "player2" to AuthUser("player2", "player2123!", Role.USER),
+    private val users = ConcurrentHashMap(
+        mapOf(
+            "admin" to AuthUser("admin", "admin123!", Role.ADMIN),
+            "operator" to AuthUser("operator", "operator123!", Role.OPERATOR),
+            "author" to AuthUser("author", "author123!", Role.AUTHOR),
+            "player" to AuthUser("player", "player123!", Role.USER),
+            "player2" to AuthUser("player2", "player2123!", Role.USER),
+        )
     )
 
     fun login(request: LoginRequest, session: HttpSession): AuthUserResponse {
@@ -25,6 +30,49 @@ class AuthService {
             )
         session.setAttribute(SESSION_KEY, user)
         return user.toResponse()
+    }
+
+    fun register(username: String, password: String, role: Role, session: HttpSession): AuthUserResponse {
+        val normalizedUsername = username.trim()
+        if (normalizedUsername.isBlank()) {
+            throw BadRequestException(
+                code = "AUTH-400",
+                title = "Username is required",
+                message = "Registration requires a non-empty username",
+            )
+        }
+        if (!isStrongPassword(password)) {
+            throw BadRequestException(
+                code = "AUTH-401",
+                title = "Password is too simple",
+                message = "Password must be at least 8 characters and include a letter, number, and special character",
+            )
+        }
+        val created = AuthUser(normalizedUsername, password, role)
+        val existing = users.putIfAbsent(normalizedUsername, created)
+        if (existing != null) {
+            throw ConflictException(
+                code = "AUTH-409",
+                title = "Username already exists",
+                message = "Username '$normalizedUsername' is already registered",
+            )
+        }
+        session.setAttribute(SESSION_KEY, created)
+        return created.toResponse()
+    }
+
+    fun unregister(username: String) {
+        users.remove(username)
+    }
+
+    fun requireAvailableUsername(username: String) {
+        if (users.containsKey(username.trim())) {
+            throw ConflictException(
+                code = "AUTH-409",
+                title = "Username already exists",
+                message = "Username '${username.trim()}' is already registered",
+            )
+        }
     }
 
     fun currentUser(session: HttpSession): AuthUserResponse {
@@ -49,7 +97,13 @@ class AuthService {
 
     companion object {
         const val SESSION_KEY = "flaggrid.auth"
+
+        private val strongPasswordPattern =
+            Regex("^(?=.*[A-Za-z])(?=.*\\d)(?=.*[^A-Za-z\\d]).{8,}$")
     }
+
+    private fun isStrongPassword(password: String): Boolean =
+        strongPasswordPattern.matches(password)
 }
 
 data class AuthUser(

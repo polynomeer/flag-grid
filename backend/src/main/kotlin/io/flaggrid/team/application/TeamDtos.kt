@@ -17,6 +17,8 @@ data class TeamResponse(
     val status: String,
     val scoreVisibility: String,
     val totalScore: Int,
+    val memberCount: Int,
+    val capturedChallengeCount: Int,
 )
 
 data class TeamMemberResponse(

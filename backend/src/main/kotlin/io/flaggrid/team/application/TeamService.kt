@@ -6,6 +6,7 @@ import io.flaggrid.shared.domain.NotFoundException
 import io.flaggrid.team.domain.TeamMemberRole
 import io.flaggrid.team.domain.ScoreVisibility
 import io.flaggrid.team.domain.TeamStatus
+import io.flaggrid.submission.infrastructure.ChallengeSolveRepository
 import io.flaggrid.team.infrastructure.TeamMemberEntity
 import io.flaggrid.team.infrastructure.TeamMemberRepository
 import io.flaggrid.team.infrastructure.TeamEntity
@@ -19,6 +20,7 @@ class TeamService(
     private val competitionService: CompetitionService,
     private val teamRepository: TeamRepository,
     private val teamMemberRepository: TeamMemberRepository,
+    private val challengeSolveRepository: ChallengeSolveRepository,
 ) {
     fun list(competitionId: Long): List<TeamResponse> {
         competitionService.getEntity(competitionId)
@@ -27,7 +29,10 @@ class TeamService(
 
     @Transactional
     fun create(competitionId: Long, request: CreateTeamRequest, username: String): TeamResponse {
-        val competition = competitionService.getEntity(competitionId)
+        return createWithRoster(competitionId, request, username, emptyList())
+    }
+
+    fun validateCanCreate(competitionId: Long, request: CreateTeamRequest, username: String) {
         if (teamRepository.existsByCompetitionIdAndName(competitionId, request.name)) {
             throw ConflictException(
                 code = "TEAM-001",
@@ -42,6 +47,17 @@ class TeamService(
                 message = "User $username already belongs to a team in competition $competitionId",
             )
         }
+    }
+
+    @Transactional
+    fun createWithRoster(
+        competitionId: Long,
+        request: CreateTeamRequest,
+        ownerUsername: String,
+        rosterEntries: List<String>,
+    ): TeamResponse {
+        val competition = competitionService.getEntity(competitionId)
+        validateCanCreate(competitionId, request, ownerUsername)
 
         val team = teamRepository.save(
             TeamEntity(
@@ -57,11 +73,28 @@ class TeamService(
             TeamMemberEntity(
                 competition = competition,
                 team = team,
-                username = username,
+                username = ownerUsername,
                 role = TeamMemberRole.OWNER,
                 joinedAt = Instant.now(),
             )
         )
+        rosterEntries
+            .asSequence()
+            .map(String::trim)
+            .filter(String::isNotBlank)
+            .filter { it != ownerUsername }
+            .distinct()
+            .forEach { rosterUsername ->
+                teamMemberRepository.save(
+                    TeamMemberEntity(
+                        competition = competition,
+                        team = team,
+                        username = rosterUsername,
+                        role = TeamMemberRole.MEMBER,
+                        joinedAt = Instant.now(),
+                    )
+                )
+            }
         return team.toResponse()
     }
 
@@ -126,6 +159,11 @@ class TeamService(
             status = status.name,
             scoreVisibility = scoreVisibility.name,
             totalScore = totalScore,
+            memberCount = teamMemberRepository.countByTeamId(id ?: error("team id is required")),
+            capturedChallengeCount = challengeSolveRepository.countByCompetitionIdAndTeamId(
+                competition?.id ?: error("competition id is required"),
+                id ?: error("team id is required"),
+            ),
         )
 
     private fun TeamMemberEntity.toResponse(): TeamMemberResponse =
