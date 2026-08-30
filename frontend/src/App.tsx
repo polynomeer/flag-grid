@@ -350,18 +350,6 @@ export function App() {
   const selectedLeaderboardEntry = leaderboard.find((entry) => entry.teamId === selectedTeamId) ?? null;
   const leaderEntry = leaderboard[0] ?? null;
   const leadingGap = selectedLeaderboardEntry && leaderEntry ? leaderEntry.totalScore - selectedLeaderboardEntry.totalScore : null;
-  const teamLeaderboardIndex = selectedLeaderboardEntry ? leaderboard.findIndex((entry) => entry.teamId === selectedLeaderboardEntry.teamId) : -1;
-  const teamAheadEntry = teamLeaderboardIndex > 0 ? leaderboard[teamLeaderboardIndex - 1] : null;
-  const teamBehindEntry = teamLeaderboardIndex >= 0 && teamLeaderboardIndex < leaderboard.length - 1 ? leaderboard[teamLeaderboardIndex + 1] : null;
-  const leaderboardWindow = selectedLeaderboardEntry == null
-    ? leaderboard.slice(0, 4)
-    : leaderboard.filter((entry) => (
-      entry.teamId === selectedLeaderboardEntry.teamId
-      || entry.teamId === leaderEntry?.teamId
-      || entry.teamId === teamAheadEntry?.teamId
-      || entry.teamId === teamBehindEntry?.teamId
-    ));
-  const leaderboardMaxScore = leaderboard[0]?.totalScore ?? 0;
   const openChallengeCount = challenges.filter((challenge) => challenge.status === "OPEN").length;
   const draftChallengeCount = challenges.filter((challenge) => challenge.status === "DRAFT").length;
   const closedChallengeCount = challenges.filter((challenge) => challenge.status === "CLOSED").length;
@@ -394,7 +382,6 @@ export function App() {
   const selectedChallengeRankIndex = selectedChallenge == null
     ? -1
     : rankedChallenges.findIndex(({ challenge }) => challenge.id === selectedChallenge.id);
-  const selectedChallengeRank = selectedChallengeRankIndex >= 0 ? selectedChallengeRankIndex + 1 : null;
   const nextChallengeCandidate = selectedChallengeRankIndex >= 0 ? rankedChallenges[selectedChallengeRankIndex + 1]?.challenge ?? null : null;
   const projectedTeamScore = selectedTeam && selectedChallenge ? selectedTeam.totalScore + selectedChallenge.score : null;
   const projectedRank = projectedTeamScore == null
@@ -407,138 +394,7 @@ export function App() {
         ? "hold rank"
         : `down ${projectedRank - selectedLeaderboardEntry.rank} places`
     : "projection pending";
-  const leaderboardImpactCards = selectedChallenge == null ? [] : [
-    {
-      label: "Current Target",
-      headline: `${selectedChallenge.score} pts`,
-      detail: `${selectedChallenge.title} · ${selectedChallenge.category}`,
-      tone: "leader-impact-neutral",
-    },
-    {
-      label: "Immediate Overtake",
-      headline: teamAheadEntry && selectedTeam && selectedChallenge.score >= teamAheadEntry.totalScore - selectedTeam.totalScore
-        ? teamAheadEntry.teamName
-        : "not direct",
-      detail: teamAheadEntry && selectedTeam
-        ? `${teamAheadEntry.totalScore - selectedTeam.totalScore} pts gap`
-        : "lead team pending",
-      tone: teamAheadEntry && selectedTeam && selectedChallenge.score >= teamAheadEntry.totalScore - selectedTeam.totalScore
-        ? "leader-impact-up"
-        : "leader-impact-neutral",
-    },
-    {
-      label: "Projected Standing",
-      headline: projectedRank != null ? `#${projectedRank}` : "pending",
-      detail: projectedTeamScore != null ? `${projectedSwingLabel} · ${projectedTeamScore} pts` : "calculated after team selection",
-      tone: projectedRank != null && selectedLeaderboardEntry != null && projectedRank < selectedLeaderboardEntry.rank
-        ? "leader-impact-up"
-        : "leader-impact-neutral",
-    },
-  ];
-  const podiumEntries = leaderboard.slice(0, 3);
   const leaderboardModuleEntries = leaderboard.slice(0, 5);
-  const unlockedHintCount = selectedChallenge?.hints.filter((hint) => hint.unlocked).length ?? 0;
-  const lockedHintCount = selectedChallenge ? selectedChallenge.hints.length - unlockedHintCount : 0;
-  const selectedChallengePriority = selectedChallenge == null
-    ? null
-    : selectedChallenge.score >= 400
-      ? "high-value strike"
-      : selectedChallenge.score >= 200
-        ? "mid-tier recovery"
-        : "fast capture";
-  const selectedChallengeAccessLabel = selectedChallenge == null
-    ? "challenge required"
-    : selectedChallenge.attachments.length > 0
-      ? "file-analysis entry"
-      : selectedChallenge.hints.length > 0
-        ? "hint-managed"
-        : "direct assault";
-  const selectedChallengeTacticalNote = selectedChallenge == null
-    ? "Select a challenge to calculate attack priority and access conditions."
-    : selectedChallenge.attachments.length > 0
-      ? "Secure the attachment set first and open the local analysis path before solving."
-      : lockedHintCount > 0
-        ? "Compare hint cost against the active chase gap before spending on blocked sections."
-        : "This route supports immediate solving without additional support resources.";
-  const selectedChallengePressure = selectedChallenge == null
-    ? "awaiting target"
-    : leadingGap != null && leadingGap > 0 && selectedChallenge.score >= leadingGap
-      ? "lead swing"
-      : selectedChallenge.score >= 300
-        ? "high-value pressure"
-        : "stable points";
-  const challengeIntelCards = selectedChallenge == null ? [] : [
-    {
-      label: "Chase Vector",
-      headline: projectedSwingLabel,
-      detail: projectedTeamScore != null
-        ? `projected ${projectedTeamScore} pts after a ${selectedChallenge.score} pt solve`
-        : "Projected swing appears when the selected team score is available.",
-      tone: projectedRank != null && selectedLeaderboardEntry != null && projectedRank < selectedLeaderboardEntry.rank
-        ? "intel-impact-up"
-        : "intel-impact-neutral",
-    },
-    {
-      label: "Pressure Target",
-      headline: teamAheadEntry ? teamAheadEntry.teamName : "defend lead",
-      detail: teamAheadEntry
-        ? `${teamAheadEntry.totalScore - (selectedTeam?.totalScore ?? 0)} pts gap · target ${selectedChallenge.score} pts`
-        : "There is no team ahead to chase right now.",
-      tone: teamAheadEntry && selectedChallenge.score >= teamAheadEntry.totalScore - (selectedTeam?.totalScore ?? 0)
-        ? "intel-impact-up"
-        : "intel-impact-neutral",
-    },
-    {
-      label: "Challenge Value",
-      headline: selectedChallengePressure,
-      detail: selectedTeam
-        ? `${selectedTeam.name} · ${selectedChallenge.category} · ${selectedChallenge.score} pts`
-        : "Challenge value sharpens after a team is selected.",
-      tone: selectedChallengePressure === "lead swing" ? "intel-impact-up" : "intel-impact-neutral",
-    },
-  ];
-  const resourcePriorityCards = selectedChallenge == null ? [] : [
-    {
-      label: "Hint Line",
-      headline: lockedHintCount > 0 ? `${lockedHintCount} locked` : "available now",
-      detail: lockedHintCount > 0
-        ? "Unlock only after checking score cushion against the active chase pressure."
-        : "Only unlocked hints remain, so the body can be reviewed immediately.",
-      tone: lockedHintCount > 0 ? "resource-watch" : "resource-ready",
-    },
-    {
-      label: "Attachment Line",
-      headline: selectedChallenge.attachments.length > 0 ? `${selectedChallenge.attachments.length} ready` : "no attachments",
-      detail: selectedChallenge.attachments.length > 0
-        ? "For file-based challenges, open the download ticket first and secure the local analysis path."
-        : "The solve path can continue directly through the body and hints.",
-      tone: selectedChallenge.attachments.length > 0 ? "resource-ready" : "resource-idle",
-    },
-  ];
-  const submissionGuidanceCards = selectedChallenge == null ? [] : [
-    {
-      label: "Latest Verdict",
-      headline: lastSubmission?.result ?? "pending",
-      detail: lastSubmission?.result === "CORRECT"
-        ? "Solve confirmed. Move to the next high-value or chase target."
-        : lastSubmission?.result === "INCORRECT"
-          ? (lockedHintCount > 0
-            ? "If misses repeat, compare hint cost against the live score gap before unlocking."
-            : "Recheck the body and attachment clues before spending more on hints.")
-          : "Before the first submission, sort the hint cost and attachment analysis order.",
-      tone: lastSubmission?.result === "CORRECT" ? "guidance-success" : lastSubmission?.result === "INCORRECT" ? "guidance-warning" : "guidance-idle",
-    },
-    {
-      label: "Next Action",
-      headline: lockedHintCount > 0 ? "unlock hint" : selectedChallenge.attachments.length > 0 ? "review attachments" : "retry now",
-      detail: lockedHintCount > 0
-        ? `${lockedHintCount} locked hints · pressure before unlock: ${selectedChallengePressure}`
-        : selectedChallenge.attachments.length > 0
-          ? "Open the download ticket and recheck the local analysis output."
-          : "You can continue the next attempt without consuming support resources.",
-      tone: lockedHintCount > 0 ? "guidance-live" : "guidance-idle",
-    },
-  ];
   const challengeReadinessChecks = selectedChallenge == null ? [] : [
     {
       label: "Slug",
@@ -571,15 +427,6 @@ export function App() {
       tone: selectedChallenge.attachments.length > 0 ? "ops-check-ready" : "ops-check-watch",
     },
   ];
-  const challengeCategorySummary = Array.from(
-    challenges.reduce((map, challenge) => {
-      const current = map.get(challenge.category) ?? 0;
-      map.set(challenge.category, current + 1);
-      return map;
-    }, new Map<string, number>()),
-  )
-    .sort((left, right) => right[1] - left[1])
-    .slice(0, 4);
   const recentAnnouncements = announcements.slice(0, 3);
   const challengeByFeedText = (text: string) => {
     const normalizedText = normalizeSearchText(text);
@@ -2391,84 +2238,6 @@ export function App() {
                     </ul>
                   </div>
                 )}
-                <div className="leader-impact-strip">
-                  {leaderboardImpactCards.map((item) => (
-                    <article key={item.label} className={`leader-impact-card ${item.tone}`}>
-                      <span>{item.label}</span>
-                      <strong>{item.headline}</strong>
-                      <small>{item.detail}</small>
-                    </article>
-                  ))}
-                </div>
-                <div className="leader-impact-actions">
-                  <button
-                    type="button"
-                    className="ghost-button"
-                    disabled={!teamAheadEntry}
-                    onClick={() => teamAheadEntry && setSelectedTeamId(teamAheadEntry.teamId)}
-                  >
-                    {teamAheadEntry ? `Track ${teamAheadEntry.teamName}` : "chase pending"}
-                  </button>
-                  <button
-                    type="button"
-                    className="ghost-button"
-                    disabled={!selectedChallenge}
-                    onClick={() => selectedChallenge && setSelectedChallengeId(selectedChallenge.id)}
-                  >
-                    {selectedChallenge ? `Keep ${selectedChallenge.title}` : "challenge pending"}
-                  </button>
-                  <button
-                    type="button"
-                    className="ghost-button"
-                    disabled={!nextChallengeCandidate}
-                    onClick={() => nextChallengeCandidate && setSelectedChallengeId(nextChallengeCandidate.id)}
-                  >
-                    {nextChallengeCandidate ? `Switch ${nextChallengeCandidate.title}` : "no next target"}
-                  </button>
-                </div>
-                <div className="leaderboard-snapshot">
-                  {leaderboardWindow.length > 0 ? (
-                    leaderboardWindow.map((entry) => {
-                      const width = leaderboardMaxScore > 0 ? Math.max((entry.totalScore / leaderboardMaxScore) * 100, 8) : 8;
-                      const isSelected = entry.teamId === selectedTeamId;
-                      return (
-                        <button
-                          key={`snapshot-${entry.teamId}`}
-                          type="button"
-                          className={`leaderboard-snapshot-row ${isSelected ? "active" : ""}`}
-                          onClick={() => setSelectedTeamId(entry.teamId)}
-                        >
-                          <span>#{entry.rank}</span>
-                          <strong>{entry.teamName}</strong>
-                          <div className="leaderboard-score-rail">
-                            <div className="leaderboard-score-fill" style={{ width: `${width}%` }} />
-                          </div>
-                          <em>{entry.totalScore} pts</em>
-                        </button>
-                      );
-                    })
-                  ) : (
-                    <p className="empty">leaderboard pending</p>
-                  )}
-                </div>
-                <div className="podium-strip">
-                  {podiumEntries.length > 0 ? (
-                    podiumEntries.map((entry) => (
-                      <button
-                        key={`podium-${entry.teamId}`}
-                        type="button"
-                        className={`podium-card ${entry.teamId === selectedTeamId ? "active" : ""}`}
-                        onClick={() => setSelectedTeamId(entry.teamId)}
-                      >
-                        <span>#{entry.rank}</span>
-                        <strong>{entry.teamName}</strong>
-                        <small>{entry.totalScore} pts</small>
-                      </button>
-                    ))
-                  ) : (
-                    <p className="empty">leaderboard pending</p>
-                  )}
-                </div>
                 <div className="leaderboard" data-testid="leaderboard">
                   {leaderboard.map((entry) => (
                     <button
@@ -2492,70 +2261,6 @@ export function App() {
                 <div className="module-viewmode-strip">
                   <button type="button" className={`gameboard-toggle ${activityViewMode === "compact" ? "active" : ""}`} onClick={() => setActivityViewMode("compact")}>Module</button>
                   <button type="button" className={`gameboard-toggle ${activityViewMode === "full" ? "active" : ""}`} onClick={() => setActivityViewMode("full")}>View Mode</button>
-                </div>
-                <div className={`feed-signal feed-signal-${eventPulseTone}`}>
-                  <strong>Latest Briefing</strong>
-                  <span>{recentAnnouncements[0] ? recentAnnouncements[0].title : "no announcements yet"}</span>
-                </div>
-                <div className="feed-lanes">
-                  <section className="feed-lane">
-                    <div className="feed-lane-head">
-                      <h3>Live Telemetry</h3>
-                      <span>{liveEvents.length} items</span>
-                    </div>
-                    <div className="feed-ticker">
-                      {liveEventCards.length === 0 ? <p className="empty">waiting for live events</p> : null}
-                      {liveEventCards.map((event, index) => (
-                        <article key={`live-event-${event.receivedAt}-${index}`} className={`feed-ticker-item feed-ticker-item-${event.tone}`}>
-                          <strong>{event.label}</strong>
-                          <small>{new Date(event.receivedAt).toLocaleTimeString()}</small>
-                          <div className="feed-ticker-actions">
-                            <button
-                              type="button"
-                              className="ghost-button"
-                              onClick={() => setSelectedChallengeId((event.relatedChallenge ?? selectedChallenge ?? nextChallengeCandidate)?.id ?? null)}
-                              disabled={event.relatedChallenge == null && selectedChallenge == null && nextChallengeCandidate == null}
-                            >
-                              {event.relatedChallenge
-                                ? `Open ${event.relatedChallenge.title}`
-                                : nextChallengeCandidate
-                                  ? `Recommend ${nextChallengeCandidate.title}`
-                                  : "challenge pending"}
-                            </button>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                  </section>
-                  <section className="feed-lane">
-                    <div className="feed-lane-head">
-                      <h3>Operations Briefing</h3>
-                      <span>{recentAnnouncements.length} items</span>
-                    </div>
-                    <div className="feed-ticker feed-ticker-briefing">
-                      {briefingCards.length === 0 ? <p className="empty">briefing pending</p> : null}
-                      {briefingCards.map((announcement) => (
-                        <article key={`ticker-${announcement.id}`} className="feed-ticker-item feed-ticker-item-announcement">
-                          <strong>{announcement.title}</strong>
-                          <small>{new Date(announcement.createdAt).toLocaleString()}</small>
-                          <div className="feed-ticker-actions">
-                            <button
-                              type="button"
-                              className="ghost-button"
-                              onClick={() => setSelectedChallengeId((announcement.relatedChallenge ?? priorityChallenge?.challenge ?? nextChallengeCandidate)?.id ?? null)}
-                              disabled={announcement.relatedChallenge == null && priorityChallenge == null && nextChallengeCandidate == null}
-                            >
-                              {announcement.relatedChallenge
-                                ? `Open ${announcement.relatedChallenge.title}`
-                                : priorityChallenge
-                                  ? `Review ${priorityChallenge.challenge.title}`
-                                  : "challenge pending"}
-                            </button>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                  </section>
                 </div>
                 <div className="announcement-list">
                   {activityViewMode === "compact" ? (
@@ -2625,90 +2330,6 @@ export function App() {
                         </button>
                       ))}
                     </div>
-                    <div className="war-map-legend">
-                      <article>
-                        <span>Selected Target</span>
-                        <strong>{selectedChallenge.title}</strong>
-                        <small>{selectedChallenge.category} · {selectedChallenge.score} pts</small>
-                      </article>
-                      <article>
-                        <span>Priority Target</span>
-                        <strong>{priorityChallenge?.challenge.title ?? "pending"}</strong>
-                        <small>{priorityChallenge ? `${priorityChallenge.focusLabel} · ${priorityChallenge.challenge.score} pts` : "priority calculation pending"}</small>
-                      </article>
-                      <article>
-                        <span>Chase Vector</span>
-                        <strong>{projectedSwingLabel}</strong>
-                        <small>{projectedRank != null ? `projected #${projectedRank} on solve` : "calculated when team and challenge are selected"}</small>
-                      </article>
-                    </div>
-                  </div>
-                  <div className="hero-statusbar detail-statusbar">
-                    <article><span>Category</span><strong>{selectedChallenge.category}</strong></article>
-                    <article><span>Status</span><strong>{challengeStatusLabel(selectedChallenge.status)}</strong></article>
-                    <article><span>Attachments</span><strong>{selectedChallenge.attachments.length}</strong></article>
-                  </div>
-                  <div className="challenge-command-bar">
-                    <article>
-                      <span>Hints Unlocked</span>
-                      <strong>{unlockedHintCount} / {selectedChallenge.hints.length}</strong>
-                    </article>
-                    <article>
-                      <span>Latest Submission</span>
-                      <strong>{lastSubmission ? `${lastSubmission.result} · #${lastSubmission.submissionId}` : "pending"}</strong>
-                    </article>
-                    <article>
-                      <span>Arena Access</span>
-                      <strong>{selectedTeam ? "armed" : "team required"}</strong>
-                    </article>
-                  </div>
-                  <div className="tactical-strip">
-                    <article className="tactical-card">
-                      <span>Attack Priority</span>
-                      <strong>{selectedChallengePriority ?? "pending"}</strong>
-                      <small>{selectedChallengeTacticalNote}</small>
-                    </article>
-                    <article className="tactical-card">
-                      <span>Access Path</span>
-                      <strong>{selectedChallengeAccessLabel}</strong>
-                      <small>{selectedChallenge?.attachments.length ?? 0} attachments · {lockedHintCount} locked hints</small>
-                    </article>
-                    <article className="tactical-card">
-                      <span>Score Pressure</span>
-                      <strong>{selectedChallengePressure}</strong>
-                      <small>
-                        {selectedChallenge == null
-                          ? "leaderboard pressure pending"
-                          : leadingGap != null
-                            ? `${leadingGap} pts behind first place`
-                            : "leaderboard reference pending"}
-                      </small>
-                    </article>
-                  </div>
-                  <div className="selection-context-strip">
-                    <article className="selection-context-card">
-                      <span>Current Selection</span>
-                      <strong>{selectedChallengeRank != null ? `priority #${selectedChallengeRank}` : "pending"}</strong>
-                      <small>{selectedChallenge.title} · {selectedChallenge.score} pts · {selectedChallenge.category}</small>
-                    </article>
-                    <article className="selection-context-card">
-                      <span>Next Target</span>
-                      <strong>{nextChallengeCandidate ? nextChallengeCandidate.title : "none"}</strong>
-                      <small>
-                        {nextChallengeCandidate
-                          ? `${nextChallengeCandidate.score} pts · ${nextChallengeCandidate.hints.length} hints · ${nextChallengeCandidate.attachments.length} attachments`
-                          : "No follow-up target matches the current filters."}
-                      </small>
-                    </article>
-                    <article className="selection-context-card selection-context-impact">
-                      <span>Score Impact</span>
-                      <strong>{projectedRank != null ? `projected #${projectedRank}` : "calculation pending"}</strong>
-                      <small>
-                        {projectedTeamScore != null
-                          ? `${selectedChallenge.score} pts on solve -> ${projectedTeamScore} pts · ${projectedSwingLabel}`
-                          : "Select a team and challenge to calculate the projected rank."}
-                      </small>
-                    </article>
                   </div>
                   <div className="detail-flow">
                     <section className="detail-column detail-column-main">
@@ -2723,15 +2344,6 @@ export function App() {
                         <div className="detail-block-head">
                           <h3>Submission Console</h3>
                           <span>{selectedChallenge.score} pts</span>
-                        </div>
-                        <div className="submission-guidance-strip">
-                          {submissionGuidanceCards.map((item) => (
-                            <article key={item.label} className={`submission-guidance-card ${item.tone}`}>
-                              <span>{item.label}</span>
-                              <strong>{item.headline}</strong>
-                              <small>{item.detail}</small>
-                            </article>
-                          ))}
                         </div>
                         <form className="stack-form" onSubmit={handleSubmitFlag} data-testid="flag-submit-form">
                           <label><span>Submit Flag</span><input data-testid="flag-input" placeholder="FLAG{...}" value={flagInput} onChange={(e) => setFlagInput(e.target.value)} /></label>
@@ -2752,15 +2364,6 @@ export function App() {
                       </div>
                     </section>
                     <section className="detail-column detail-column-side">
-                      <div className="resource-strip">
-                        {resourcePriorityCards.map((item) => (
-                          <article key={item.label} className={`resource-card ${item.tone}`}>
-                            <span>{item.label}</span>
-                            <strong>{item.headline}</strong>
-                            <small>{item.detail}</small>
-                          </article>
-                        ))}
-                      </div>
                       <div className="detail-block">
                         <div className="detail-block-head">
                           <h3>Hints</h3>
@@ -2848,50 +2451,6 @@ export function App() {
                     </div>
                   </div>
                 </div>
-                <div className="challenge-intel-strip">
-                  {challengeIntelCards.map((item) => (
-                    <article key={item.label} className={`challenge-intel-card ${item.tone}`}>
-                      <span>{item.label}</span>
-                      <strong>{item.headline}</strong>
-                      <small>{item.detail}</small>
-                    </article>
-                  ))}
-                </div>
-                <div className="chase-grid">
-                  <article className="chase-card">
-                    <span>Gap To Lead</span>
-                    <strong>{leadingGap == null ? "-" : `${leadingGap} pts`}</strong>
-                    <small>
-                      {selectedLeaderboardEntry == null
-                        ? "Select a team to calculate the gap to first place."
-                        : selectedLeaderboardEntry.rank === 1
-                          ? "Currently leading. Watch defensive challenges and operations events."
-                          : `Chasing ${leaderEntry?.teamName ?? "the lead team"}`}
-                    </small>
-                  </article>
-                  <article className="chase-card">
-                    <span>Next Chase</span>
-                    <strong>{teamAheadEntry ? `${teamAheadEntry.teamName} · ${teamAheadEntry.totalScore} pts` : "none"}</strong>
-                    <small>
-                      {selectedLeaderboardEntry == null
-                        ? "Select a leaderboard team to show the next chase target."
-                        : teamAheadEntry
-                          ? `${teamAheadEntry.totalScore - selectedLeaderboardEntry.totalScore} pts behind`
-                          : "There is no team ahead."}
-                    </small>
-                  </article>
-                  <article className="chase-card">
-                    <span>Rear Gap</span>
-                    <strong>{teamBehindEntry && selectedLeaderboardEntry ? `${selectedLeaderboardEntry.totalScore - teamBehindEntry.totalScore} pts` : "-"}</strong>
-                    <small>
-                      {selectedLeaderboardEntry == null
-                        ? "Shows the defensive buffer for the selected team."
-                        : teamBehindEntry
-                          ? `${teamBehindEntry.teamName} is directly behind.`
-                          : "There is no trailing challenger."}
-                    </small>
-                  </article>
-                </div>
                 <div className="activity-log">
                   <div className="panel-head"><h2>Recent Activity</h2><span>{activityLogItems.length} items</span></div>
                   <div className="module-content module-content-open">
@@ -2918,21 +2477,6 @@ export function App() {
               <div id="arena-registry" className={`panel fb-module fb-module-filter ${arenaModules.registry ? "module-open" : "module-closed"}`}>
                 <button type="button" className="panel-head panel-head-toggle" onClick={() => toggleArenaModule("registry")}><h2>Filter</h2><span>{selectedChallenge ? `selected #${selectedChallenge.id}` : "no selection"}</span></button>
                 <div className="module-body">
-                <p className="rail-note">Scan the currently open arena by category and score, then continue directly into the main board flow.</p>
-                <div className="registry-summary">
-                  <article><span>Open</span><strong>{openChallengeCount}</strong></article>
-                  <article><span>Draft</span><strong>{draftChallengeCount}</strong></article>
-                  <article><span>Closed</span><strong>{closedChallengeCount}</strong></article>
-                </div>
-                <div className="registry-priority-banner">
-                  <span>Priority Target</span>
-                  <strong>{priorityChallenge ? `${priorityChallenge.challenge.title} · ${priorityChallenge.challenge.score} pts` : "priority pending"}</strong>
-                  <small>
-                    {priorityChallenge
-                      ? `${priorityChallenge.focusLabel} · ${priorityChallenge.challenge.category} · ${priorityChallenge.challenge.hints.length} hints`
-                      : "Priority is not calculated when no challenge matches the active filters."}
-                  </small>
-                </div>
                 <div className="module-content">
                   <div className="fb-section-border">
                     <div className="radio-tabs">
